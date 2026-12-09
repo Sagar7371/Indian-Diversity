@@ -153,7 +153,9 @@ export const festivalService = {
       return records.find((festival) => festival.id === id) || null;
     }
     return null;
-  },  async getByDate(date, state = '') {
+  },
+
+  async getByDate(date, state = '') {
     let managedRecords = [];
     if (apiBase) {
       try {
@@ -171,7 +173,9 @@ export const festivalService = {
       if (managedRecords.length) return managedRecords;
       return festivalRecords.filter((festival) => (!state || festival.states.includes(state) || festival.regions.includes(state)) && festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     }
-  },  async getUpcoming(fromDate, limit = 5, filters = {}) {
+  },
+
+  async getUpcoming(fromDate, limit = 5, filters = {}) {
     let managedUpcoming = [];
     if (apiBase) {
       try {
