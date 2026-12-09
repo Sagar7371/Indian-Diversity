@@ -20,7 +20,75 @@ export async function findCulturalContext(query) {
   return [...byName.values()].slice(0, 8);
 }
 
+async function askGemini({ messages, json = false, image }) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    const error = new Error('GEMINI_API_KEY is missing from the backend environment.');
+    error.status = 503; error.code = 'AI_NOT_CONFIGURED'; throw error;
+  }
+
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const systemText = messages.filter((item) => item.role === 'system').map((item) => item.content).join('\n\n');
+  const conversation = messages.filter((item) => item.role !== 'system');
+  const contents = conversation.map((item, index) => ({
+    role: item.role === 'assistant' ? 'model' : 'user',
+    parts: [
+      { text: item.content },
+      ...(image && index === conversation.length - 1 ? [{ inlineData: { mimeType: image.mimetype, data: image.buffer.toString('base64') } }] : [])
+    ]
+  }));
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), Number(process.env.AI_TIMEOUT_MS || 30000));
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        generationConfig: { temperature: 0.35, ...(json ? { responseMimeType: 'application/json' } : {}) }
+      })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(response.status === 401 || response.status === 403
+        ? 'Gemini rejected the configured API key.'
+        : response.status === 429
+          ? 'Gemini free-tier limit reached. Please wait and try again.'
+          : `Gemini returned HTTP ${response.status}.`);
+      error.status = response.status === 401 || response.status === 403 ? 502 : response.status === 429 ? 429 : 503;
+      error.code = response.status === 401 || response.status === 403 ? 'AI_AUTH_FAILED' : response.status === 429 ? 'AI_RATE_LIMITED' : 'AI_UNAVAILABLE';
+      throw error;
+    }
+    const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim();
+    if (!text) {
+      const error = new Error('Gemini returned no analysis. Please try another image.');
+      error.status = 502; error.code = 'AI_UNAVAILABLE'; throw error;
+    }
+    return text;
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Gemini took too long to respond. Please try again.');
+      timeoutError.status = 504; throw timeoutError;
+    }
+    if (!error.status) {
+      const unavailable = new Error('Gemini could not be reached. Check your connection and try again.');
+      unavailable.status = 503; unavailable.code = 'AI_UNAVAILABLE'; throw unavailable;
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function askModel({ messages, json = false, image }) {
+  // Use Gemini only for image recognition; existing text-based AI features keep using OpenAI.
+  if (image) return askGemini({ messages, json, image });
+
+
   const apiKey = process.env.AI_API_KEY?.trim();
   if (!apiKey) {
     const error = new Error('AI_API_KEY is missing from the backend environment.');
