@@ -6,6 +6,29 @@ import { Search, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, M
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
+const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\\/$/, '');
+async function syncManagedStates() {
+  if (!cmsApiBase) return false;
+  const response = await fetch(`${cmsApiBase}/api/content/states`);
+  if (!response.ok) return false;
+  const data = await response.json();
+  if (!Array.isArray(data.items) || !data.items.length) return false;
+  const managedStates = data.items.map((item) => ({
+    name: item.name,
+    region: item.region || '',
+    languages: (item.languages || []).join(', '),
+    dress: item.dress || '',
+    food: (item.food || []).join(', '),
+    festival: (item.festivals || []).join(', '),
+    dance: (item.dances || []).join(', '),
+    art: item.art || '',
+    heritage: item.heritage || '',
+    tradition: (item.traditions || []).join(' · ') || item.description || ''
+  }));
+  states.splice(0, states.length, ...managedStates);
+  return true;
+}
+
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
 const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
@@ -509,6 +532,12 @@ function StateDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedFeature, setSelectedFeature] = useState(null);
+  const [, setCmsRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    syncManagedStates().then((updated) => { if (active && updated) setCmsRevision((value) => value + 1); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [activeFoodImage, setActiveFoodImage] = useState(null);
   const featureDetailRef = useRef(null);
   const state = states.find((item) => item.name === decodeURIComponent(stateName || ''));
@@ -837,6 +866,12 @@ function AIInsightsSection({ onAsk }) {
 function App() {
   const location = useLocation();
   const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 32);
+  const [, setCmsRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    syncManagedStates().then((updated) => { if (active && updated) setCmsRevision((value) => value + 1); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [navSearch, setNavSearch] = useState('');
   const [stateSearch, setStateSearch] = useState('');
   const [region, setRegion] = useState('All');
