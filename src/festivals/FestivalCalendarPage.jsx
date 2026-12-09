@@ -8,6 +8,15 @@ import RegionalFestivalAI from './RegionalFestivalAI.jsx';
 
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const indianStatesAndUTs = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
+  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
+  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+  'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+  'Ladakh', 'Lakshadweep', 'Puducherry'
+];
 const tagFilters = [
   { value: 'Harvest', label: '🌿 Harvest' },
   { value: 'Religious', label: 'ॐ Religious' },
@@ -96,7 +105,7 @@ export default function FestivalCalendarPage() {
   const [tagFilter, setTagFilter] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState(() => festivalService.getFavorites());
-  const [festivals, setFestivals] = useState([]);
+  const [festivals, setFestivals] = useState([]);\n  const [stateFestivalRecords, setStateFestivalRecords] = useState([]);\n  const [stateFestivalLoading, setStateFestivalLoading] = useState(false);
   const [todayFestivals, setTodayFestivals] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -110,7 +119,7 @@ export default function FestivalCalendarPage() {
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
   const today = toISODate(new Date());
-  const stateOptions = useMemo(() => [...new Set(festivalRecords.flatMap((festival) => festival.states).filter((state) => state !== 'Pan India'))].sort(), []);
+  const stateOptions = indianStatesAndUTs;
   const categories = useMemo(() => [...new Set(festivalRecords.map((festival) => festival.category))].sort(), []);
 
   useEffect(() => {
@@ -135,11 +144,11 @@ export default function FestivalCalendarPage() {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [year, month, stateFilter, categoryFilter, typeFilter, scaleFilter, tagFilter, search, favoritesOnly, favoriteIds]);
+  }, [year, stateFilter, categoryFilter, typeFilter, scaleFilter, tagFilter, search, favoritesOnly, favoriteIds]);
 
   useEffect(() => {
     let active = true;
-    Promise.all([festivalService.getByDate(today), festivalService.getUpcoming(today, 5)])
+    Promise.all([festivalService.getByDate(today, stateFilter), festivalService.getUpcoming(today, 5, { state: stateFilter })])
       .then(([todayRecords, upcomingRecords]) => {
         if (!active) return;
         setTodayFestivals(todayRecords);
@@ -152,7 +161,7 @@ export default function FestivalCalendarPage() {
         }
       });
     return () => { active = false; };
-  }, [today]);
+  }, [today, stateFilter]);
 
   useEffect(() => {
     if (!selectedFestival) return undefined;
@@ -196,7 +205,7 @@ export default function FestivalCalendarPage() {
       .filter((occurrence) => occurrence.year === year && Number(occurrence.startDate.slice(5, 7)) - 1 === monthIndex)
       .map((occurrence) => ({ festival, occurrence })))
       .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
-  })).filter((monthItem) => monthItem.festivals.length), [year]);
+  })).filter((monthItem) => monthItem.festivals.length), [year, festivals]);
 
   const monthFestivals = useMemo(() => festivals
     .map((festival) => ({
@@ -295,7 +304,7 @@ export default function FestivalCalendarPage() {
         .filter((occurrence) => Number(occurrence.year) === year)
         .map((occurrence) => ({ festival, occurrence, monthIndex: Number(occurrence.startDate.slice(5, 7)) - 1 }));
     }).sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate));
-  }, [stateFilter, year]);
+  }, [stateFilter, year, stateFestivalRecords]);
 
   const stateFestivalSummary = useMemo(() => ({
     total: stateFestivalResults.length,
@@ -485,7 +494,7 @@ export default function FestivalCalendarPage() {
               <div className="stateFestivalHeaderActions">
                 <label className="stateFestivalYearPicker">Year
                   <select value={year} onChange={(event) => setViewMonth(new Date(Number(event.target.value), month, 1))}>
-                    {[...new Set(festivalRecords.flatMap((festival) => festival.dates.map((occurrence) => Number(occurrence.year))))].sort((a, b) => a - b).map((availableYear) => <option key={availableYear} value={availableYear}>{availableYear}</option>)}
+                    {[2026, 2027, 2028, 2029, 2030].map((availableYear) => <option key={availableYear} value={availableYear}>{availableYear}</option>)}
                   </select>
                 </label>
                 <button type="button" className="stateFestivalClose" onClick={() => setStateResultsOpen(false)} aria-label="Close state festival results"><X size={23} /></button>
