@@ -482,7 +482,14 @@ export default function FestivalCalendarPage() {
                 <h2 id="stateFestivalTitle">Festivals of {stateFilter}</h2>
                 <p>Complete yearly festival schedule, grouped month-wise.</p>
               </div>
-              <button type="button" className="stateFestivalClose" onClick={() => setStateResultsOpen(false)} aria-label="Close state festival results"><X size={23} /></button>
+              <div className="stateFestivalHeaderActions">
+                <label className="stateFestivalYearPicker">Year
+                  <select value={year} onChange={(event) => setViewMonth(new Date(Number(event.target.value), month, 1))}>
+                    {[...new Set(festivalRecords.flatMap((festival) => festival.dates.map((occurrence) => Number(occurrence.year))))].sort((a, b) => a - b).map((availableYear) => <option key={availableYear} value={availableYear}>{availableYear}</option>)}
+                  </select>
+                </label>
+                <button type="button" className="stateFestivalClose" onClick={() => setStateResultsOpen(false)} aria-label="Close state festival results"><X size={23} /></button>
+              </div>
             </header>
             <div className="stateFestivalStats">
               <div><strong>{stateFestivalSummary.total}</strong><span>Total festivals</span></div>
