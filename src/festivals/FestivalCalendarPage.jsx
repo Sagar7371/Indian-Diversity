@@ -279,6 +279,11 @@ export default function FestivalCalendarPage() {
     setReminderMessage(`Reminder saved on this device for ${formatDate(date)}.`);
   };
 
+  const goBackToPreviousSection = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/');
+  };
+
   const toggleTag = (tag) => setTagFilter((current) => current === tag ? '' : tag);
   const clearFilters = () => {
     setSearch('');
@@ -293,6 +298,9 @@ export default function FestivalCalendarPage() {
   return (
     <div className={`festivalCalendarPage theme-${theme}`}>
       <main className="festivalCalendarMain">
+        <button className="festivalBackButton" type="button" onClick={goBackToPreviousSection}>
+          <ArrowLeft size={17} /> Back
+        </button>
         <div className="festivalPageHeading">
           <div className="festivalEyebrow"><CalendarDays size={15} />Indian Culture · Year-round</div>
           <h1>Festival Calendar of <em>India</em></h1>
