@@ -418,3 +418,32 @@
   .festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch) { padding-left:27px; }
   .festivalCalendarPage:not(.theme-dark) .festivalFilters select { font-size:10px; }
 }
+
+/* Custom dropdown option menu styling */
+.festivalFilters .festivalDropdown{position:relative;z-index:5;min-width:0;min-height:43px;padding:6px 9px 5px;border:1.5px solid #8fc5f2;border-radius:12px;background:linear-gradient(145deg,#e9f5ff,#dceeff);box-shadow:0 4px 12px #5c7db414}
+.festivalFilters .festivalDropdown-pink{border-color:#e6a9cf;background:linear-gradient(145deg,#fff0f7,#fce2f0)}
+.festivalFilters .festivalDropdown-purple{border-color:#b9aceb;background:linear-gradient(145deg,#f4f0ff,#eae5ff)}
+.festivalFilters .festivalDropdown-green{border-color:#9ed8cc;background:linear-gradient(145deg,#eafff8,#ddf5ee)}
+.festivalDropdownLabel{display:block;margin-bottom:3px;color:#71819c;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:.04em}
+.festivalDropdownTrigger{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:24px;padding:2px 7px;border:1px solid #aabbd055;border-radius:7px;background:#ffffffdf;color:#263653;font-size:11px;font-weight:750;text-align:left;cursor:pointer}
+.festivalDropdownTrigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.festivalDropdownTrigger svg{flex:0 0 auto;transition:transform .18s}
+.festivalDropdown.is-open{z-index:30}.festivalDropdown.is-open .festivalDropdownTrigger svg{transform:rotate(180deg)}
+.festivalDropdownMenu{position:absolute;top:calc(100% + 8px);left:0;width:max(100%,210px);max-height:270px;overflow-y:auto;padding:7px;border:1.5px solid #c8d9f0;border-radius:13px;background:linear-gradient(145deg,#fafdff,#fff7fc);box-shadow:0 14px 32px #35457033;z-index:100;overscroll-behavior:contain}
+.festivalDropdownOption{display:flex;align-items:center;gap:9px;width:100%;min-height:35px;margin:3px 0;padding:7px 9px;border:1px solid #dce8f7;border-radius:8px;background:#f1f8ff;color:#344765;font-size:11px;font-weight:650;text-align:left;cursor:pointer;transition:transform .14s,box-shadow .14s}
+.festivalDropdownOption:nth-child(6n + 2){border-color:#f0c4dc;background:#fff0f7;color:#a34478}
+.festivalDropdownOption:nth-child(6n + 3){border-color:#d3c8f1;background:#f4f0ff;color:#705da9}
+.festivalDropdownOption:nth-child(6n + 4){border-color:#bce4d8;background:#edfbf6;color:#347f70}
+.festivalDropdownOption:nth-child(6n + 5){border-color:#f0d5a9;background:#fff8eb;color:#986d2c}
+.festivalDropdownOption:nth-child(6n + 6){border-color:#c8d9f0;background:#eff5ff;color:#4e6e9c}
+.festivalDropdownOption:hover{transform:translateX(2px);border-color:#9b9be0;box-shadow:0 3px 9px #696fad22}
+.festivalDropdownOption.is-selected{border-color:#c65b9b;background:linear-gradient(100deg,#dff0ff,#fbe5f2);color:#913d78;font-weight:850}
+.festivalDropdownOption>svg{margin-left:auto}
+.festivalDropdownOptionDot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#70aee0}
+.festivalDropdownOption:nth-child(6n + 2) .festivalDropdownOptionDot{background:#d875ad}
+.festivalDropdownOption:nth-child(6n + 3) .festivalDropdownOptionDot{background:#927bd4}
+.festivalDropdownOption:nth-child(6n + 4) .festivalDropdownOptionDot{background:#58ae96}
+.festivalDropdownOption:nth-child(6n + 5) .festivalDropdownOptionDot{background:#d9a34d}
+.festivalDropdownOption:nth-child(6n + 6) .festivalDropdownOptionDot{background:#6f94ca}
+@media(max-width:1000px){.festivalFilters .festivalDropdown{min-width:0}.festivalDropdownMenu{width:max(100%,190px)}}
+@media(max-width:650px){.festivalFilters .festivalDropdown{min-height:43px;padding:6px 7px 5px}.festivalDropdownMenu{width:max(100%,180px);max-height:230px}.festivalDropdownOption{min-height:34px;font-size:10px}}
