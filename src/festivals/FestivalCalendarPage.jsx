@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Heart, MapPin, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Check, ExternalLink, Heart, MapPin, Moon, Search, Sun, X } from 'lucide-react';
 import { festivalRecords, festivalYears } from './festivalData.js';
 import { festivalService } from './festivalService.js';
 import './festivalCalendar.css';
