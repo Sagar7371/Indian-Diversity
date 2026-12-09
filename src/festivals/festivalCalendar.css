@@ -543,3 +543,12 @@
   .stateFestivalCard { grid-template-columns: 88px minmax(0,1fr); }
   .stateFestivalCardInfo { padding: 10px; }
 }
+
+.stateFestivalHeaderActions { display:flex; align-items:center; gap:12px; }
+.stateFestivalYearPicker { display:flex; align-items:center; gap:8px; color:#71809a; font-size:12px; font-weight:750; }
+.stateFestivalYearPicker select { padding:9px 12px; border:1px solid #cddbeb; border-radius:10px; background:#fff; color:#304967; font:inherit; font-weight:750; }
+@media(max-width:600px) {
+  .stateFestivalHeaderActions { gap:7px; }
+  .stateFestivalYearPicker { flex-direction:column; align-items:flex-start; gap:3px; font-size:10px; }
+  .stateFestivalYearPicker select { padding:7px 8px; }
+}
