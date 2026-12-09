@@ -15,7 +15,7 @@ const collections = {
   culture: CulturalItem
 };
 const editableFields = {
-  festivals: ['name','slug','dates','states','regions','category','tags','summary','significance','description','history','traditions','rituals','traditionalFoods','traditionalClothing','dances','music','images','sources'],
+  festivals: ['name','slug','dates','states','regions','category','traditionType','scale','duration','bestPlaces','relatedFestivals','relatedStates','tags','summary','significance','description','history','traditions','rituals','traditionalFoods','traditionalClothing','dances','music','images','sources'],
   states: ['name','region','dress','art','heritage','languages','food','festivals','dances','traditions','image','description','sources'],
   food: ['name','regions','description','image','sources'],
   dances: ['name','regions','description','image','sources'],
