@@ -30,6 +30,8 @@ function normalizeLiveFestival(item, year, state) {
   if (!date || !item.name) return null;
   const endDate = item.endDate || date;
   const kind = item.kind || item.religion || 'cultural';
+  const normalizedKind = String(kind).toLowerCase();
+  const displayTag = normalizedKind === 'national' ? 'National' : normalizedKind === 'tamil' ? 'Cultural' : ['hindu', 'islamic', 'christian', 'sikh', 'jain', 'buddhist'].includes(normalizedKind) ? 'Religious' : 'Cultural';
   const slug = String(item.name).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const description = item.rule ? `Calendar date calculated using this observance rule: ${item.rule}.` : `${item.name} is listed in the live Indian festival calendar.`;
   return {
@@ -40,9 +42,9 @@ function normalizeLiveFestival(item, year, state) {
     states: state ? [state] : ['Pan India'],
     regions: state ? [state] : ['Pan India'],
     category: categoryForKind(kind),
-    traditionType: ['national'].includes(String(kind).toLowerCase()) ? 'Civic' : 'Religious',
+    traditionType: normalizedKind === 'national' ? 'Civic' : normalizedKind === 'tamil' ? 'Cultural' : 'Religious',
     scale: 'Major',
-    tags: [String(kind).charAt(0).toUpperCase() + String(kind).slice(1), 'Live'],
+    tags: [displayTag, 'Live'],
     shortDescription: description,
     description,
     significance: item.rule || 'See the cited calendar source for the observance rule.',
