@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { AIConversation, AIMessage, CulturalJourney, Quiz, QuizAttempt, User, UserCulturalProfile } from '../models/index.js';
-import { CULTURE_GUIDELINES, askModel, findCulturalContext, parseJsonObject } from '../services/aiService.js';
+import { CULTURE_GUIDELINES, askGeminiText, askModel, findCulturalContext, parseJsonObject } from '../services/aiService.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 export const aiRouter = Router();
@@ -256,8 +256,8 @@ aiRouter.post('/journey/start', async (req, res, next) => {
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Describe what you would like to explore.'); next(error); }
 });
 aiRouter.post('/journey/next', async (req, res, next) => {
-  try { const { context } = z.object({ context: z.string().trim().min(1).max(1000) }).parse(req.body); const reply = await askModel({ messages: [{ role: 'system', content: CULTURE_GUIDELINES }, { role: 'user', content: `Suggest the next diverse, less-explored cultural discovery based on: ${context}. Include one reason and a specific state or tradition.` }] }); res.json({ success: true, reply }); }
-  catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Share what you have explored so far.'); next(error); }
+  try { const { context } = z.object({ context: z.string().trim().min(1).max(5000) }).parse(req.body); const reply = await askGeminiText({ messages: [{ role: 'system', content: CULTURE_GUIDELINES }, { role: 'user', content: `Suggest upcoming festivals and cultural experiences based on this verified project calendar context: ${context}. Prioritize listed dates, never invent exact dates, and include cultural significance, local food, traditions and celebration highlights. Reply in concise, readable Hinglish.` }] }); res.json({ success: true, reply }); }
+  catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Festival recommendation context is invalid.'); next(error); }
 });
 aiRouter.post('/journey/explore', requireAuth, async (req, res, next) => {
   try { const { state, category } = z.object({ state: z.string().trim().min(1).max(80), category: z.string().max(80).optional() }).parse(req.body); const item = { state, category: category || '', exploredAt: new Date() }; await UserCulturalProfile.updateOne({ userId: req.user._id }, { $set: { lastActiveAt: new Date() }, $addToSet: { exploredStates: state, ...(category ? { exploredCategories: category } : {}) }, $push: { culturalJourney: item } }, { upsert: true }); res.json({ success: true }); }
