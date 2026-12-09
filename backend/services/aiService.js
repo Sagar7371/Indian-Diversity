@@ -84,6 +84,10 @@ async function askGemini({ messages, json = false, image }) {
   }
 }
 
+export async function askGeminiText({ messages }) {
+  return askGemini({ messages, json: false, image: null });
+}
+
 export async function askModel({ messages, json = false, image }) {
   // Use Gemini only for image recognition; existing text-based AI features keep using OpenAI.
   if (image) return askGemini({ messages, json, image });
