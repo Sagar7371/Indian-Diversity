@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, ArrowLeft, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Clock3, FileText, Globe2, LayoutDashboard, Leaf, LogOut, Plus, RefreshCw, Search, Settings, ShieldCheck, Trash2, Users, Utensils, X, Pencil, Save, Image as ImageIcon, Music2 } from 'lucide-react';
 import './admin.css';
 
-const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\\/$/, '');
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'festivals', label: 'Festivals', icon: CalendarDays },
@@ -67,7 +67,7 @@ export default function AdminPortal() {
     try {
       if (section === 'overview') setOverview(await request('/overview'));
       else if (['festivals','states','food','dances','culture'].includes(section)) {
-        const data = await request('/content/' + section + '?search=' + encodeURIComponent(search));
+        const data = await request('/content/' + section + '?limit=100&search=' + encodeURIComponent(search));
         setItems(data.items || []);
       } else if (section === 'users') setUsers((await request('/users?search=' + encodeURIComponent(search))).users || []);
       else if (section === 'settings') setSettings((await request('/settings')).settings || []);
