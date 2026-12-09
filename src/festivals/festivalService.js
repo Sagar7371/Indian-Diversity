@@ -139,7 +139,9 @@ export const festivalService = {
       if (managedRecords.length) return filterLocal(managedRecords, filters);
       return filterLocal(festivalRecords, filters);
     }
-  },  async getById(id) {
+  },
+
+  async getById(id) {
     if (apiBase) {
       try { const data = await request(`/api/festivals/${encodeURIComponent(id)}`); if (data.festival) return data.festival; } catch { /* Try local and live sources. */ }
     }
@@ -152,36 +154,43 @@ export const festivalService = {
     }
     return null;
   },  async getByDate(date, state = '') {
+    let managedRecords = [];
     if (apiBase) {
       try {
         const params = new URLSearchParams(state ? { state } : {});
         const data = await request(`/api/festivals/date/${encodeURIComponent(date)}${params.size ? `?${params}` : ''}`);
-        return data.festivals || [];
+        managedRecords = data.festivals || [];
       } catch { /* Fall back to the live calendar. */ }
     }
     try {
-      const records = await getLiveYear(Number(date.slice(0, 4)), state);
-      return records.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
+      const liveRecords = await getLiveYear(Number(date.slice(0, 4)), state);
+      const merged = new Map();
+      [...liveRecords, ...managedRecords].forEach((festival) => merged.set(festival.slug || festival.id, festival));
+      return [...merged.values()].filter((festival) => (festival.dates || []).some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     } catch {
+      if (managedRecords.length) return managedRecords;
       return festivalRecords.filter((festival) => (!state || festival.states.includes(state) || festival.regions.includes(state)) && festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     }
   },  async getUpcoming(fromDate, limit = 5, filters = {}) {
+    let managedUpcoming = [];
     if (apiBase) {
       try {
         const params = new URLSearchParams({ fromDate, limit: String(limit), ...filters });
         const data = await request(`/api/festivals/upcoming?${params}`);
-        if (Array.isArray(data.upcoming)) return data.upcoming;
+        managedUpcoming = data.upcoming || [];
       } catch { /* Fall back to the live calendar. */ }
     }
     const startYear = Number(fromDate.slice(0, 4));
     try {
       const records = (await Promise.all([startYear, startYear + 1].map((year) => getLiveYear(year, filters.state || '')))).flat();
-      return records.flatMap((festival) => festival.dates
+      const liveUpcoming = records.flatMap((festival) => festival.dates
         .filter((occurrence) => occurrence.endDate >= fromDate)
-        .map((occurrence) => ({ festival, occurrence })))
-        .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
-        .slice(0, limit);
+        .map((occurrence) => ({ festival, occurrence })));
+      const merged = new Map();
+      [...liveUpcoming, ...managedUpcoming].forEach((item) => merged.set(`${item.festival.slug || item.festival.id}:${item.occurrence.startDate}`, item));
+      return [...merged.values()].sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate)).slice(0, limit);
     } catch {
+      if (managedUpcoming.length) return managedUpcoming.slice(0, limit);
       return festivalRecords
         .filter((festival) => !filters.state || festival.states.includes(filters.state) || festival.regions.includes(filters.state))
         .flatMap((festival) => festival.dates.filter((occurrence) => occurrence.endDate >= fromDate).map((occurrence) => ({ festival, occurrence })))
