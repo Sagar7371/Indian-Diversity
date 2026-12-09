@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, ArrowLeft, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Clock3, FileText, Globe2, LayoutDashboard, Leaf, LogOut, Plus, RefreshCw, Search, Settings, ShieldCheck, Trash2, Users, Utensils, X, Pencil, Save, Image as ImageIcon, Music2 } from 'lucide-react';
 import './admin.css';
 
-const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\\/$/, '');
+const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'festivals', label: 'Festivals', icon: CalendarDays },
