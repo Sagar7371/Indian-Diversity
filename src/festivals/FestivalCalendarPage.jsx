@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, E
 import { festivalRecords, festivalYears } from './festivalData.js';
 import { festivalService } from './festivalService.js';
 import './festivalCalendar.css';
+import RegionalFestivalAI from './RegionalFestivalAI.jsx';
 
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -290,6 +291,8 @@ export default function FestivalCalendarPage() {
             ) : <p>No major festival is listed for this date.</p>}
           </div>
         </section>
+
+        <RegionalFestivalAI />
 
         <section className="festivalFilters" aria-label="Festival filters">
           <label className="festivalSearch"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search festivals..." aria-label="Search festivals" /></label>
