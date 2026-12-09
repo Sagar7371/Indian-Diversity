@@ -447,3 +447,31 @@
 .festivalDropdownOption:nth-child(6n + 6) .festivalDropdownOptionDot{background:#6f94ca}
 @media(max-width:1000px){.festivalFilters .festivalDropdown{min-width:0}.festivalDropdownMenu{width:max(100%,190px)}}
 @media(max-width:650px){.festivalFilters .festivalDropdown{min-height:43px;padding:6px 7px 5px}.festivalDropdownMenu{width:max(100%,180px);max-height:230px}.festivalDropdownOption{min-height:34px;font-size:10px}}
+
+
+/* Single navigation control for leaving the Festival Calendar section */
+.festivalBackButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 17px;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(110deg, #e0f2fe, #fce7f3);
+  color: #24476d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(79, 112, 160, 0.10);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.festivalBackButton:hover {
+  transform: translateX(-3px);
+  box-shadow: 0 8px 20px rgba(79, 112, 160, 0.16);
+}
+.festivalBackButton:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 3px;
+}
