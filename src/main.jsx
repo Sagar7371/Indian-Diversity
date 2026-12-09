@@ -8,6 +8,7 @@ import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
+const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
 
 const politicalData = {
   lastVerified: '17 September 2026 · Re-check state office-holders before publication',
@@ -2484,6 +2485,7 @@ function Root() {
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/search" element={<SearchResultsPage />} />
+        <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
         <Route path="/state/:stateName" element={<StateDetailPage />} />
         <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
         <Route path="/bharat-ai/*" element={<App />} />
