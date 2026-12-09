@@ -18,7 +18,7 @@ const SECTIONS = [
 const TITLES = { festivals: 'Festival', states: 'State / UT', food: 'Food item', dances: 'Dance / music item', culture: 'Culture / heritage item' };
 const EMPTY = {
   festivals: { name: '', slug: '', category: '', summary: '', description: '', states: [], regions: [], dates: [], images: [], tags: [], significance: '', sources: [] },
-  states: { name: '', region: '', description: '', image: '', languages: [], food: [], festivals: [], dances: [], traditions: [], sources: [] },
+  states: { name: '', region: '', dress: '', art: '', heritage: '', description: '', image: '', languages: [], food: [], festivals: [], dances: [], traditions: [], sources: [] },
   food: { name: '', description: '', image: '', regions: [], sources: [] },
   dances: { name: '', description: '', image: '', regions: [], sources: [] },
   culture: { name: '', type: '', category: '', summary: '', description: '', image: '', regions: [], tags: [], sources: [], verified: false }
