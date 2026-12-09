@@ -245,3 +245,70 @@
 @media(max-width:700px) { .festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(235px,82%)); grid-auto-flow:column; grid-auto-columns:82%; } }
 @media(max-width:700px) { .festivalYearCards:not(.is-expanded) { overflow-x:auto; }.festivalYearCards.is-expanded { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; } }
 @media(max-width:380px) { .festivalYearCards.is-expanded { grid-template-columns:1fr; } }
+
+
+/* Soft light-blue and pink theme for the India Festival Calendar. */
+.festivalCalendarPage:not(.theme-dark) {
+  --fc-bg:#edf6ff;
+  --fc-surface:#ffffff;
+  --fc-ink:#263653;
+  --fc-muted:#71819c;
+  --fc-line:#dce8f7;
+  --fc-accent:#c64f91;
+  --fc-soft:#fceaf4;
+  background:linear-gradient(135deg,#eaf5ff 0%,#f5efff 48%,#ffeaf3 100%);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalCalendarNav {
+  background:linear-gradient(100deg,#e4f2ff,#fbeaf5);
+  border-color:#e5dff2;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalPageHeading {
+  padding:22px 16px;
+  border:1px solid #e4e8fb;
+  border-radius:20px;
+  background:linear-gradient(110deg,#e2f1ff 0%,#f0eaff 52%,#ffe8f2 100%);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalToday {
+  border-color:#e8cce4;
+  background:linear-gradient(110deg,#e1f1ff,#f2eaff 52%,#ffe6f1);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters,
+.festivalCalendarPage:not(.theme-dark) .festivalCalendarPanel,
+.festivalCalendarPage:not(.theme-dark) .festivalDatePanel,
+.festivalCalendarPage:not(.theme-dark) .festivalStatsGrid,
+.festivalCalendarPage:not(.theme-dark) .festivalUpcomingCard {
+  border-color:#dce6f5;
+  background:linear-gradient(145deg,#ffffff,#f8faff);
+  box-shadow:0 7px 22px rgba(93,111,157,.08);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalYearMonth {
+  border-color:#e5d8f0;
+  background:linear-gradient(115deg,#eaf5ff 0%,#f4efff 52%,#fff0f6 100%);
+  box-shadow:0 8px 24px rgba(119,105,164,.10);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalYearCard {
+  border-color:#e5d9f1;
+  background:linear-gradient(155deg,#ffffff,#f7faff 65%,#fff5fa);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay:hover {
+  border-color:#d7c4ed;
+  background:linear-gradient(135deg,#e7f4ff,#fceaf4);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay.is-selected {
+  color:#8c3e78;
+  border-color:#d99ac5;
+  background:linear-gradient(135deg,#e4f2ff,#fbe5f1);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button.is-active,
+.festivalCalendarPage:not(.theme-dark) .festivalKnowMore {
+  border-color:#c65b9b;
+  background:linear-gradient(100deg,#77b8ed,#d875ad);
+  color:#fff;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalCultureFooter {
+  border-color:#d9dff2;
+  background:linear-gradient(100deg,#e4f3ff,#f2eaff 52%,#ffe8f2);
+}
+@media(prefers-reduced-motion:reduce) {
+  .festivalCalendarPage:not(.theme-dark) * { scroll-behavior:auto; }
+}
