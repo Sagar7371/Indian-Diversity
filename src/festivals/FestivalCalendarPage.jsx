@@ -26,7 +26,67 @@ const tagFilters = [
   { value: 'Cultural', label: '🎭 Cultural' },
   { value: 'Folk', label: '🎭 Folk' }
 ];
-const fallbackImage = 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=75';
+const festivalImageCache = new Map();
+
+async function findFestivalImage(festival) {
+  const cacheKey = String(festival.name || '').trim().toLowerCase();
+  if (!cacheKey) return null;
+  if (festivalImageCache.has(cacheKey)) return festivalImageCache.get(cacheKey);
+
+  const searchTerms = `${festival.name} festival India`;
+  const params = new URLSearchParams({
+    action: 'query',
+    generator: 'search',
+    gsrsearch: searchTerms,
+    gsrnamespace: '6',
+    gsrlimit: '8',
+    prop: 'imageinfo',
+    iiprop: 'url|extmetadata',
+    iiurlwidth: '1000',
+    format: 'json',
+    origin: '*'
+  });
+  const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+  if (!response.ok) throw new Error('Festival image search failed');
+  const payload = await response.json();
+  const pages = Object.values(payload.query?.pages || {});
+  const candidates = pages
+    .filter((page) => page.imageinfo?.[0]?.thumburl && /^image\/(jpeg|png|webp)/i.test(page.imageinfo[0].mime || ''))
+    .map((page) => {
+      const info = page.imageinfo[0];
+      const metadata = info.extmetadata || {};
+      const clean = (value) => String(value?.value || '').replace(/<[^>]*>/g, '').trim();
+      return {
+        url: info.thumburl,
+        sourceUrl: info.descriptionurl,
+        author: clean(metadata.Artist) || clean(metadata.Credit) || 'Wikimedia Commons contributor',
+        license: clean(metadata.LicenseShortName) || 'See file page for licence',
+        title: page.title
+      };
+    });
+  const result = candidates[0] || null;
+  festivalImageCache.set(cacheKey, result);
+  return result;
+}
+
+function FestivalImage({ festival, alt = festival.name, className }) {
+  const [image, setImage] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setImage(null);
+    setFailed(false);
+    findFestivalImage(festival)
+      .then((result) => { if (active) { setImage(result); setFailed(!result); } })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [festival.id, festival.name]);
+
+  if (!image) return <span className={`festivalImagePlaceholder${className ? ` ${className}` : ''}`}>{failed ? 'Festival photo unavailable' : 'Finding festival photo…'}</span>;
+  const credit = `Photo: ${image.author} · ${image.license} · Wikimedia Commons`;
+  return <img className={className} src={image.url} alt={alt} title={credit} loading="lazy" data-source={image.sourceUrl} />;
+}
 
 function toISODate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -73,7 +133,7 @@ function FestivalCard({ festival, occurrence, onDetails, isFavorite, onToggleFav
   return (
     <article className="festivalResultCard">
       <div className="festivalCardImage">
-        <img src={festival.images?.[0]?.url || fallbackImage} alt={festival.images?.[0]?.alt || festival.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackImage; }} />
+        <FestivalImage festival={festival} alt={festival.name} />
         <span className="festivalCategoryTag">{festival.category}</span>
       </div>
       <div className="festivalCardContent">
@@ -427,7 +487,7 @@ export default function FestivalCalendarPage() {
 
           <aside className="festivalQuickUpcoming" aria-labelledby="festivalQuickUpcomingTitle">
             <div className="festivalQuickHeading"><h2 id="festivalQuickUpcomingTitle">Festivals on {formatDate(selectedDate)}</h2><button type="button" onClick={() => document.getElementById('festivalUpcomingTitle')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>View all <ArrowRight size={14} /></button></div>
-            {upcoming.length ? <div className="festivalQuickList">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button className="festivalQuickCard" type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)}><img src={festival.images?.[0]?.url || fallbackImage} alt="" loading="lazy" onError={(event) => { event.currentTarget.src = fallbackImage; }} /><span className="festivalQuickInfo"><strong>{festival.name}</strong><small><CalendarDays size={12} />{formatOccurrence(occurrence)}</small><small><MapPin size={12} />{festival.regions.filter((region) => region !== 'Pan India').join(', ') || 'Pan India'}</small></span><ChevronRight size={16} /></button>)}</div> : <div className="festivalEmpty"><CalendarDays size={23} /><strong>No upcoming festivals listed.</strong></div>}
+            {upcoming.length ? <div className="festivalQuickList">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button className="festivalQuickCard" type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)}><FestivalImage festival={festival} alt={festival.name} /><span className="festivalQuickInfo"><strong>{festival.name}</strong><small><CalendarDays size={12} />{formatOccurrence(occurrence)}</small><small><MapPin size={12} />{festival.regions.filter((region) => region !== 'Pan India').join(', ') || 'Pan India'}</small></span><ChevronRight size={16} /></button>)}</div> : <div className="festivalEmpty"><CalendarDays size={23} /><strong>No upcoming festivals listed.</strong></div>}
           </aside>
 
           <aside className="festivalDatePanel" aria-live="polite">
@@ -446,7 +506,7 @@ export default function FestivalCalendarPage() {
 
         <section className="festivalCultureFooter" aria-label="Festival calendar fact">
           <div className="festivalCultureFact"><span aria-hidden="true">💡</span><div><strong>Did you know?</strong><p>India celebrates over 2,000 festivals across regions, languages and communities throughout the year.</p></div></div>
-          <div className="festivalFooterPhotos">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)} aria-label={`Explore ${festival.name}`}><img src={festival.images?.[0]?.url || fallbackImage} alt={festival.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackImage; }} /></button>)}</div>
+          <div className="festivalFooterPhotos">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)} aria-label={`Explore ${festival.name}`}><FestivalImage festival={festival} alt={festival.name} /></button>)}</div>
         </section>
 
         <section className="festivalYearOverview" aria-labelledby="festivalYearOverviewTitle">
@@ -459,7 +519,7 @@ export default function FestivalCalendarPage() {
             return <section className="festivalYearMonth" key={monthIndex} aria-labelledby={`festival-month-${monthIndex}`}>
             <div className="festivalYearMonthHeading"><div><h3 id={`festival-month-${monthIndex}`}>{monthNames[monthIndex]} <span>{monthItems.length}</span></h3><p>Festivals and celebrations in {monthNames[monthIndex]}</p></div><div className="festivalMonthBrowse">{monthItems.length > 4 && <><button className="festivalMonthViewAll" type="button" onClick={() => setExpandedFestivalMonths((current) => ({ ...current, [monthIndex]: !isExpanded }))}>{isExpanded ? 'Show less' : 'View All'} <ArrowRight size={14} /></button>{!isExpanded && <><button type="button" aria-label={`Previous ${monthNames[monthIndex]} festivals`} disabled={pageIndex === 0} onClick={() => setFestivalMonthPages((current) => ({ ...current, [monthIndex]: Math.max(0, pageIndex - 1) }))}><ChevronLeft size={17} /></button><button type="button" aria-label={`More ${monthNames[monthIndex]} festivals`} disabled={pageIndex >= totalPages - 1} onClick={() => setFestivalMonthPages((current) => ({ ...current, [monthIndex]: Math.min(totalPages - 1, pageIndex + 1) }))}><ChevronRight size={17} /></button></>}</>}</div></div>
             <div className={`festivalYearCards${isExpanded ? ' is-expanded' : ''}`} id={`festival-cards-${monthIndex}`}>{visibleMonthItems.map(({ festival, occurrence }) => <article className="festivalYearCard" key={`${festival.id}-${occurrence.startDate}`}>
-              <button className="festivalYearImageButton" type="button" onClick={() => openDetails(festival, occurrence)} aria-label={`Know more about ${festival.name}`}><img src={festival.images?.[0]?.url || fallbackImage} alt={festival.images?.[0]?.alt || festival.name} loading="lazy" onError={(event) => { event.currentTarget.src = fallbackImage; }} /><span className="festivalImageDate"><CalendarDays size={12} />{formatOccurrence(occurrence)}</span></button>
+              <button className="festivalYearImageButton" type="button" onClick={() => openDetails(festival, occurrence)} aria-label={`Know more about ${festival.name}`}><FestivalImage festival={festival} alt={festival.name} /><span className="festivalImageDate"><CalendarDays size={12} />{formatOccurrence(occurrence)}</span></button>
               <div className="festivalYearCardBody"><h4>{festival.name}</h4><div className="festivalCardBadges">{festival.tags.slice(0, 2).map((tag) => <span className={`festivalBadge festivalBadge-${tag.toLowerCase()}`} key={tag}>{tag}</span>)}</div><p className="festivalYearRegion"><MapPin size={12} />{festival.regions.filter((region) => region !== 'Pan India').join(' · ') || 'Across India'}</p><button className="festivalKnowMore" type="button" onClick={() => openDetails(festival, occurrence)}>Know More <ArrowRight size={15} /></button></div>
             </article>)}</div>
           </section>;
@@ -528,7 +588,7 @@ export default function FestivalCalendarPage() {
                     {items.map(({ festival, occurrence }) => {
                       const status = occurrence.endDate < today ? 'Past' : occurrence.startDate <= today ? 'Happening now' : 'Upcoming';
                       return <article className="stateFestivalCard" key={festival.id + occurrence.startDate}>
-                        <div className="stateFestivalCardImage"><img src={festival.images?.[0]?.url || fallbackImage} alt="" loading="lazy" onError={(event) => { event.currentTarget.src = fallbackImage; }} /></div>
+                        <div className="stateFestivalCardImage"><FestivalImage festival={festival} alt={festival.name} /></div>
                         <div className="stateFestivalCardInfo">
                           <div className="stateFestivalCardMeta"><span className={status === 'Past' ? 'is-past' : 'is-upcoming'}>{status}</span><small>{formatOccurrence(occurrence)}</small></div>
                           <h4>{festival.name}</h4>
@@ -549,7 +609,7 @@ export default function FestivalCalendarPage() {
         <div className="festivalModalBackdrop" onClick={closeDetails}>
           <section className="festivalDetailModal" role="dialog" aria-modal="true" aria-labelledby="festivalModalTitle" onClick={(event) => event.stopPropagation()}>
             <button className="festivalModalClose" type="button" onClick={closeDetails} aria-label="Close festival details"><X size={20} /></button>
-            <div className="festivalModalHero"><img src={selectedFestival.images?.[0]?.url || fallbackImage} alt={selectedFestival.images?.[0]?.alt || selectedFestival.name} onError={(event) => { event.currentTarget.src = fallbackImage; }} loading="lazy" /><span>{selectedFestival.category}</span></div>
+            <div className="festivalModalHero"><FestivalImage festival={selectedFestival} alt={selectedFestival.name} /><span>{selectedFestival.category}</span></div>
             <div className="festivalModalContent">
               <span className="festivalEyebrow">{selectedFestival.traditionType} · {selectedFestival.scale}</span>
               <h2 id="festivalModalTitle">{selectedFestival.name}</h2>
