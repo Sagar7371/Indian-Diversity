@@ -105,7 +105,9 @@ export default function FestivalCalendarPage() {
   const [tagFilter, setTagFilter] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState(() => festivalService.getFavorites());
-  const [festivals, setFestivals] = useState([]);\n  const [stateFestivalRecords, setStateFestivalRecords] = useState([]);\n  const [stateFestivalLoading, setStateFestivalLoading] = useState(false);
+  const [festivals, setFestivals] = useState([]);
+  const [stateFestivalRecords, setStateFestivalRecords] = useState([]);
+  const [stateFestivalLoading, setStateFestivalLoading] = useState(false);
   const [todayFestivals, setTodayFestivals] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -128,7 +130,6 @@ export default function FestivalCalendarPage() {
     setError('');
     festivalService.list({
       year,
-      month,
       state: stateFilter,
       category: categoryFilter,
       type: typeFilter,
@@ -201,7 +202,7 @@ export default function FestivalCalendarPage() {
 
   const annualFestivalMonths = useMemo(() => Array.from({ length: 12 }, (_, monthIndex) => ({
     monthIndex,
-    festivals: festivalRecords.flatMap((festival) => festival.dates
+    festivals: festivals.flatMap((festival) => festival.dates
       .filter((occurrence) => occurrence.year === year && Number(occurrence.startDate.slice(5, 7)) - 1 === monthIndex)
       .map((occurrence) => ({ festival, occurrence })))
       .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
@@ -295,15 +296,26 @@ export default function FestivalCalendarPage() {
     setStateResultsOpen(Boolean(nextState));
   };
 
+  useEffect(() => {
+    if (!stateFilter || !stateResultsOpen) {
+      setStateFestivalRecords([]);
+      return undefined;
+    }
+    let active = true;
+    setStateFestivalLoading(true);
+    festivalService.list({ year, state: stateFilter })
+      .then((records) => { if (active) setStateFestivalRecords(records); })
+      .catch(() => { if (active) setStateFestivalRecords([]); })
+      .finally(() => { if (active) setStateFestivalLoading(false); });
+    return () => { active = false; };
+  }, [stateFilter, stateResultsOpen, year]);
+
   const stateFestivalResults = useMemo(() => {
     if (!stateFilter) return [];
-    return festivalRecords.flatMap((festival) => {
-      const belongsToState = festival.states?.includes(stateFilter) || festival.regions?.includes(stateFilter);
-      if (!belongsToState) return [];
-      return (festival.dates || [])
-        .filter((occurrence) => Number(occurrence.year) === year)
-        .map((occurrence) => ({ festival, occurrence, monthIndex: Number(occurrence.startDate.slice(5, 7)) - 1 }));
-    }).sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate));
+    return stateFestivalRecords.flatMap((festival) => (festival.dates || [])
+      .filter((occurrence) => Number(occurrence.year) === year)
+      .map((occurrence) => ({ festival, occurrence, monthIndex: Number(occurrence.startDate.slice(5, 7)) - 1 })))
+      .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate));
   }, [stateFilter, year, stateFestivalRecords]);
 
   const stateFestivalSummary = useMemo(() => ({
@@ -506,7 +518,7 @@ export default function FestivalCalendarPage() {
               <div><strong>{stateFestivalSummary.past}</strong><span>Already passed</span></div>
             </div>
             <div className="stateFestivalBody">
-              {stateFestivalMonths.length ? stateFestivalMonths.map(({ name, items }) => (
+              {stateFestivalLoading ? <div className="festivalLoading"><span className="festivalSpinner" />Loading live state calendar…</div> : stateFestivalMonths.length ? stateFestivalMonths.map(({ name, items }) => (
                 <section className="stateFestivalMonth" key={name}>
                   <div className="stateFestivalMonthTitle"><h3>{name}</h3><span>{items.length} {items.length === 1 ? 'festival' : 'festivals'}</span></div>
                   <div className="stateFestivalCards">
