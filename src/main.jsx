@@ -2419,6 +2419,8 @@ function BharatAIPopup() {
     };
   }, [expanded]);
 
+  if (location.pathname.startsWith('/admin')) return null;
+
   if (!expanded) {
     return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } setModalInitialTool('home'); setExpanded(true); }} aria-label="Drag or open Bharat AI assistant">
       <span className="bharatAIOrbTooltip"><strong>Ask Bharat AI</strong><small>Your cultural guide 👋</small></span>
