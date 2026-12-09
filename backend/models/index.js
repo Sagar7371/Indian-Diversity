@@ -28,3 +28,17 @@ export const Quiz = models.Quiz || model('Quiz', new Schema({ sessionId: { type:
 export const QuizAttempt = models.QuizAttempt || model('QuizAttempt', new Schema({ userId: Schema.Types.ObjectId, topic: String, difficulty: String, score: Number, total: Number, answers: [String] }, { timestamps: true }));
 export const CulturalJourney = models.CulturalJourney || model('CulturalJourney', new Schema({ userId: Schema.Types.ObjectId, title: String, goals: [String], steps: [{ type: Schema.Types.Mixed }], completed: { type: Boolean, default: false } }, { timestamps: true }));
 export const Favorite = models.Favorite || model('Favorite', new Schema({ userId: Schema.Types.ObjectId, itemType: String, itemId: String }, { timestamps: true }));
+
+export const SiteSetting = models.SiteSetting || model('SiteSetting', new Schema({
+  key: { type: String, unique: true, required: true, trim: true },
+  value: { type: Schema.Types.Mixed, default: '' },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User' }
+}, { timestamps: true }));
+export const AdminAuditLog = models.AdminAuditLog || model('AdminAuditLog', new Schema({
+  adminId: { type: Schema.Types.ObjectId, ref: 'User', index: true },
+  action: { type: String, required: true },
+  resource: { type: String, required: true },
+  resourceId: String,
+  summary: String,
+  ip: String
+}, { timestamps: true }));
