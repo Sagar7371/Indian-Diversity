@@ -16,7 +16,7 @@ export function requireAuth(req, res, next) {
 }
 
 export async function requireAdmin(req, res, next) {
-  const token = req.headers.authorization?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return res.status(401).json({ success: false, error: 'Admin sign-in required.' });
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
