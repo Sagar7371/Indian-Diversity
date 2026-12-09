@@ -312,3 +312,109 @@
 @media(prefers-reduced-motion:reduce) {
   .festivalCalendarPage:not(.theme-dark) * { scroll-behavior:auto; }
 }
+
+
+/* Distinct, colourful filter controls */
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch) {
+  border:1.5px solid #c9dff7;
+  border-radius:12px;
+  padding:7px 10px 6px 30px;
+  box-shadow:0 4px 12px rgba(92,125,180,.08);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(2) {
+  border-color:#8fc5f2;
+  background:linear-gradient(145deg,#e9f5ff,#dceeff);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(3) {
+  border-color:#e6a9cf;
+  background:linear-gradient(145deg,#fff0f7,#fce2f0);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(4) {
+  border-color:#b9aceb;
+  background:linear-gradient(145deg,#f4f0ff,#eae5ff);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(5) {
+  border-color:#9ed8cc;
+  background:linear-gradient(145deg,#eafff8,#ddf5ee);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(2)::before { color:#368bd0; }
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(3)::before { color:#cf5b9d; }
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(4)::before { color:#8067c9; }
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(5)::before { color:#319985; }
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch):focus-within,
+.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch):hover {
+  transform:translateY(-2px);
+  box-shadow:0 7px 16px rgba(92,125,180,.14);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters select {
+  width:100%;
+  min-width:0;
+  height:26px;
+  padding:2px 22px 2px 4px;
+  border:1px solid rgba(118,143,184,.35);
+  border-radius:7px;
+  background-color:rgba(255,255,255,.82);
+  color:#263653;
+  font-weight:700;
+  cursor:pointer;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters select option {
+  background:#fff;
+  color:#263653;
+  padding:8px;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFilters select:focus {
+  outline:2px solid #9bc9ef;
+  outline-offset:1px;
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter {
+  border:1.5px solid #e5a4cb;
+  border-radius:12px;
+  background:linear-gradient(130deg,#fff0f7,#f4eaff);
+  color:#a74683;
+  box-shadow:0 4px 12px rgba(181,91,151,.10);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter.is-active {
+  border-color:#c34d91;
+  background:linear-gradient(120deg,#d66aa7,#9b83dc);
+  color:#fff;
+}
+.festivalCardTopline { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.festivalCardLike {
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  margin:-5px -4px 0 0;
+  border:1.5px solid #d9c9ed;
+  border-radius:50%;
+  background:linear-gradient(135deg,#edf6ff,#fff0f7);
+  color:#9b70b8;
+  cursor:pointer;
+  transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.festivalCardLike:hover { transform:scale(1.1); box-shadow:0 4px 12px rgba(190,83,145,.18); }
+.festivalCardLike.is-liked {
+  border-color:#d95c9f;
+  background:linear-gradient(135deg,#f5a0c9,#d77bd0);
+  color:#fff;
+  box-shadow:0 3px 10px rgba(204,83,151,.22);
+}
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(1) { border-color:#9ac9ed; background:#edf7ff; color:#397eae; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(2) { border-color:#e6a4c9; background:#fff0f7; color:#b34f88; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(3) { border-color:#9fd7c7; background:#edfbf6; color:#398c78; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(4) { border-color:#c3b5ed; background:#f4f0ff; color:#7863b4; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(5) { border-color:#edc28b; background:#fff7e9; color:#b17a32; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(6) { border-color:#e7a9b8; background:#fff0f2; color:#b75e77; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(7) { border-color:#a9c7e8; background:#eef5ff; color:#587db0; }
+.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button.is-active {
+  border-color:#b65c9d;
+  background:linear-gradient(110deg,#77b8ed,#d875ad);
+  color:#fff;
+}
+@media(max-width:650px) {
+  .festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch) { padding-left:27px; }
+  .festivalCalendarPage:not(.theme-dark) .festivalFilters select { font-size:10px; }
+}
