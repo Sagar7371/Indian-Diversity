@@ -153,7 +153,7 @@ export const festivalService = {
       return records.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     } catch {
       if (apiBase) return request(`/api/festivals/date/${encodeURIComponent(date)}`);
-      return festivalRecords.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
+      return festivalRecords.filter((festival) => (!state || festival.states.includes(state) || festival.regions.includes(state)) && festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     }
   },
 
@@ -174,6 +174,7 @@ export const festivalService = {
     } catch {
       if (apiBase) return request(`/api/festivals/upcoming?${new URLSearchParams({ fromDate, limit: String(limit), ...filters })}`);
       return festivalRecords
+        .filter((festival) => !filters.state || festival.states.includes(filters.state) || festival.regions.includes(filters.state))
         .flatMap((festival) => festival.dates.filter((occurrence) => occurrence.endDate >= fromDate).map((occurrence) => ({ festival, occurrence })))
         .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
         .slice(0, limit);
