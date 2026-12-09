@@ -42,7 +42,7 @@ function getOccurrenceOnDate(festival, date) {
   return festival.dates.find((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date);
 }
 
-function FestivalCard({ festival, occurrence, onDetails }) {
+function FestivalCard({ festival, occurrence, onDetails, isFavorite, onToggleFavorite }) {
   return (
     <article className="festivalResultCard">
       <div className="festivalCardImage">
@@ -50,7 +50,7 @@ function FestivalCard({ festival, occurrence, onDetails }) {
         <span className="festivalCategoryTag">{festival.category}</span>
       </div>
       <div className="festivalCardContent">
-        <div className="festivalCardMeta"><CalendarDays size={15} />{formatOccurrence(occurrence)}</div>
+        <div className="festivalCardTopline"><div className="festivalCardMeta"><CalendarDays size={15} />{formatOccurrence(occurrence)}</div><button className={`festivalCardLike${isFavorite ? " is-liked" : ""}`} type="button" aria-label={isFavorite ? `Remove ${festival.name} from My Festivals` : `Like ${festival.name}`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(festival)}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button></div>
         <h3>{festival.name}</h3>
         <p className="festivalCardRegion"><MapPin size={14} />{festival.regions.filter((region) => region !== 'Pan India').join(' · ') || 'Across India'}</p>
         <p className="festivalCardDescription">{festival.shortDescription}</p>
@@ -110,7 +110,7 @@ export default function FestivalCalendarPage() {
       search,
       favoriteIds: favoritesOnly ? favoriteIds : undefined
     }).then((records) => {
-      if (active) setFestivals(records);
+      if (active) setFestivals(favoritesOnly ? records.filter((festival) => favoriteIds.includes(festival.id)) : records);
     }).catch((loadError) => {
       if (active) setError(loadError.message || 'Festival dates could not be loaded.');
     }).finally(() => {
@@ -352,7 +352,7 @@ export default function FestivalCalendarPage() {
             {loading ? <div className="festivalLoading"><span className="festivalSpinner" />Loading festival dates</div>
               : error ? <div className="festivalError" role="alert"><strong>Calendar unavailable</strong><p>{error}</p></div>
                 : (search.trim() ? searchResults : selectedFestivals).length ? (
-                  <div className="festivalResultList">{(search.trim() ? searchResults : selectedFestivals).map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} />)}</div>
+                  <div className="festivalResultList">{(search.trim() ? searchResults : selectedFestivals).map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} isFavorite={favoriteIds.includes(festival.id)} onToggleFavorite={toggleFavorite} />)}</div>
                 ) : <div className="festivalEmpty"><CalendarDays size={23} /><strong>No major festival is listed for this date.</strong><span>Try another date, month, or filter.</span></div>}
           </aside>
         </div>
