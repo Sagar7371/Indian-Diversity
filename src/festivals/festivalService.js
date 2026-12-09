@@ -145,9 +145,9 @@ export const festivalService = {
     return null;
   },
 
-  async getByDate(date) {
+  async getByDate(date, state = '') {
     try {
-      const records = await getLiveYear(Number(date.slice(0, 4)));
+      const records = await getLiveYear(Number(date.slice(0, 4)), state);
       return records.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     } catch {
       if (apiBase) return request(`/api/festivals/date/${encodeURIComponent(date)}`);
