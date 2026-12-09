@@ -18,7 +18,7 @@ const editableFields = {
   festivals: ['name','slug','dates','states','regions','category','tags','summary','significance','description','history','traditions','rituals','traditionalFoods','traditionalClothing','dances','music','images','sources'],
   states: ['name','region','languages','food','festivals','dances','traditions','image','description','sources'],
   food: ['name','regions','description','image','sources'],
-  dances: ['name','regions','description','sources'],
+  dances: ['name','regions','description','image','sources'],
   culture: ['name','type','regions','category','summary','description','image','tags','sources','verified']
 };
 const cleanPayload = (type, body) => Object.fromEntries(editableFields[type].filter((key) => Object.hasOwn(body || {}, key)).map((key) => [key, body[key]]));
@@ -128,6 +128,7 @@ adminRouter.put('/settings', async (req, res, next) => {
     const entries = req.body?.settings;
     if (!Array.isArray(entries) || entries.length > 80) return res.status(400).json({ success: false, error: 'Send up to 80 settings.' });
     const operations = entries.filter((entry) => /^[a-zA-Z][a-zA-Z0-9_.-]{1,79}$/.test(String(entry.key || ''))).map((entry) => ({ updateOne: { filter: { key: entry.key }, update: { $set: { value: entry.value, updatedBy: req.user._id } }, upsert: true } }));
+    await SiteSetting.deleteMany({ key: { $nin: operations.map((operation) => operation.updateOne.filter.key) } });
     if (operations.length) await SiteSetting.bulkWrite(operations);
     await audit(req, 'update', 'settings', '', 'Updated website settings');
     res.json({ success: true, settings: await SiteSetting.find().sort({ key: 1 }).lean() });
