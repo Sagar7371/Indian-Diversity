@@ -15,11 +15,11 @@ const collections = {
   culture: CulturalItem
 };
 const editableFields = {
-  festivals: ['name','slug','dates','states','regions','category','tags','summary','significance','sources'],
-  states: ['name','region','languages','food','festivals','dances','traditions','sources'],
-  food: ['name','regions','description','sources'],
+  festivals: ['name','slug','dates','states','regions','category','tags','summary','significance','description','history','traditions','rituals','traditionalFoods','traditionalClothing','dances','music','images','sources'],
+  states: ['name','region','languages','food','festivals','dances','traditions','image','description','sources'],
+  food: ['name','regions','description','image','sources'],
   dances: ['name','regions','description','sources'],
-  culture: ['name','type','regions','category','summary','sources','verified']
+  culture: ['name','type','regions','category','summary','description','image','tags','sources','verified']
 };
 const cleanPayload = (type, body) => Object.fromEntries(editableFields[type].filter((key) => Object.hasOwn(body || {}, key)).map((key) => [key, body[key]]));
 const makeSlug = (value = '') => String(value).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
