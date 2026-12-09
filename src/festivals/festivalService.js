@@ -1,6 +1,6 @@
 import { festivalRecords } from './festivalData.js';
 
-const apiBase = (import.meta.env.VITE_FESTIVAL_API_BASE || '').replace(/\/$/, '');
+const apiBase = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_FESTIVAL_API_BASE || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 const LIVE_FESTIVAL_API = 'https://api.dharun.dev/v1/festivals';
 const liveYearCache = new Map();
 const FAVORITES_KEY = 'indian-diversity-festival-favorites';
@@ -123,56 +123,65 @@ function queryString(filters = {}) {
 export const festivalService = {
   async list(filters = {}) {
     const year = Number(filters.year || new Date().getFullYear());
+    let managedRecords = [];
+    if (apiBase) {
+      try {
+        const managed = await request(`/api/festivals?${queryString(filters)}`);
+        managedRecords = managed.festivals || [];
+      } catch { /* Continue with the live calendar when the managed content API is unavailable. */ }
+    }
     try {
-      const records = await getLiveYear(year, filters.state || '');
-      return filterLocal(records, { ...filters, month: filters.month });
-    } catch (liveError) {
-      if (apiBase) {
-        const query = queryString(filters);
-        return request(`/api/festivals${query ? `?${query}` : ''}`);
-      }
+      const liveRecords = await getLiveYear(year, filters.state || '');
+      const merged = new Map();
+      [...liveRecords, ...managedRecords].forEach((festival) => merged.set(festival.slug || festival.id, festival));
+      return filterLocal([...merged.values()], { ...filters, month: filters.month });
+    } catch {
+      if (managedRecords.length) return filterLocal(managedRecords, filters);
       return filterLocal(festivalRecords, filters);
     }
-  },
-
-  async getById(id) {
-    const local = festivalRecords.find((festival) => festival.id === id);
+  },  async getById(id) {
+    if (apiBase) {
+      try { const data = await request(`/api/festivals/${encodeURIComponent(id)}`); if (data.festival) return data.festival; } catch { /* Try local and live sources. */ }
+    }
+    const local = festivalRecords.find((festival) => festival.id === id || festival.slug === id);
     if (local) return local;
     const match = /^live-(\\d{4})-/.exec(id);
     if (match) {
       const records = await getLiveYear(Number(match[1]));
       return records.find((festival) => festival.id === id) || null;
     }
-    if (apiBase) return request(`/api/festivals/${encodeURIComponent(id)}`);
     return null;
-  },
-
-  async getByDate(date, state = '') {
+  },  async getByDate(date, state = '') {
+    if (apiBase) {
+      try {
+        const params = new URLSearchParams(state ? { state } : {});
+        const data = await request(`/api/festivals/date/${encodeURIComponent(date)}${params.size ? `?${params}` : ''}`);
+        return data.festivals || [];
+      } catch { /* Fall back to the live calendar. */ }
+    }
     try {
       const records = await getLiveYear(Number(date.slice(0, 4)), state);
       return records.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     } catch {
-      if (apiBase) return request(`/api/festivals/date/${encodeURIComponent(date)}`);
       return festivalRecords.filter((festival) => (!state || festival.states.includes(state) || festival.regions.includes(state)) && festival.dates.some((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date));
     }
-  },
-
-  async search(query, filters = {}) {
-    return this.list({ ...filters, search: query });
-  },
-
-  async getUpcoming(fromDate, limit = 5, filters = {}) {
+  },  async getUpcoming(fromDate, limit = 5, filters = {}) {
+    if (apiBase) {
+      try {
+        const params = new URLSearchParams({ fromDate, limit: String(limit), ...filters });
+        const data = await request(`/api/festivals/upcoming?${params}`);
+        if (Array.isArray(data.upcoming)) return data.upcoming;
+      } catch { /* Fall back to the live calendar. */ }
+    }
     const startYear = Number(fromDate.slice(0, 4));
-    const years = [startYear, startYear + 1];
     try {
-      const records = (await Promise.all(years.map((year) => getLiveYear(year, filters.state || '')))).flat();
+      const records = (await Promise.all([startYear, startYear + 1].map((year) => getLiveYear(year, filters.state || '')))).flat();
       return records.flatMap((festival) => festival.dates
         .filter((occurrence) => occurrence.endDate >= fromDate)
         .map((occurrence) => ({ festival, occurrence })))
         .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
         .slice(0, limit);
     } catch {
-      if (apiBase) return request(`/api/festivals/upcoming?${new URLSearchParams({ fromDate, limit: String(limit), ...filters })}`);
       return festivalRecords
         .filter((festival) => !filters.state || festival.states.includes(filters.state) || festival.regions.includes(filters.state))
         .flatMap((festival) => festival.dates.filter((occurrence) => occurrence.endDate >= fromDate).map((occurrence) => ({ festival, occurrence })))
@@ -180,40 +189,3 @@ export const festivalService = {
         .slice(0, limit);
     }
   },
-
-  getFavorites() {
-    try { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { return []; }
-  },
-
-  setFavorite(id, isFavorite) {
-    const favorites = new Set(this.getFavorites());
-    if (isFavorite) favorites.add(id); else favorites.delete(id);
-    const updated = [...favorites];
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(updated));
-    return updated;
-  },
-
-  getReminders() {
-    try { return JSON.parse(localStorage.getItem(REMINDERS_KEY) || '[]'); } catch { return []; }
-  },
-
-  setReminder(reminder) {
-    const reminders = this.getReminders().filter((item) => !(item.festivalId === reminder.festivalId && item.festivalDate === reminder.festivalDate));
-    reminders.push(reminder);
-    localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
-    return reminders;
-  },
-
-  createFestival(festival) {
-    return request('/api/admin/festivals', { method: 'POST', body: JSON.stringify(festival) });
-  },
-  updateFestival(id, festival) {
-    return request(`/api/admin/festivals/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(festival) });
-  },
-  deleteFestival(id) {
-    return request(`/api/admin/festivals/${encodeURIComponent(id)}`, { method: 'DELETE' });
-  },
-  addYearDates(id, dates) {
-    return request(`/api/admin/festivals/${encodeURIComponent(id)}/dates`, { method: 'POST', body: JSON.stringify(dates) });
-  }
-};
