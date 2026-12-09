@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 import { Festival } from './models/index.js';
 import { festivalRecords } from '../src/festivals/festivalData.js';
 import { aiRouter } from './routes/ai.js';
+import { adminRouter } from './routes/admin.js';
 
 // Always load the project-root .env, regardless of the shell's current directory.
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
@@ -21,9 +22,10 @@ app.use(cors({ origin: (origin, callback) => {
   const localDevOrigin = process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '');
   if (!origin || allowedOrigins.includes(origin) || localDevOrigin) return callback(null, true);
   return callback(new Error('This site is not allowed to access the Bharat AI API.'));
-}, methods: ['GET','POST','DELETE'], allowedHeaders: ['Content-Type','Authorization'] }));
+}, methods: ['GET','POST','PUT','PATCH','DELETE'], allowedHeaders: ['Content-Type','Authorization'] }));
 app.use(express.json({ limit: '128kb' }));
 app.get('/api/health', (_req, res) => res.json({ success: true, database: mongoose.connection.readyState === 1 ? 'connected' : 'not-configured' }));
+app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), adminRouter);
 app.use('/api/ai', rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT || 40), standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, error: 'You have reached the current AI usage limit. Please try again later.' } }), aiRouter);
 app.use((req, res) => res.status(404).json({ success: false, error: 'This API endpoint was not found.' }));
 app.use((error, _req, res, _next) => {
