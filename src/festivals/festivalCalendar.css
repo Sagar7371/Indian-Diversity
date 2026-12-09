@@ -552,3 +552,25 @@
   .stateFestivalYearPicker { flex-direction:column; align-items:flex-start; gap:3px; font-size:10px; }
   .stateFestivalYearPicker select { padding:7px 8px; }
 }
+
+
+/* Festival-specific Commons photo placeholders and image sizing */
+.festivalImagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 115px;
+  padding: 14px;
+  color: var(--fc-muted, #718096);
+  background: linear-gradient(135deg, #e9f2ff, #fce8f1);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.festivalCardImage .festivalImagePlaceholder { position: absolute; inset: 0; }
+.festivalYearImageButton .festivalImagePlaceholder { min-height: 100%; }
+.stateFestivalCardImage .festivalImagePlaceholder { min-height: 145px; }
+.festivalQuickCard .festivalImagePlaceholder { flex: 0 0 64px; width: 64px; height: 64px; min-height: 64px; border-radius: 9px; font-size: 9px; }
+.festivalModalHero .festivalImagePlaceholder { min-height: 230px; }
