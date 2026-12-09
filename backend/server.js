@@ -5,8 +5,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
-import { Festival } from './models/index.js';
+import { Festival, State, Food, Dance, CulturalItem } from './models/index.js';
 import { festivalRecords } from '../src/festivals/festivalData.js';
+import { states as stateRecords } from '../src/stateData.js';
 import { aiRouter } from './routes/ai.js';
 import { adminRouter } from './routes/admin.js';
 import { publicContentRouter } from './routes/content.js';
@@ -53,6 +54,17 @@ if (process.env.MONGO_URI) {
     .then(async () => {
       console.info('MongoDB connected');
       await Festival.bulkWrite(festivalRecords.map(({ name, slug, dates, states, regions, category, tags, shortDescription, significance, sources }) => ({ updateOne: { filter: { slug }, update: { $setOnInsert: { name, dates, states, regions, category, tags, summary: shortDescription, significance, sources } }, upsert: true } })), { ordered: false });
+      const splitList = (value) => String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
+      await State.bulkWrite(stateRecords.map((state) => ({ updateOne: { filter: { name: state.name }, update: { $setOnInsert: { name: state.name, region: state.region, dress: state.dress, art: state.art, heritage: state.heritage, languages: splitList(state.languages), food: splitList(state.food), festivals: splitList(state.festival), dances: splitList(state.dance), traditions: [state.tradition].filter(Boolean), description: state.tradition } }, upsert: true } })), { ordered: false });
+      const foodRows = stateRecords.flatMap((state) => splitList(state.food).map((name) => ({ updateOne: { filter: { name, regions: [state.region] }, update: { $setOnInsert: { name, regions: [state.region], description: `A regional food associated with ${state.name}.` } }, upsert: true } })));
+      const danceRows = stateRecords.flatMap((state) => splitList(state.dance).map((name) => ({ updateOne: { filter: { name, regions: [state.region] }, update: { $setOnInsert: { name, regions: [state.region], description: `A traditional dance or performance form associated with ${state.name}.` } }, upsert: true } })));
+      const cultureRows = stateRecords.flatMap((state) => [
+        { name: state.art, type: 'Art & Craft', regions: [state.region], category: 'Traditional Art', summary: `${state.art} is a cultural art form associated with ${state.name}.` },
+        { name: state.heritage, type: 'Heritage', regions: [state.region], category: 'Heritage Site', summary: `${state.heritage} is part of the heritage profile of ${state.name}.` }
+      ].filter((item) => item.name).map((item) => ({ updateOne: { filter: { name: item.name, type: item.type, regions: item.regions }, update: { $setOnInsert: { ...item, verified: false } }, upsert: true } })));
+      if (foodRows.length) await Food.bulkWrite(foodRows, { ordered: false });
+      if (danceRows.length) await Dance.bulkWrite(danceRows, { ordered: false });
+      if (cultureRows.length) await CulturalItem.bulkWrite(cultureRows, { ordered: false });
     })
     .catch((error) => console.error('MongoDB connection failed; guest AI features can still run:', error.message));
 }
