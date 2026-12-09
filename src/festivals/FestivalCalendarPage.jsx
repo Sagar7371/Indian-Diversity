@@ -221,17 +221,20 @@ export default function FestivalCalendarPage() {
     : [], [festivals, search, year]);
 
   const stats = useMemo(() => {
+    const monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+    const monthEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}`;
+    const monthRecords = festivals.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= monthEnd && occurrence.endDate >= monthStart));
     const regionCounts = new Map();
     const uniqueStates = new Set();
     const monthCategories = new Set();
-    for (const festival of festivals) {
+    for (const festival of monthRecords) {
       monthCategories.add(festival.category);
       for (const state of festival.states) if (state !== 'Pan India') uniqueStates.add(state);
       for (const region of festival.regions) if (region !== 'Pan India') regionCounts.set(region, (regionCounts.get(region) || 0) + 1);
     }
     const mostCelebrated = [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
-    return { total: new Set(festivals.map((festival) => festival.id)).size, states: uniqueStates.size, categories: monthCategories.size, mostCelebrated };
-  }, [festivals]);
+    return { total: new Set(monthRecords.map((festival) => festival.id)).size, states: uniqueStates.size, categories: monthCategories.size, mostCelebrated };
+  }, [festivals, year, month]);
 
   const nextMajor = upcoming.find(({ festival }) => festival.scale === 'Major');
 
@@ -501,7 +504,7 @@ export default function FestivalCalendarPage() {
               <div>
                 <span className="festivalEyebrow">STATE FESTIVAL EXPLORER · {year}</span>
                 <h2 id="stateFestivalTitle">Festivals of {stateFilter}</h2>
-                <p>Complete yearly festival schedule, grouped month-wise.</p>
+                <p>Live yearly festival schedule, grouped month-wise. Dates may vary slightly by local observance.</p>
               </div>
               <div className="stateFestivalHeaderActions">
                 <label className="stateFestivalYearPicker">Year
