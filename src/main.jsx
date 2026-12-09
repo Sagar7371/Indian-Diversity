@@ -6,7 +6,7 @@ import { Search, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, M
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
-const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\\/$/, '');
+const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
   if (!cmsApiBase) return false;
   const response = await fetch(`${cmsApiBase}/api/content/states`);
