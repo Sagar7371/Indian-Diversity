@@ -385,7 +385,7 @@ export default function FestivalCalendarPage() {
             <span>{monthFestivals.length} {monthFestivals.length === 1 ? 'festival' : 'festivals'}</span>
           </div>
           {monthFestivals.length ? <div className="festivalMonthFestivalGrid">
-            {monthFestivals.map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} />)}
+            {monthFestivals.map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} isFavorite={favoriteIds.includes(festival.id)} onToggleFavorite={toggleFavorite} />)}
           </div> : <div className="festivalEmpty festivalMonthEmpty"><CalendarDays size={23} /><strong>No festivals match this month.</strong><span>Choose another month or clear some filters.</span></div>}
         </section>
 
