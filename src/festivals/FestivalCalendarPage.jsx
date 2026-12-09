@@ -42,6 +42,24 @@ function getOccurrenceOnDate(festival, date) {
   return festival.dates.find((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date);
 }
 
+function FestivalDropdown({ label, value, options, placeholder, onChange, tone }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value);
+  return (
+    <div className={`festivalDropdown festivalDropdown-${tone}${open ? ' is-open' : ''}`}>
+      <span className="festivalDropdownLabel">{label}</span>
+      <button type="button" className="festivalDropdownTrigger" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span>{selected?.label || placeholder}</span><ChevronDown size={15} />
+      </button>
+      {open && <div className="festivalDropdownMenu" role="listbox" aria-label={label}>
+        {options.map((option, index) => <button type="button" role="option" aria-selected={value === option.value} key={option.value || 'all'} className={`festivalDropdownOption option-tone-${index % 6}${value === option.value ? ' is-selected' : ''}`} onClick={() => { onChange(option.value); setOpen(false); }}>
+          <span className="festivalDropdownOptionDot" />{option.label}{value === option.value && <Check size={14} />}
+        </button>)}
+      </div>}
+    </div>
+  );
+}
+
 function FestivalCard({ festival, occurrence, onDetails, isFavorite, onToggleFavorite }) {
   return (
     <article className="festivalResultCard">
@@ -296,10 +314,10 @@ export default function FestivalCalendarPage() {
 
         <section className="festivalFilters" aria-label="Festival filters">
           <label className="festivalSearch"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search festivals..." aria-label="Search festivals" /></label>
-          <label><span>State / region</span><select value={stateFilter} onChange={(event) => setStateFilter(event.target.value)}><option value="">All regions</option>{stateOptions.map((state) => <option key={state}>{state}</option>)}</select></label>
-          <label><span>Category</span><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
-          <label><span>Tradition</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">Religious & cultural</option><option value="Religious">Religious</option><option value="Cultural">Cultural</option><option value="Civic">Civic / national</option></select></label>
-          <label><span>Scale</span><select value={scaleFilter} onChange={(event) => setScaleFilter(event.target.value)}><option value="">Major & minor</option><option value="Major">Major</option><option value="Minor">Minor</option></select></label>
+          <FestivalDropdown label="State / Region" tone="blue" value={stateFilter} onChange={setStateFilter} placeholder="All regions" options={[{ value: '', label: 'All regions' }, ...stateOptions.map((state) => ({ value: state, label: state }))]} />
+          <FestivalDropdown label="Category" tone="pink" value={categoryFilter} onChange={setCategoryFilter} placeholder="All categories" options={[{ value: '', label: 'All categories' }, ...categories.map((category) => ({ value: category, label: category }))]} />
+          <FestivalDropdown label="Tradition" tone="purple" value={typeFilter} onChange={setTypeFilter} placeholder="Religious & cultural" options={[{ value: '', label: 'Religious & cultural' }, { value: 'Religious', label: 'Religious' }, { value: 'Cultural', label: 'Cultural' }, { value: 'Civic', label: 'Civic / national' }]} />
+          <FestivalDropdown label="Scale" tone="green" value={scaleFilter} onChange={setScaleFilter} placeholder="Major & minor" options={[{ value: '', label: 'Major & minor' }, { value: 'Major', label: 'Major' }, { value: 'Minor', label: 'Minor' }]} />
           <button className={`festivalFavoritesFilter${favoritesOnly ? ' is-active' : ''}`} type="button" onClick={() => setFavoritesOnly((current) => !current)}><Heart size={16} fill={favoritesOnly ? 'currentColor' : 'none'} />My Festivals <span>{favoriteIds.length}</span></button>
         </section>
 
