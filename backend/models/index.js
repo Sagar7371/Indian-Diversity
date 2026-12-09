@@ -14,11 +14,11 @@ export const User = models.User || model('User', new Schema({
   passwordHash: { type: String, required: true }, role: { type: String, enum: ['user', 'admin'], default: 'user' }
 }, { timestamps: true }));
 
-export const State = models.State || model('State', new Schema({ name: { type: String, unique: true }, region: String, languages: [String], food: [String], festivals: [String], dances: [String], traditions: [String], sources: [String] }));
-export const Festival = models.Festival || model('Festival', new Schema({ slug: { type: String, unique: true }, name: String, dates: [{ year: Number, startDate: String, endDate: String }], states: [String], regions: [String], category: String, tags: [String], summary: String, significance: String, sources: [Schema.Types.Mixed] }));
-export const Food = models.Food || model('Food', new Schema({ name: { type: String, index: true }, regions: [String], description: String, sources: [String] }));
-export const Dance = models.Dance || model('Dance', new Schema({ name: { type: String, index: true }, regions: [String], description: String, sources: [String] }));
-export const CulturalItem = models.CulturalItem || model('CulturalItem', new Schema({ name: { type: String, index: true }, type: String, regions: [String], category: String, summary: String, sources: [String], verified: { type: Boolean, default: false } }));
+export const State = models.State || model('State', new Schema({ name: { type: String, unique: true }, region: String, languages: [String], food: [String], festivals: [String], dances: [String], traditions: [String], image: String, description: String, sources: [String] }));
+export const Festival = models.Festival || model('Festival', new Schema({ slug: { type: String, unique: true }, name: String, dates: [{ year: Number, startDate: String, endDate: String }], states: [String], regions: [String], category: String, tags: [String], summary: String, significance: String, description: String, history: String, traditions: [String], rituals: [String], traditionalFoods: [String], traditionalClothing: [String], dances: [String], music: [String], images: [Schema.Types.Mixed], sources: [Schema.Types.Mixed] }));
+export const Food = models.Food || model('Food', new Schema({ name: { type: String, index: true }, regions: [String], description: String, image: String, sources: [String] }));
+export const Dance = models.Dance || model('Dance', new Schema({ name: { type: String, index: true }, regions: [String], description: String, image: String, sources: [String] }));
+export const CulturalItem = models.CulturalItem || model('CulturalItem', new Schema({ name: { type: String, index: true }, type: String, regions: [String], category: String, summary: String, description: String, image: String, tags: [String], sources: [String], verified: { type: Boolean, default: false } }));
 export const UserCulturalProfile = models.UserCulturalProfile || model('UserCulturalProfile', profileSchema);
 export const AIConversation = models.AIConversation || model('AIConversation', new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', index: true }, title: { type: String, maxlength: 100 }
