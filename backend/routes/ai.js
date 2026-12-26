@@ -184,15 +184,16 @@ aiRouter.post('/chat', async (req, res, next) => {
   try {
     const { message, conversationId, messages = [], language, mode } = chatSchema.parse(req.body);
     const period = new Date().toISOString().slice(0, 7);
-    let usage = null; let quota = null;
+    let usage = null; let quota = null; let planSlug = 'free';
     if (req.user) {
       let membership = await Membership.findOne({ userId:req.user._id }).lean();
       if (!membership) membership = { planSlug:'free', status:'active' };
       if (membership.status !== 'active' || (membership.currentPeriodEnd && membership.currentPeriodEnd < new Date())) membership = { planSlug:'free', status:'active' };
+      planSlug = membership.planSlug || 'free';
       const plan = await MembershipPlan.findOne({ slug:membership.planSlug, active:true }).lean();
       quota = Number(plan?.aiQuota ?? (membership.planSlug === 'elite' ? 500 : membership.planSlug === 'premium' ? 100 : 5));
       usage = await AIUsage.findOne({ userId:req.user._id, period }).lean();
-      if ((usage?.count || 0) >= quota) return res.status(429).json({ success:false, error:`Your ${membership.planSlug} plan includes ${quota} Bharat AI messages per month. Upgrade your plan or try again next month.`, usage:{ used:usage?.count || 0, quota, remaining:0, period } });
+      if ((usage?.count || 0) >= quota) return res.status(429).json({ success:false, error:`Your ${membership.planSlug} plan includes ${quota} Bharat AI messages per month. Upgrade your plan or try again next month.`, usage:{ plan:planSlug, used:usage?.count || 0, quota, remaining:0, period } });
     }
     const context = await findCulturalContext(message);
     const profile = req.user && await UserCulturalProfile.findOne({ userId: req.user._id }).lean();
@@ -223,7 +224,7 @@ aiRouter.post('/chat', async (req, res, next) => {
       savedMessageIds = savedMessages.slice(-2).map((item) => item.id);
       await UserCulturalProfile.updateOne({ userId: req.user._id }, { $set: { lastActiveAt: new Date() }, $addToSet: { interests: { $each: message.toLowerCase().split(/\W+/).filter((word) => word.length > 4).slice(0, 4) } } }, { upsert: true });
     }
-    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name), citations:context.flatMap((item)=>Array.isArray(item.sources)?item.sources:[]).filter((source)=>typeof source?.url==='string' && /^https?:\/\//i.test(source.url)).slice(0,6), usage: req.user ? { used:usage?.count || 0, quota, remaining:Math.max(0, quota-(usage?.count || 0)), period } : null });
+    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name), citations:context.flatMap((item)=>Array.isArray(item.sources)?item.sources:[]).filter((source)=>typeof source?.url==='string' && /^https?:\/\//i.test(source.url)).slice(0,6), usage: req.user ? { plan:planSlug, used:usage?.count || 0, quota, remaining:Math.max(0, quota-(usage?.count || 0)), period } : null });
   } catch (error) {
     if (error instanceof z.ZodError) return fail(res, 400, 'Enter a message up to 2,000 characters.');
     const safeError = aiError(error);
