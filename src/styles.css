@@ -102,8 +102,14 @@ main > * { order: 50; }
   height: 76px;
   width: 100%;
   flex-shrink: 0;
-  background: linear-gradient(100deg, rgba(220, 238, 255, 0.94), rgba(235, 243, 255, 0.96) 52%, rgba(245, 225, 255, 0.92));
-  border-bottom: 1px solid rgba(91, 132, 204, 0.22);
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.62), rgba(225, 241, 255, 0.42) 52%, rgba(248, 230, 245, 0.52));
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-bottom-color: rgba(91, 132, 204, 0.18);
+  border-radius: 0 0 18px 18px;
+  box-shadow:
+    0 12px 34px rgba(49, 82, 130, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -111,8 +117,8 @@ main > * { order: 50; }
   position: sticky;
   top: 0;
   z-index: 1000;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 24px rgba(55, 103, 170, 0.04);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
 }
 
 .brand {
@@ -240,12 +246,14 @@ main > * { order: 50; }
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid rgba(91, 132, 204, 0.25);
-  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.38);
   border-radius: 14px;
   padding: 0 12px;
   margin-left: 8px;
-  box-shadow: 0 5px 14px rgba(55, 103, 170, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 8px 18px rgba(55, 103, 170, 0.08);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -3082,27 +3090,32 @@ body {
 }
 
 .app .nav {
-  background: rgba(255, 255, 255, .08);
-  border-bottom-color: rgba(255, 255, 255, .18);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: background .28s ease, box-shadow .28s ease, border-color .28s ease;
+  background: linear-gradient(105deg, rgba(255, 255, 255, .42), rgba(210, 233, 255, .24) 52%, rgba(248, 220, 244, .34));
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-bottom-color: rgba(255, 255, 255, .24);
+  box-shadow: 0 12px 36px rgba(35, 54, 84, .12), inset 0 1px 0 rgba(255, 255, 255, .58);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  transition: background .28s ease, box-shadow .28s ease, border-color .28s ease, backdrop-filter .28s ease;
 }
 
 .app.theme-dark .nav {
-  background: rgba(255, 255, 255, .08);
+  background: linear-gradient(105deg, rgba(20, 37, 61, .72), rgba(31, 52, 78, .56) 52%, rgba(60, 45, 76, .62));
+  border-color: rgba(198, 224, 255, .16);
+  border-bottom-color: rgba(198, 224, 255, .2);
+  box-shadow: 0 14px 36px rgba(4, 12, 24, .28), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 
 .app .nav.isScrolled {
-  background: rgba(14, 25, 39, .92);
-  border-bottom-color: rgba(255, 255, 255, .2);
-  box-shadow: 0 8px 24px rgba(38, 29, 24, .08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(105deg, rgba(18, 38, 61, .82), rgba(30, 55, 79, .72) 52%, rgba(72, 53, 82, .68));
+  border-bottom-color: rgba(255, 255, 255, .22);
+  box-shadow: 0 10px 34px rgba(8, 24, 44, .22), inset 0 1px 0 rgba(255, 255, 255, .16);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
 }
 
 .app.theme-dark .nav.isScrolled {
-  background: rgba(14, 25, 39, .92);
+  background: linear-gradient(105deg, rgba(10, 27, 46, .88), rgba(17, 38, 60, .82) 52%, rgba(45, 34, 58, .78));
 }
 
 .app .nav .brand,
