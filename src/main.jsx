@@ -34,7 +34,7 @@ async function syncManagedStates() {
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
 const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
-const MuseumPage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.MuseumPage })));
+const MuseumPage = React.lazy(() => import('./features/MuseumWorldPage.jsx'));
 const TimelinePage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.TimelinePage })));
 const AccountPage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.AccountPage })));
 

@@ -1,40 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Box, CalendarDays, ChevronLeft, ChevronRight, LogIn, LogOut, Rotate3D, ShieldCheck, User, UserPlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Box, CalendarDays, ChevronLeft, ChevronRight, Clock3, Heart, Landmark, Layers3, LogIn, LogOut, MapPin, Maximize2, Pause, Rotate3D, Search, Share2, ShieldCheck, User, UserPlus, Volume2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import './experiencePages.css';
+import { museumCollections, museumExhibits, museumTimeline } from './museumData.js';
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
-
-const museumExhibits = [
-  {
-    title: 'Taj Mahal',
-    location: 'Agra, Uttar Pradesh',
-    era: 'Mughal Era',
-    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1800&q=88',
-    description: 'Move across this panoramic gallery to explore the symmetry, marble inlay and Mughal garden setting of the Taj Mahal.'
-  },
-  {
-    title: 'Konark Sun Temple',
-    location: 'Odisha',
-    era: '13th Century',
-    image: 'https://images.unsplash.com/photo-1626621331169-5f34be280ed9?auto=format&fit=crop&w=1800&q=88',
-    description: 'Explore the monumental chariot architecture and intricate stone narratives of the Sun Temple at Konark.'
-  },
-  {
-    title: 'Meenakshi Temple',
-    location: 'Madurai, Tamil Nadu',
-    era: 'Dravidian Heritage',
-    image: 'https://images.unsplash.com/photo-1606293926249-edc3d7c2f2b4?auto=format&fit=crop&w=1800&q=88',
-    description: 'Look across the colourful gopurams and layered courtyards of one of South India’s great temple complexes.'
-  },
-  {
-    title: 'Hawa Mahal',
-    location: 'Jaipur, Rajasthan',
-    era: 'Rajput Era',
-    image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=1800&q=88',
-    description: 'Discover the pink sandstone screen facade, windows and royal observatory of Jaipur’s Palace of Winds.'
-  }
-];
 
 export function MuseumPage() {
   const [active, setActive] = useState(0);
