@@ -111,3 +111,18 @@ export const MembershipCoupon = models.MembershipCoupon || model('MembershipCoup
   usedCount: { type: Number, default: 0 },
   applicablePlans: [{ type: String, enum: ['premium','elite'] }]
 }, { timestamps: true }));
+
+
+export const AIUsage = models.AIUsage || model('AIUsage', new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  period: { type: String, required: true, index: true },
+  count: { type: Number, default: 0, min: 0 }
+}, { timestamps: true }));
+AIUsage.schema.index({ userId: 1, period: 1 }, { unique: true });
+
+export const AIBookmark = models.AIBookmark || model('AIBookmark', new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  conversationId: { type: Schema.Types.ObjectId, ref: 'AIConversation' },
+  content: { type: String, required: true, maxlength: 12000 },
+  title: { type: String, maxlength: 160 }
+}, { timestamps: true }));
