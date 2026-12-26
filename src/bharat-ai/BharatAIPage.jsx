@@ -213,7 +213,7 @@ export default function BharatAIPage({ embedded = false, initialTool = 'chat', i
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) { setError('Voice input is not supported in this browser. You can type your question instead.'); return; }
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
+    recognition.lang = ({ Hindi:'hi-IN', Hinglish:'hi-IN', Bengali:'bn-IN', Tamil:'ta-IN', Telugu:'te-IN', Marathi:'mr-IN', Gujarati:'gu-IN', Punjabi:'pa-IN', Malayalam:'ml-IN', Kannada:'kn-IN' })[responseLanguage] || 'en-IN';
     recognition.interimResults = false;
     recognition.onresult = (event) => { setDraft((current) => `${current}${current ? ' ' : ''}${event.results[0][0].transcript}`); setError(''); };
     recognition.onerror = () => setError('Voice input could not hear you. Please try again or type your question.');
