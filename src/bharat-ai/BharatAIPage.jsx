@@ -180,7 +180,7 @@ export default function BharatAIPage({ embedded = false, initialTool = 'chat', i
     setFailedChat(message);
     const history = messages.filter((item) => ['user','assistant'].includes(item.role) && item.content?.trim()).slice(-12).map(({ role, content }) => ({ role, content:content.slice(0,2000) }));
     const response = await run(() => request('/chat', { method:'POST', body:JSON.stringify({ message, messages:history, language:responseLanguage, mode:responseMode, ...(conversationId ? { conversationId } : {}) }) }));
-    if (response) { setFailedChat(''); if (response.usage) setUsageInfo({ ...response.usage, plan:usageInfo?.plan || 'free' }); if (response.conversationId) setConversationId(response.conversationId); setMessages((old) => [...old.map((item)=>item.clientMessageId===clientMessageId?{...item,serverMessageId:response.userMessageId}:item), { role:'assistant', content:response.reply, related:response.related || [], citations:response.citations || [], serverMessageId:response.assistantMessageId, time:new Date().toISOString() }]); }
+    if (response) { setFailedChat(''); if (response.usage) setUsageInfo(response.usage); if (response.conversationId) setConversationId(response.conversationId); setMessages((old) => [...old.map((item)=>item.clientMessageId===clientMessageId?{...item,serverMessageId:response.userMessageId}:item), { role:'assistant', content:response.reply, related:response.related || [], citations:response.citations || [], serverMessageId:response.assistantMessageId, time:new Date().toISOString() }]); }
     else setFailedChat(message);
   };
   useEffect(() => {
