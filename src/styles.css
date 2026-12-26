@@ -395,10 +395,10 @@ main > * { order: 50; }
 .hero {
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 1002 / 635;
+  aspect-ratio: 16 / 9;
   min-height: 0;
   height: auto;
-  background: #211832 url('../image.png') center / 100% 100% no-repeat;
+  background: #07152c url('/india-monuments-star-sky.png') center / cover no-repeat;
   border-bottom: 0;
   box-shadow: none;
   display: flex;
