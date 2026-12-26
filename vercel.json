@@ -8,6 +8,14 @@
       }
     },
     {
+      "source": "/(museum|timeline|account|search|festivals)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/state/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "type": "service",
