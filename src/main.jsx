@@ -2462,6 +2462,8 @@ function BharatAIPopup() {
 
   if (location.pathname.startsWith('/admin')) return null;
 
+  if (location.pathname.startsWith('/bharat-ai')) return null;
+
   if (!expanded) {
     return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } navigate('/bharat-ai/chat'); }} aria-label="Drag or open Bharat AI assistant">
       <span className="bharatAIOrbTooltip"><strong>Ask Bharat AI</strong><small>Your cultural guide 👋</small></span>
@@ -2497,8 +2499,6 @@ function BharatAIPopup() {
       </svg>
     </button>;
   }
-
-  if (location.pathname.startsWith('/bharat-ai')) return null;
 
   return <div className="bharatAIModalOverlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpanded(false); }}>
     <section className="bharatAIModal" role="dialog" aria-modal="true" aria-label="Bharat AI assistant">
