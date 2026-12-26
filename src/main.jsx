@@ -1198,7 +1198,11 @@ function App() {
           <button
             className="membershipNavButton"
             type="button"
-            onClick={() => navigate('/membership')}
+            onClick={() => {
+              setMobileMenu(false);
+              setCultureMenuOpen(false);
+              navigate('/membership');
+            }}
             aria-label="Open premium membership"
             title="Premium membership"
           >
