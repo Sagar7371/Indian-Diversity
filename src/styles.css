@@ -381,7 +381,8 @@ main > * { order: 50; }
 .cultureDrawerLayer {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 10000 !important;
+  isolation: isolate;
   background: rgba(12, 24, 39, .34);
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
@@ -2827,7 +2828,7 @@ footer button {
 }
 
 @media (max-width: 640px) {
-  .cultureDrawerLayer { position: fixed; inset: 0; z-index: 1400; height: 100vh; height: 100dvh; overflow: hidden; }
+  .cultureDrawerLayer { position: fixed; inset: 0; z-index: 10000 !important; isolation: isolate; height: 100vh; height: 100dvh; overflow: hidden; }
   .cultureDrawer { position: fixed; inset: 0 0 0 auto; width: min(430px, 92vw); height: 100vh; height: 100dvh; max-height: 100dvh; padding: max(18px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom)); overflow: hidden; }
   .cultureDrawerHeader { flex: 0 0 auto; align-items: center; gap: 12px; margin-bottom: clamp(14px, 2.5dvh, 24px); }
   .cultureDrawerHeader h2 { font-size: clamp(27px, 8vw, 34px); }
