@@ -2497,6 +2497,8 @@ function BharatAIPopup() {
     </button>;
   }
 
+  if (location.pathname.startsWith('/bharat-ai')) return null;
+
   return <div className="bharatAIModalOverlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpanded(false); }}>
     <section className="bharatAIModal" role="dialog" aria-modal="true" aria-label="Bharat AI assistant">
       <header className="bharatAIModalHead"><span className="bharatAIModalMark" aria-hidden="true">🤖</span><span><strong>Bharat AI</strong><small>Your Cultural Guide to India</small></span><button type="button" onClick={() => setExpanded(false)} aria-label="Close Bharat AI"><X size={21} /></button></header>
@@ -2620,7 +2622,7 @@ function Root() {
           <Route path="/account" element={<React.Suspense fallback={<div className="routeLoading">Loading account…</div>}><AccountPage /></React.Suspense>} />
           <Route path="/state/:stateName" element={<StateDetailPage />} />
           <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
-          <Route path="/bharat-ai/*" element={<App />} />
+          <Route path="/bharat-ai/*" element={<React.Suspense fallback={<div className="routeLoading">Opening Bharat AI…</div>}><BharatAIPage /></React.Suspense>} />
         </Routes>
         <BharatAIPopup />
       </BrowserRouter>
