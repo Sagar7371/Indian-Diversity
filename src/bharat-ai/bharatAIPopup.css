@@ -294,3 +294,56 @@
 @media (prefers-reduced-motion: reduce) {
   .bharatAIModalOverlay, .bharatAIModal, .bharatEmbedded * { animation: none !important; transition: none !important; }
 }
+
+
+/* Compact floating Bharat AI chat launcher */
+.bharatAIPopupLauncher {
+  width: 112px;
+  height: 112px;
+}
+.bharatAIPopupLauncher::before {
+  right: 5px;
+  bottom: 5px;
+  inset: auto 5px 5px auto;
+  width: 92px;
+  height: 92px;
+}
+.bharatAIPopupLauncher::after {
+  right: 0;
+  bottom: 0;
+  inset: auto 0 0 auto;
+  width: 100px;
+  height: 100px;
+}
+.bharatAIOrbRobot {
+  right: 7px;
+  bottom: 7px;
+  width: 86px;
+  height: 86px;
+}
+@media (max-width: 600px) {
+  .bharatAIPopupLauncher {
+    width: 88px;
+    height: 88px;
+  }
+  .bharatAIPopupLauncher::before {
+    right: 3px;
+    bottom: 3px;
+    inset: auto 3px 3px auto;
+    width: 72px;
+    height: 72px;
+  }
+  .bharatAIPopupLauncher::after {
+    right: 0;
+    bottom: 0;
+    inset: auto 0 0 auto;
+    width: 78px;
+    height: 78px;
+  }
+  .bharatAIOrbRobot {
+    right: 5px;
+    bottom: 5px;
+    width: 66px;
+    height: 66px;
+  }
+}
