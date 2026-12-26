@@ -89,7 +89,7 @@ aiRouter.post('/auth/register', async (req, res, next) => {
     if (await User.exists({ email })) return fail(res, 409, 'An account with this email already exists.');
     const user = await User.create({ name: input.name, email, passwordHash: await bcrypt.hash(input.password, 12) });
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-    res.status(201).json({ success: true, token, user: { name: user.name, email: user.email } });
+    res.status(201).json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a name, valid email, and password of at least 10 characters.'); next(error); }
 });
 aiRouter.post('/auth/login', async (req, res, next) => {
@@ -98,7 +98,7 @@ aiRouter.post('/auth/login', async (req, res, next) => {
     const user = await User.findOne({ email: input.email.toLowerCase() });
     if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) return fail(res, 401, 'Email or password is incorrect.');
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-    res.json({ success: true, token, user: { name: user.name, email: user.email } });
+    res.json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid email and password.'); next(error); }
 });
 

@@ -201,6 +201,27 @@ main > * { order: 50; }
 .themeToggle:hover svg { transform: rotate(-18deg) scale(1.08); }
 .app.theme-dark .themeToggle { background: linear-gradient(135deg, #294465, #765c32) !important; color: #ffe29a !important; }
 
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+}
+
+.navActions .themeToggle {
+  flex: 0 0 34px;
+}
+
+.navActions .hamb {
+  display: grid !important;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(111, 137, 218, 0.18);
+  color: inherit;
+}
+
 .nav nav button:hover { background: rgba(122, 175, 255, 0.12); color: #173152; }
 .app.theme-dark .nav nav button:hover { background: rgba(255,255,255,0.05); color: var(--ink); }
 
@@ -2763,6 +2784,8 @@ footer button {
   .nav nav .cultureMenuToggle { width: 42px !important; align-self: flex-end; text-align: center; }
   .nav nav > button:not(.themeToggle)::after { left: 13px; right: auto; width: 42px; }
   .hamb { display: block; }
+  .navActions { margin-left: auto; }
+  .navActions .hamb { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; }
   .search { margin-left: 0; width: 100%; }
   .search input { width: 100%; }
   .intro { display: block; }
@@ -2770,8 +2793,8 @@ footer button {
 }
 
 @media (max-width: 640px) {
-  .cultureDrawerLayer { position: fixed; inset: 0; height: 100vh; height: 100dvh; overflow: hidden; }
-  .cultureDrawer { position: fixed; inset: 0 0 0 auto; width: min(430px, 100vw); height: 100vh; height: 100dvh; max-height: 100dvh; padding: max(18px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom)); overflow: hidden; }
+  .cultureDrawerLayer { position: fixed; inset: 68px 0 0; height: calc(100vh - 68px); height: calc(100dvh - 68px); overflow: hidden; }
+  .cultureDrawer { position: fixed; inset: 68px 0 0 auto; width: min(430px, 92vw); height: calc(100vh - 68px); height: calc(100dvh - 68px); max-height: calc(100dvh - 68px); padding: 18px 20px max(18px, env(safe-area-inset-bottom)); overflow: hidden; }
   .cultureDrawerHeader { flex: 0 0 auto; align-items: center; gap: 12px; margin-bottom: clamp(14px, 2.5dvh, 24px); }
   .cultureDrawerHeader h2 { font-size: clamp(27px, 8vw, 34px); }
   .drawerClose { flex: 0 0 42px; width: 42px; height: 42px; }
@@ -3459,4 +3482,36 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .aiInsightsBotGlow { animation: none; }
   .aiInsightsComposer button, .aiInsightsChips button { transition: none; }
+}
+
+@media (max-width: 980px) {
+  .app .navActions,
+  .navActions {
+    display: flex !important;
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    z-index: 1200;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+
+  .navActions .themeToggle,
+  .app .navActions .themeToggle {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  .navActions .hamb,
+  .app .navActions .hamb {
+    display: grid !important;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+  }
 }

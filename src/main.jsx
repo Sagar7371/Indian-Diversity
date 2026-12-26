@@ -8,6 +8,7 @@ import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
+const AdminPage = React.lazy(() => import('./AdminPage.jsx'));
 
 const politicalData = {
   lastVerified: '17 September 2026 · Re-check state office-holders before publication',
@@ -340,12 +341,25 @@ const facts = [
 ];
 
 const quickNavItems = [
+  ['Home', 'home'],
   ['States & Regions', 'states'],
+  ['India Map', 'map'],
+  ['Compare States', 'compare'],
   ['Languages', 'languages'],
+  ['Traditional Dress', 'dresses'],
   ['Cuisine', 'cuisine'],
   ['Festivals', 'festivals'],
+  ['Music & Dance', 'music'],
+  ['Art & Handicrafts', 'art'],
+  ['Architecture & Heritage', 'heritage'],
+  ['Knowledge & Traditions', 'knowledge'],
+  ['Modern India', 'modern'],
   ['Sports', 'sports'],
-  ['Politics & Governance', 'politics']
+  ['Politics & Governance', 'politics'],
+  ['Discover India', 'discover'],
+  ['Cultural Quiz', 'quiz'],
+  ['Cultural Gallery', 'gallery'],
+  ['About the Project', 'about']
 ];
 
 const homeIntroSections = [
@@ -364,7 +378,7 @@ const homeIntroSections = [
 const viewForTarget = {
   home: 'home', states: 'states', languages: 'languages', sports: 'sports', politics: 'politics', about: 'about',
   dresses: 'languages', cuisine: 'languages', festivals: 'languages', music: 'languages', art: 'languages', heritage: 'languages',
-  knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'about'
+  knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home'
 };
 
 function getGlobalSearchItems() {
@@ -1093,25 +1107,12 @@ function App() {
           Indian Culture
         </div>
 
-        <button className="hamb" onClick={() => setMobileMenu((v) => !v)}>
-          <Menu />
-        </button>
-
         <nav className={mobileMenu ? 'open' : ''}>
-          {[['home', 'Home'], ['states', 'Explore States'], ['languages', 'Culture'], ['festivals-page', 'Festival Calendar'], ['bharat-ai-page', 'Bharat AI'], ['sports', 'Sports'], ['politics', 'Governance'], ['about', 'About']].map(([id, label]) => (
-            <button key={id} onClick={() => id === 'festivals-page' ? navigate('/festivals') : id === 'bharat-ai-page' ? navigate('/bharat-ai') : navScroll(id)}>
+          {[['home', 'Home'], ['states', 'Explore States'], ['about', 'About']].map(([id, label]) => (
+            <button key={id} onClick={() => navScroll(id)}>
               {label}
             </button>
           ))}
-          <button
-            className="themeToggle"
-            type="button"
-            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-          >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
           <div className="search">
             <Search size={17} />
             <input
@@ -1135,16 +1136,22 @@ function App() {
               </div>
             )}
           </div>
-          <button
-            className="cultureMenuToggle"
-            type="button"
-            onClick={() => setCultureMenuOpen(true)}
-            aria-label="Open culture navigation"
-            title="Open culture navigation"
-          >
-            <PanelRightOpen size={20} />
-          </button>
         </nav>
+
+        <div className="navActions">
+          <button
+            className="themeToggle"
+            type="button"
+            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
+          <button className="hamb" type="button" onClick={() => setCultureMenuOpen(true)} aria-label="Open all sections">
+            <Menu />
+          </button>
+        </div>
       </header>
 
       {cultureMenuOpen && (
@@ -2383,6 +2390,8 @@ function BharatAIPopup() {
     };
   }, [expanded]);
 
+  if (location.pathname.startsWith('/admin')) return null;
+
   if (!expanded) {
     return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } setModalInitialTool('home'); setExpanded(true); }} aria-label="Drag or open Bharat AI assistant">
       <span className="bharatAIOrbTooltip"><strong>Ask Bharat AI</strong><small>Your cultural guide 👋</small></span>
@@ -2487,6 +2496,7 @@ function Root() {
         <Route path="/state/:stateName" element={<StateDetailPage />} />
         <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
         <Route path="/bharat-ai/*" element={<App />} />
+        <Route path="/admin" element={<React.Suspense fallback={<div className="routeLoading">Loading admin console…</div>}><AdminPage /></React.Suspense>} />
       </Routes>
       <BharatAIPopup />
     </BrowserRouter>

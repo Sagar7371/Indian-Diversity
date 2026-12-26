@@ -14,3 +14,9 @@ export function requireAuth(req, res, next) {
   if (!req.user) return res.status(401).json({ success: false, error: 'Sign in to save this activity.' });
   next();
 }
+
+export function requireAdmin(req, res, next) {
+  if (!req.user) return res.status(401).json({ success: false, error: 'Admin sign-in required.' });
+  if (req.user.role !== 'admin') return res.status(403).json({ success: false, error: 'You do not have administrator access.' });
+  next();
+}
