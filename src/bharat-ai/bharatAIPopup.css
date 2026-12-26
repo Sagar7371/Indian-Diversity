@@ -79,8 +79,8 @@
   right: 24px;
   bottom: 24px;
   display: grid;
-  width: 94px;
-  height: 94px;
+  width: 340px;
+  height: 190px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -95,31 +95,39 @@
 .bharatAIPopupLauncher::before,
 .bharatAIPopupLauncher::after {
   position: absolute;
-  inset: 5px;
+  right: 8px;
+  bottom: 8px;
+  inset: auto 8px 8px auto;
+  width: 164px;
+  height: 164px;
   border: 2px solid rgba(255, 211, 111, .85);
   border-radius: 50%;
   content: '';
   pointer-events: none;
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.bharatAIPopupLauncher::after { inset: 0; border-color: rgba(242, 110, 48, .75); transform: scale(.91); }
+.bharatAIPopupLauncher::after { right: 0; bottom: 0; inset: auto 0 0 auto; width: 178px; height: 178px; border-color: rgba(242, 110, 48, .75); transform: scale(.91); }
 .bharatAIPopupLauncher:hover::before { transform: scale(1.08); box-shadow: 0 0 18px rgba(255, 196, 76, .8); }
 .bharatAIPopupLauncher:hover::after { transform: scale(1.02); }
-.bharatAIOrbRobot { position: relative; z-index: 1; width: 88px; height: 88px; transition: transform .24s ease; }
+.bharatAIOrbRobot { position: absolute; z-index: 2; right: 14px; bottom: 14px; width: 158px; height: 158px; transition: transform .24s ease; }
 .bharatAIPopupLauncher:hover .bharatAIOrbRobot { transform: scale(1.06) rotate(-3deg); }
 .bharatAIOrbTooltip {
   position: absolute;
-  right: 56px;
-  bottom: 72px;
+  left: 0;
+  bottom: 64px;
   display: flex;
-  min-width: 154px;
+  width: 242px;
+  min-height: 92px;
+  justify-content: center;
   flex-direction: column;
-  gap: 3px;
-  padding: 9px 13px;
-  border: 1px solid rgba(231, 223, 210, .95);
-  border-radius: 14px 14px 5px 14px;
-  background: #fffdf9;
-  box-shadow: 0 9px 24px rgba(26, 37, 46, .2);
+  gap: 8px;
+  padding: 16px 24px;
+  border: 5px solid transparent;
+  border-radius: 48px 48px 18px 48px;
+  background:
+    linear-gradient(#fffdf8, #fffdf8) padding-box,
+    linear-gradient(145deg, #ff9933 0 18%, #fff 18% 32%, #138808 32% 38%, #f6b54a 38%) border-box;
+  box-shadow: 0 12px 28px rgba(26, 37, 46, .22), 0 0 0 2px rgba(255, 180, 70, .28);
   color: #263441;
   text-align: left;
   opacity: 1;
@@ -128,18 +136,24 @@
   transform-origin: bottom right;
   transition: opacity .18s ease, transform .18s ease;
 }
-.bharatAIOrbTooltip::after { position: absolute; right: 15px; bottom: -7px; width: 12px; height: 12px; border-right: 1px solid #e7dfd2; border-bottom: 1px solid #e7dfd2; background: #fffdf9; content: ''; transform: rotate(45deg); }
-.bharatAIOrbTooltip strong { font-size: 13px; line-height: 1.2; }
-.bharatAIOrbTooltip small { color: #637080; font-size: 10px; }
+.bharatAIOrbTooltip::after { position: absolute; right: 18px; bottom: -14px; width: 24px; height: 24px; border-right: 4px solid #e6a44a; border-bottom: 4px solid #e6a44a; border-radius: 0 0 8px 0; background: #fffdf8; content: ''; transform: rotate(45deg); }
+.bharatAIOrbTooltip strong { color: #27375f; font-size: 27px; line-height: 1.05; font-family: 'DM Sans', sans-serif; }
+.bharatAIOrbTooltip strong::first-letter { color: #f28a31; }
+.bharatAIOrbTooltip small { color: #445178; font-size: 18px; line-height: 1.2; }
 .bharatAIPopupLauncher:hover .bharatAIOrbTooltip,
 .bharatAIPopupLauncher:focus-visible .bharatAIOrbTooltip { opacity: 1; transform: translate(0, 0) scale(1); }
 @keyframes bharatPopupIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes orbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (max-width: 600px) {
   .bharatAIPopup { right: 16px; bottom: 16px; width: min(236px, calc(100vw - 32px)); }
-  .bharatAIPopupLauncher { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); left: auto; top: auto; width: 76px; height: 76px; touch-action: none; }
-  .bharatAIOrbRobot { width: 70px; height: 70px; }
-  .bharatAIOrbTooltip { right: 42px; bottom: 59px; min-width: 146px; }
+  .bharatAIPopupLauncher { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); left: auto; top: auto; width: 248px; height: 140px; touch-action: none; }
+  .bharatAIPopupLauncher::before { right: 2px; bottom: 2px; inset: auto 2px 2px auto; width: 112px; height: 112px; }
+  .bharatAIPopupLauncher::after { right: 0; bottom: 0; inset: auto 0 0 auto; width: 124px; height: 124px; }
+  .bharatAIOrbRobot { right: 5px; bottom: 5px; width: 118px; height: 118px; }
+  .bharatAIOrbTooltip { left: 0; bottom: 43px; width: 166px; min-height: 68px; gap: 4px; padding: 11px 13px; border-width: 3px; border-radius: 34px 34px 14px 34px; }
+  .bharatAIOrbTooltip strong { font-size: 20px; }
+  .bharatAIOrbTooltip small { font-size: 12px; }
+  .bharatAIOrbTooltip::after { right: 13px; bottom: -10px; width: 17px; height: 17px; border-width: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bharatAIPopup, .bharatAIPopupLauncher, .bharatAIPopup * { animation: none !important; transition: none !important; }

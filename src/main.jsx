@@ -2453,18 +2453,33 @@ function BharatAIPopup() {
       <span className="bharatAIOrbTooltip"><strong>Ask Bharat AI</strong><small>Your cultural guide 👋</small></span>
       <svg className="bharatAIOrbRobot" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
-          <linearGradient id="bharatOrb" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffbd39"/><stop offset=".48" stopColor="#f15a24"/><stop offset="1" stopColor="#147b72"/></linearGradient>
-          <linearGradient id="bharatFace" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#21495a"/><stop offset="1" stopColor="#102f3c"/></linearGradient>
+          <linearGradient id="bharatOrb" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffe39a"/><stop offset=".35" stopColor="#ffb23f"/><stop offset=".68" stopColor="#f36a32"/><stop offset="1" stopColor="#168875"/></linearGradient>
+          <linearGradient id="bharatFace" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#213a56"/><stop offset="1" stopColor="#07172b"/></linearGradient>
+          <linearGradient id="bharatHat" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f28b28"/><stop offset=".33" stopColor="#fff8df"/><stop offset=".66" stopColor="#168354"/><stop offset="1" stopColor="#6d5a17"/></linearGradient>
         </defs>
-        <circle cx="50" cy="53" r="43" fill="#ffb23f" opacity=".18" />
-        <circle cx="50" cy="53" r="39" fill="url(#bharatOrb)" stroke="#ffe39a" strokeWidth="3" />
-        <circle cx="50" cy="53" r="31" fill="#f5a826" stroke="#147b72" strokeWidth="5" />
-        <path d="M50 8v9" stroke="#f7bd42" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="50" cy="7" r="4" fill="#ed4d28" stroke="#ffe29a" strokeWidth="2" />
-        <rect x="24" y="29" width="52" height="48" rx="19" fill="url(#bharatFace)" stroke="#f8da9d" strokeWidth="2" />
-        <circle cx="40" cy="49" r="4" fill="#fff7df" /><circle cx="60" cy="49" r="4" fill="#fff7df" />
-        <path d="M41 62q9 8 18 0" fill="none" stroke="#8ce2be" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="28" cy="54" r="4" fill="#f28b68" opacity=".85" /><circle cx="72" cy="54" r="4" fill="#f28b68" opacity=".85" />
+        <circle cx="50" cy="54" r="43" fill="url(#bharatOrb)" opacity=".18" />
+        <circle cx="50" cy="54" r="39" fill="none" stroke="#ffc95c" strokeWidth="2.5" />
+        <circle cx="50" cy="54" r="34" fill="none" stroke="#f1762e" strokeWidth="2" />
+        <path d="M50 15v7" stroke="#ffd46f" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="50" cy="13" r="4" fill="#ffd46f" stroke="#e9742e" strokeWidth="2" />
+        <rect x="18" y="47" width="9" height="24" rx="4.5" fill="#ffbe5a" stroke="#c95a28" strokeWidth="2" />
+        <rect x="73" y="47" width="9" height="24" rx="4.5" fill="#ffbe5a" stroke="#c95a28" strokeWidth="2" />
+        <path d="M24 42c0-14 10-25 26-25s26 11 26 25v19c0 12-10 22-26 22S24 73 24 61z" fill="url(#bharatFace)" stroke="#f7bd63" strokeWidth="3" />
+        <path d="M27 36c5-11 15-17 23-17 9 0 18 6 23 17l-6 8H33z" fill="url(#bharatHat)" stroke="#fff4c9" strokeWidth="2" />
+        <path d="M32 30h36" stroke="#ffb23f" strokeWidth="3" />
+        <path d="M32 36h36" stroke="#fff" strokeWidth="3" />
+        <path d="M32 42h36" stroke="#168854" strokeWidth="3" />
+        <circle cx="50" cy="35" r="9" fill="#f7ca5a" stroke="#bd7a20" strokeWidth="1.5" />
+        <circle cx="50" cy="35" r="6.5" fill="none" stroke="#1e5e9a" strokeWidth="1" />
+        <path d="M50 29v12M44 35h12M46 31l8 8M54 31l-8 8" stroke="#1e5e9a" strokeWidth=".7" />
+        <circle cx="50" cy="35" r="1.5" fill="#1e5e9a" />
+        <path d="M34 58q7-8 14 0M52 58q7-8 14 0" fill="none" stroke="#4de0ef" strokeWidth="3" strokeLinecap="round" />
+        <path d="M42 67q8 7 16 0" fill="none" stroke="#69efad" strokeWidth="3" strokeLinecap="round" />
+        <path d="M50 43v7" stroke="#ef8a34" strokeWidth="2" />
+        <circle cx="50" cy="52" r="1.5" fill="#f8e7aa" />
+        <path d="M27 64c-5 7-4 15 2 21M73 64c5 7 4 15-2 21" fill="none" stroke="#fff4cd" strokeWidth="3" />
+        <path d="M36 83c7 5 21 5 28 0l-3 10H39z" fill="#e75c2a" opacity=".9" />
+        <path d="M39 83c6 4 16 4 22 0l-2 6H41z" fill="#168854" />
       </svg>
     </button>;
   }
