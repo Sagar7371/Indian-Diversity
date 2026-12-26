@@ -99,6 +99,30 @@ export function MuseumPage() {
             </button>
           ))}
         </div>
+        <div className="museumStoryGrid">
+          <article className="museumStoryMain">
+            <span className="experienceEyebrow">CURRENT EXHIBIT</span>
+            <h2>{exhibit.title}</h2>
+            <p>{exhibit.description}</p>
+            <div className="museumStoryFacts">
+              <div><small>LOCATION</small><strong>{exhibit.location}</strong></div>
+              <div><small>PERIOD</small><strong>{exhibit.era}</strong></div>
+              <div><small>EXPLORE MODE</small><strong>360° Pan</strong></div>
+            </div>
+          </article>
+          <article className="museumStoryVisual">
+            <div className="museumMiniMap"><span className="mapPulse pulseOne" /><span className="mapPulse pulseTwo" /><div>INDIA</div></div>
+            <div><small>EXHIBITION COVERAGE</small><strong>{active + 1} of {museumExhibits.length} landmarks</strong></div>
+          </article>
+        </div>
+        <div className="museumDetailsSection">
+          <div className="museumDetailsHeading"><span>DEEPER DISCOVERY</span><h2>What makes this heritage remarkable?</h2></div>
+          <div className="museumDetailCards">
+            <article><span>01</span><h3>Architecture</h3><p>Observe the layout, symmetry, materials, scale and regional construction traditions that define the monument.</p></article>
+            <article><span>02</span><h3>History</h3><p>Place the exhibit in its historical period and understand the rulers, communities and beliefs connected with it.</p></article>
+            <article><span>03</span><h3>Living Culture</h3><p>Discover how each site continues to influence art, rituals, tourism, conservation and local identity today.</p></article>
+          </div>
+        </div>
       </section>
       {selected && (
         <div className="experienceModalBackdrop" onMouseDown={(event) => event.target === event.currentTarget && setSelected(null)}>
@@ -150,6 +174,18 @@ export function TimelinePage() {
             </article>
           )}
         </div>
+        <section className="timelineDeepDive">
+          <div className="timelineDeepHeading"><span>CHRONOLOGICAL OVERVIEW</span><h2>Explore every major era</h2><p>Scroll through history to see how people, ideas and cultures shaped India across centuries.</p></div>
+          <div className="timelinePeriodGrid">
+            {timelineEvents.map((item, index) => (
+              <article key={`detail-${item.title}`} className="timelinePeriodCard">
+                <div className="timelinePeriodIndex">{String(index + 1).padStart(2, '0')}</div>
+                <img src={item.image} alt={item.title} />
+                <div className="timelinePeriodBody"><span>{item.years}</span><h3>{item.title}</h3><p>{item.text}</p><small>{item.era}</small></div>
+              </article>
+            ))}
+          </div>
+        </section>
       </section>
     </main>
   );
@@ -234,6 +270,14 @@ export function AccountPage() {
             <span>YOUR PROFILE</span><h1>{session.user?.name || 'Indian Diversity Member'}</h1><p>{session.user?.email}</p>
             <div className="profileStats"><div><b>Journey</b><span>Active explorer</span></div><div><b>Account</b><span>{session.user?.role || 'Member'}</span></div></div>
             <div className="profileActions"><button type="button" onClick={() => navigate('/museum')}><Box size={17} /> Open museum</button><button type="button" onClick={() => navigate('/timeline')}><CalendarDays size={17} /> View timeline</button><button type="button" onClick={logout}><LogOut size={17} /> Sign out</button></div>
+            <div className="profileJourney">
+              <div className="profileJourneyHead"><div><span>PERSONAL JOURNEY</span><h2>Your cultural activity</h2></div><strong>{session.user?.role === 'admin' ? 'Administrator' : 'Explorer'}</strong></div>
+              <div className="profileJourneyGrid">
+                <article><span>01</span><h3>Virtual Museum</h3><p>Explore heritage landmarks and revisit the architecture of each major exhibit.</p><button type="button" onClick={() => navigate('/museum')}>Continue exploring <ArrowRight size={14} /></button></article>
+                <article><span>02</span><h3>Cultural Timeline</h3><p>Move across ancient, medieval, colonial and modern periods of Indian history.</p><button type="button" onClick={() => navigate('/timeline')}>Open timeline <ArrowRight size={14} /></button></article>
+                <article><span>03</span><h3>Bharat AI</h3><p>Ask follow-up questions and build a personalised trail through Indian culture.</p><button type="button" onClick={() => navigate('/bharat-ai')}>Start a conversation <ArrowRight size={14} /></button></article>
+              </div>
+            </div>
           </section>
         )}
       </section>
