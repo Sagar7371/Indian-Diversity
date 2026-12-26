@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import indiaMap from '@svg-maps/india';
+import oneIndiaHero from '../one_india_hero_hd.jpg';
+import indianDiversityHero from '../Indian_Diversity_Hero.jpg';
 import { Search, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send } from 'lucide-react';
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
@@ -2523,18 +2525,50 @@ function SearchResultsPage() {
 }
 
 function Root() {
+  const [splashVisible, setSplashVisible] = useState(true);
+  const [splashLeaving, setSplashLeaving] = useState(false);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reducedMotion ? 1200 : 3200;
+    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 500);
+    const finishTimer = window.setTimeout(() => setSplashVisible(false), duration);
+    return () => {
+      window.clearTimeout(leavingTimer);
+      window.clearTimeout(finishTimer);
+    };
+  }, []);
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />} />
-        <Route path="/search" element={<SearchResultsPage />} />
-        <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
-        <Route path="/state/:stateName" element={<StateDetailPage />} />
-        <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
-        <Route path="/bharat-ai/*" element={<App />} />
-      </Routes>
-      <BharatAIPopup />
-    </BrowserRouter>
+    <>
+      {splashVisible && (
+        <div className={`indiaSplash${splashLeaving ? ' isLeaving' : ''}`} role="status" aria-live="polite" aria-label="Loading Indian Diversity">
+          <div className="indiaSplashGlow glowOne" />
+          <div className="indiaSplashGlow glowTwo" />
+          <div className="indiaSplashFrame frameOne"><img src={oneIndiaHero} alt="" /></div>
+          <div className="indiaSplashFrame frameTwo"><img src={indianDiversityHero} alt="" /></div>
+          <div className="indiaSplashMap"><img src="/india-map.svg" alt="" /></div>
+          <div className="indiaSplashBrand">
+            <span className="indiaSplashMark">✦</span>
+            <p>WELCOME TO</p>
+            <h1><span>Indian</span> Diversity</h1>
+            <div className="indiaSplashTagline"><i /> MANY VOICES · ONE INDIA <i /></div>
+          </div>
+          <div className="indiaSplashProgress"><span /></div>
+        </div>
+      )}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<App />} />
+          <Route path="/search" element={<SearchResultsPage />} />
+          <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
+          <Route path="/state/:stateName" element={<StateDetailPage />} />
+          <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
+          <Route path="/bharat-ai/*" element={<App />} />
+        </Routes>
+        <BharatAIPopup />
+      </BrowserRouter>
+    </>
   );
 }
 
