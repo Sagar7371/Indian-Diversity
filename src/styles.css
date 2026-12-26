@@ -218,6 +218,32 @@ main > * { order: 50; }
   flex: 0 0 34px;
 }
 
+.membershipNavButton {
+  display: grid !important;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 216, 77, .62) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, rgba(255, 248, 218, .94), rgba(255, 216, 77, .68)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 5px 14px rgba(184, 132, 34, .16) !important;
+  line-height: 1;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.membershipNavButton span {
+  font-size: 17px;
+  filter: drop-shadow(0 2px 3px rgba(122, 82, 11, .22));
+}
+
+.membershipNavButton:hover,
+.membershipNavButton:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 18px rgba(184, 132, 34, .24), 0 0 14px rgba(255, 216, 77, .28) !important;
+}
+
 .navActions .hamb {
   display: grid !important;
   width: 36px;
@@ -3553,7 +3579,7 @@ body {
   .nav .brand {
     min-width: 0;
     flex: 0 1 auto;
-    max-width: calc(100% - 92px);
+    max-width: calc(100% - 130px);
     white-space: nowrap;
   }
 
@@ -3568,6 +3594,12 @@ body {
     gap: 5px !important;
   }
 
+  .nav .navActions {
+    flex-basis: 112px;
+    width: 112px;
+  }
+
+  .membershipNavButton,
   .navActions .themeToggle,
   .navActions .hamb {
     width: 34px !important;

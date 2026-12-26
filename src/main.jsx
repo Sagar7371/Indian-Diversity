@@ -1196,6 +1196,15 @@ function App() {
 
         <div className="navActions">
           <button
+            className="membershipNavButton"
+            type="button"
+            onClick={() => navigate('/membership')}
+            aria-label="Open premium membership"
+            title="Premium membership"
+          >
+            <span aria-hidden="true">👑</span>
+          </button>
+          <button
             className="themeToggle"
             type="button"
             onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
