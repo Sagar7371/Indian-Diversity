@@ -3107,15 +3107,19 @@ body {
 }
 
 .app .nav.isScrolled {
-  background: linear-gradient(105deg, rgba(18, 38, 61, .82), rgba(30, 55, 79, .72) 52%, rgba(72, 53, 82, .68));
-  border-bottom-color: rgba(255, 255, 255, .22);
-  box-shadow: 0 10px 34px rgba(8, 24, 44, .22), inset 0 1px 0 rgba(255, 255, 255, .16);
+  background: linear-gradient(105deg, rgba(255, 255, 255, .42), rgba(210, 233, 255, .24) 52%, rgba(248, 220, 244, .34));
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-bottom-color: rgba(255, 255, 255, .24);
+  box-shadow: 0 12px 36px rgba(35, 54, 84, .12), inset 0 1px 0 rgba(255, 255, 255, .58);
   backdrop-filter: blur(22px) saturate(165%);
   -webkit-backdrop-filter: blur(22px) saturate(165%);
 }
 
 .app.theme-dark .nav.isScrolled {
-  background: linear-gradient(105deg, rgba(10, 27, 46, .88), rgba(17, 38, 60, .82) 52%, rgba(45, 34, 58, .78));
+  background: linear-gradient(105deg, rgba(20, 37, 61, .72), rgba(31, 52, 78, .56) 52%, rgba(60, 45, 76, .62));
+  border-color: rgba(198, 224, 255, .16);
+  border-bottom-color: rgba(198, 224, 255, .2);
+  box-shadow: 0 14px 36px rgba(4, 12, 24, .28), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 
 .app .nav .brand,
@@ -3136,9 +3140,9 @@ body {
 .app .nav.isScrolled .hamb,
 .app .nav.isScrolled .hamb svg,
 .app .nav.isScrolled .themeToggle,
-.app .nav.isScrolled .cultureMenuToggle { color: #fff !important; }
+.app .nav.isScrolled .cultureMenuToggle { color: #111 !important; }
 .app .nav.isScrolled nav > button:not(.themeToggle):not(.cultureMenuToggle):hover,
-.app .nav.isScrolled nav > button:not(.themeToggle):not(.cultureMenuToggle):focus-visible { color: #fff !important; }
+.app .nav.isScrolled nav > button:not(.themeToggle):not(.cultureMenuToggle):focus-visible { color: #111 !important; }
 /* Keep the navbar search field transparent so it blends into its glass container. */
 .app .nav .search input {
   color: #173152 !important;
