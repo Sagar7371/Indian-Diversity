@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 .bharatPage { --ba-ink:#25334b;--ba-muted:#71809a;--ba-bg:#faf7f0;--ba-surface:#fff;--ba-line:#e8e0d4;--ba-orange:#b85d32;min-height:100vh;background:var(--ba-bg);color:var(--ba-ink);font:15px/1.55 'DM Sans',sans-serif; }
 .bharatPage * { box-sizing:border-box; }.bharatPage button,.bharatPage input,.bharatPage textarea,.bharatPage select { font:inherit; }.bharatPage button { cursor:pointer; }.bharatNav { height:68px;padding:0 max(20px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--ba-line); }.bharatBrand { color:var(--ba-ink);font-weight:600;text-decoration:none; }.bharatBrand span { display:inline-grid;place-items:center;width:30px;height:30px;margin-right:7px;border-radius:9px;background:var(--ba-orange);color:#fff; }.bharatBrand b { margin:0 8px;color:#b6a997; }.bharatNavRight { display:flex;align-items:center;gap:10px; }.bharatBack,.bharatAuthBtn,.bharatSecondary { display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--ba-line);border-radius:9px;background:#fff;color:var(--ba-ink);text-decoration:none; }.bharatAuthBtn { border-color:transparent;color:var(--ba-orange); }.bharatMain { width:min(1080px,calc(100% - 36px));margin:auto;padding:40px 0 60px; }.bharatHero { text-align:center;margin-bottom:24px; }.bharatEyebrow { display:inline-flex;align-items:center;gap:6px;color:var(--ba-orange);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase; }.bharatHero h1 { margin:8px 0 0;font:700 clamp(36px,5vw,52px)/1.1 'Playfair Display',serif; }.bharatHero h1 span { font-size:.63em;vertical-align:middle; }.bharatHero p,.bharatIntro { color:var(--ba-muted); }.bharatHero p { margin:8px 0 0; }.bharatTools { display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px; }.bharatTools button { display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--ba-line);border-radius:99px;background:#fff;color:var(--ba-muted);transition:transform .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease; }.bharatTools button:hover { transform:translateY(-2px);border-color:#dda37a;color:var(--ba-orange);box-shadow:0 5px 14px #75411a12; }.bharatTools button.active { border-color:#bd683c;background:#fff0e3;color:#9e492c; }.bharatWorkspace { min-height:440px;border:1px solid var(--ba-line);border-radius:18px;background:#fff;box-shadow:0 14px 45px #573d1b0b; }.bharatChat,.bharatPanel { max-width:850px;min-height:440px;margin:auto;padding:23px; }.bharatChat { display:flex;flex-direction:column; }.bharatPanelHead { display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--ba-line); }.bharatPanelHead h2,.bharatAuthModal h2 { margin:3px 0 0;font:600 26px 'Playfair Display',serif; }.bharatWelcome { flex:1;display:grid;align-content:center;justify-items:center;padding:24px 0 32px;text-align:center; }.bharatBotIcon { display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#ffedd2,#f9d9ca);color:var(--ba-orange); }.bharatWelcome h3 { margin:14px 0 3px;font-size:20px; }.bharatWelcome>p { margin:0;color:var(--ba-muted); }.bharatPromptGrid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:20px; }.bharatPromptGrid button { display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 12px;border:1px solid var(--ba-line);border-radius:10px;background:#fffdfa;color:var(--ba-ink);text-align:left;font-size:13px;transition:transform .15s ease,border-color .15s ease; }.bharatPromptGrid button:hover { transform:translateY(-2px);border-color:#dfa980; }.bharatMessages { display:flex;flex-direction:column;gap:15px;max-height:480px;overflow:auto;padding:18px 2px; }.bharatMessage { display:flex;align-items:flex-start;gap:10px; }.bharatMessage.user { flex-direction:row-reverse; }.bharatMessageBadge { display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:50%;background:#fff0e1;color:var(--ba-orange);font-size:10px;font-weight:700; }.bharatMessage.user .bharatMessageBadge { background:#e9edf6;color:#586a91; }.bharatMessageBody { max-width:min(82%,660px);padding:10px 13px;border-radius:4px 13px 13px;background:#faf7f1; }.bharatMessage.user .bharatMessageBody { border-radius:13px 4px 13px 13px;background:#f3edfa; }.bharatMessageBody p { margin:0;white-space:pre-wrap; }.bharatMessageBody time { display:block;margin-top:5px;color:var(--ba-muted);font-size:10px; }.bharatRelated { display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;color:var(--ba-muted);font-size:11px; }.bharatRelated span { padding:2px 7px;border-radius:30px;background:#fff;border:1px solid var(--ba-line); }.bharatTyping { display:flex;align-items:center;gap:5px;color:var(--ba-muted);font-size:12px; }.bharatTyping i { width:6px;height:6px;border-radius:50%;background:#d67c47;animation:baPulse 1s infinite alternate; }.bharatTyping i:nth-child(2){animation-delay:.2s}.bharatTyping i:nth-child(3){animation-delay:.4s}@keyframes baPulse { to { opacity:.25;transform:translateY(-3px); } }.bharatComposer { display:flex;align-items:end;gap:8px;margin-top:auto;padding:8px;border:1px solid var(--ba-line);border-radius:12px;background:#fffefa; }.bharatComposer textarea { flex:1;resize:vertical;min-height:42px;max-height:130px;padding:8px;border:0;outline:0;background:transparent;color:var(--ba-ink); }.bharatComposer>button,.bharatForm>button,.bharatQuizSetup>button,.bharatPrimary { display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border:0;border-radius:9px;background:var(--ba-orange);color:#fff;font-weight:700;transition:transform .15s ease,background .15s ease; }.bharatComposer>button:hover,.bharatForm>button:hover,.bharatQuizSetup>button:hover,.bharatPrimary:hover { transform:translateY(-1px);background:#964828; }.bharatPage button:disabled { cursor:not-allowed;opacity:.52;transform:none; }.bharatHint,.bharatFootnote { color:var(--ba-muted);font-size:11px; }.bharatHint { margin:6px 2px 0; }.bharatFootnote { margin:14px 4px 0;text-align:center; }.bharatError { display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:10px 12px;border:1px solid #efc3b6;border-radius:9px;background:#fff4f0;color:#9d342e;font-size:13px; }.bharatError button { padding:5px 9px;border:1px solid #e6a89a;border-radius:7px;background:white;color:#9d342e; }.bharatForm { display:grid;gap:14px;margin-top:18px; }.bharatForm label { display:grid;gap:6px;color:var(--ba-ink);font-size:13px;font-weight:600; }.bharatForm input,.bharatForm textarea,.bharatForm select { width:100%;padding:10px 11px;border:1px solid var(--ba-line);border-radius:9px;background:#fff;color:var(--ba-ink); }.bharatForm textarea { min-height:105px;resize:vertical; }.bharatForm small { color:var(--ba-muted); }.bharatForm>button { justify-self:start; }.bharatImagePreview { width:min(400px,100%);max-height:260px;object-fit:contain;border-radius:12px;background:#f5f1e9; }.bharatResult { margin-top:18px;padding:18px;border:1px solid #edd8c2;border-radius:12px;background:linear-gradient(120deg,#fff8ed,#fff5f2);white-space:pre-wrap; }.bharatResult h3 { margin:6px 0;font:600 21px 'Playfair Display',serif; }.bharatResult p { margin:8px 0;color:var(--ba-ink); }.bharatConfidence { display:inline-block;padding:3px 8px;border-radius:20px;background:#fae8cf;color:#9c5426;font-size:11px;font-weight:700; }.bharatQuizSetup { grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end; }.bharatQuiz { display:grid;gap:12px;margin-top:20px; }.bharatQuiz fieldset { min-width:0;padding:14px;border:1px solid var(--ba-line);border-radius:11px; }.bharatQuiz legend { padding:0 5px; }.bharatQuiz fieldset>label { display:flex;align-items:center;gap:8px;margin-top:7px;padding:8px;border-radius:8px;background:#fcfaf7;cursor:pointer; }.bharatQuiz fieldset>label.correct { background:#eaf5eb;color:#246c3b; }.bharatQuiz fieldset>label.incorrect { background:#fff0ed;color:#a33f34; }.bharatQuiz fieldset>label input { accent-color:var(--ba-orange); }.bharatQuiz fieldset>label svg { margin-left:auto; }.bharatExplanation { margin:8px 0 0;color:var(--ba-muted);font-size:13px; }.bharatScore { padding:13px;border-radius:9px;background:#eef7ed;color:#286437;font-weight:700; }.bharatInlineFields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px; }.bharatInlineFields button { justify-self:start; }.bharatRecommendationGrid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px; }.bharatRecommendationGrid article { padding:15px;border:1px solid var(--ba-line);border-radius:12px;background:#fffdfa; }.bharatRecommendationGrid article>span { color:var(--ba-orange);font-size:11px;font-weight:700;text-transform:uppercase; }.bharatRecommendationGrid h3 { margin:5px 0;font:600 19px 'Playfair Display',serif; }.bharatRecommendationGrid p { color:var(--ba-muted);font-size:13px; }.bharatRecommendationGrid a { display:inline-flex;align-items:center;gap:5px;color:var(--ba-orange);font-weight:700;font-size:12px;text-decoration:none; }.bharatOverlay { position:fixed;z-index:1500;inset:0;display:grid;place-items:center;padding:18px;background:#1c2534a8; }.bharatAuthModal { position:relative;width:min(430px,100%);padding:25px;border-radius:15px;background:#fff; }.bharatClose { position:absolute;top:13px;right:13px;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--ba-line);border-radius:50%;background:#fff; }.bharatSwitchAuth { margin-top:14px;padding:0;border:0;background:none;color:var(--ba-orange); }.spin { animation:baSpin .8s linear infinite; }@keyframes baSpin { to { transform:rotate(360deg); } }
 @media(max-width:700px){.bharatNav{height:60px;padding:0 13px}.bharatBrand{font-size:13px}.bharatBrand b{margin:0 3px}.bharatBack{font-size:0;padding:8px}.bharatBack svg{width:18px}.bharatAuthBtn{font-size:12px;padding:8px}.bharatMain{width:calc(100% - 24px);padding:26px 0 42px}.bharatTools{justify-content:flex-start;flex-wrap:nowrap;overflow:auto;padding:2px 1px 9px}.bharatTools button{flex:0 0 auto;font-size:12px}.bharatWorkspace{min-height:400px}.bharatChat,.bharatPanel{min-height:400px;padding:15px}.bharatPromptGrid{grid-template-columns:1fr 1fr}.bharatMessageBody{max-width:88%}.bharatQuizSetup{grid-template-columns:1fr 1fr}.bharatQuizSetup>button{grid-column:span 2}.bharatRecommendationGrid{grid-template-columns:1fr 1fr}.bharatPanelHead h2{font-size:22px}}
@@ -15,3 +15,110 @@
 .bharatMessageBody { cursor:pointer; }.bharatMessageMenu { display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ba-line); }.bharatMessageMenu button { display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--ba-line);border-radius:7px;background:#fff;color:var(--ba-ink);font-size:11px; }.bharatMessageMenu button:hover { border-color:var(--ba-orange);color:var(--ba-orange); }
 .bharatFoodDetail { max-width:740px;margin:auto;padding:22px; }.bharatFoodDetail>.bharatEyebrow { display:flex;margin-top:22px; }.bharatFoodDetail h2 { margin:5px 0;font:700 34px 'Playfair Display',serif; }.bharatFoodLead { color:var(--ba-muted);font-size:17px; }.bharatFoodDetail section { margin-top:18px;padding-top:12px;border-top:1px solid var(--ba-line); }.bharatFoodDetail section h3 { margin:0 0 4px;font-size:15px; }.bharatFoodDetail section p,.bharatFoodNote { color:var(--ba-muted); }.bharatFoodNote { margin-top:20px;font-size:12px; }
 @media(prefers-reduced-motion:reduce){.bharatPage *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Premium Bharat AI experience */
+.bharatPage:not(.bharatEmbedded) {
+  --ba-ink:#f7f4ec;--ba-muted:#aaa69d;--ba-bg:#080808;--ba-surface:#141414;--ba-line:#292929;--ba-orange:#ffd84d;
+  min-height:100vh;background:radial-gradient(ellipse at 14% 18%,rgba(157,116,25,.13),transparent 36%),radial-gradient(ellipse at 90% 42%,rgba(126,91,18,.09),transparent 34%),#080808;
+  color:#fff;font-family:Inter,system-ui,sans-serif;
+}
+.bharatPage:not(.bharatEmbedded) .bharatNav {position:sticky;top:0;z-index:20;height:72px;padding:0 clamp(18px,5vw,76px);background:rgba(8,8,8,.88);border-bottom:1px solid #292929;backdrop-filter:blur(18px)}
+.bharatPage:not(.bharatEmbedded) .bharatBrand {display:grid;grid-template-columns:38px auto;grid-template-rows:20px 16px;align-items:center;color:#fff;font:800 15px Manrope,sans-serif;letter-spacing:.12em}
+.bharatPage:not(.bharatEmbedded) .bharatBrand span {grid-row:1/3;width:34px;height:34px;margin:0 10px 0 0;border:1px solid #8e7029;border-radius:50%;background:linear-gradient(145deg,#4a3914,#17130a);color:#ffdf72}
+.bharatPage:not(.bharatEmbedded) .bharatBrand small {grid-column:2;color:#9b978d;font:400 10px Inter,sans-serif;letter-spacing:.02em}
+.bharatPage:not(.bharatEmbedded) .bharatNavRight {gap:clamp(8px,1.8vw,24px)}
+.bharatPage:not(.bharatEmbedded) .bharatNavLink {display:inline-flex;align-items:center;gap:7px;padding:8px 0;border:0;background:transparent;color:#c8c4bb;text-decoration:none;font-size:12px;cursor:pointer}
+.bharatPage:not(.bharatEmbedded) .bharatNavLink:hover {color:#ffdf72}
+.bharatPage:not(.bharatEmbedded) .bharatBack {border:1px solid #8b702e;background:linear-gradient(135deg,#ffe78b,#d4a92e);color:#17130a;font-weight:700}
+.bharatPage:not(.bharatEmbedded) .bharatMain {width:min(1320px,calc(100% - 48px));padding:46px 0 64px}
+.bharatLuxuryHero {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,.85fr);gap:clamp(34px,6vw,90px);align-items:center;min-height:490px;padding:18px 0 56px}
+.bharatLuxuryIntro {max-width:650px}
+.bharatLuxuryIntro .bharatEyebrow {padding:8px 12px;border:1px solid #3d3420;border-radius:99px;background:#17140d;color:#ffdf72;font-size:10px;letter-spacing:.13em}
+.bharatLuxuryIntro .bharatEyebrow i,.bharatAsideTop small i {width:7px;height:7px;border-radius:50%;background:#38c793;box-shadow:0 0 12px #38c793;display:inline-block}
+.bharatLuxuryKicker {margin:26px 0 10px;color:#c9a640;font-size:10px;font-weight:700;letter-spacing:.2em}
+.bharatLuxuryIntro h1 {max-width:680px;margin:0;color:#fff;font:800 clamp(42px,5.3vw,72px)/1.05 Manrope,sans-serif;letter-spacing:-.055em}
+.bharatLuxuryIntro h1 em {color:#ffd84d;font-style:normal}
+.bharatLuxuryDescription {max-width:620px;margin:20px 0;color:#c2beb5;font-size:15px;line-height:1.85}
+.bharatLuxuryFacts {display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:24px 0 28px;padding:0;list-style:none}
+.bharatLuxuryFacts li {position:relative;padding-left:19px;color:#d6d1c7;font-size:12px;line-height:1.55}
+.bharatLuxuryFacts li:before {position:absolute;left:0;top:0;color:#ffd84d;content:'✦'}
+.bharatLuxuryActions {display:flex;flex-wrap:wrap;gap:12px}
+.bharatGoldButton,.bharatOutlineButton {display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 17px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:700;transition:transform .2s,box-shadow .2s}
+.bharatGoldButton {background:linear-gradient(135deg,#ffe88b,#d7aa2e);color:#16130b;box-shadow:0 8px 28px #d6ac3630}
+.bharatOutlineButton {border:1px solid #4a4436;color:#eee8d9}
+.bharatGoldButton:hover,.bharatOutlineButton:hover {transform:translateY(-2px)}
+.bharatLuxuryAside {position:relative;overflow:hidden;padding:22px;border:1px solid #393226;border-radius:20px;background:linear-gradient(150deg,rgba(31,29,24,.97),rgba(16,16,16,.98));box-shadow:0 22px 70px #0009,0 0 55px #c49b2520}
+.bharatLuxuryAside:before {position:absolute;top:-90px;right:-90px;width:220px;height:220px;border-radius:50%;background:#d7aa2e12;filter:blur(4px);content:'';pointer-events:none}
+.bharatAsideTop {position:relative;display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #37332a}
+.bharatAsideOrb {display:grid;width:42px;height:42px;place-items:center;border:1px solid #94782d;border-radius:50%;background:linear-gradient(145deg,#4a3914,#19150b);color:#ffdf72}
+.bharatAsideTop strong,.bharatAsideTop small {display:block}.bharatAsideTop strong {font:800 12px Manrope,sans-serif;letter-spacing:.13em}.bharatAsideTop small {margin-top:4px;color:#a8a398;font-size:10px}.bharatAsideTop small i {margin-right:5px}
+.bharatAsideDots {margin-left:auto;color:#9b8a5b;letter-spacing:4px}
+.bharatAsideMessage {position:relative;max-width:92%;margin-top:17px;padding:13px 15px;border:1px solid #36322a;border-radius:12px;background:#1a1916}
+.bharatAsideMessage.user {margin-left:auto;border-color:#6f5a26;background:#292315}
+.bharatAsideLabel {color:#e6c45c;font-size:9px;font-weight:800;letter-spacing:.12em}
+.bharatAsideMessage p {margin:6px 0 0;color:#d7d2c8;font-size:12px;line-height:1.7}
+.bharatAsideStart {display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:19px;padding:12px;border:0;border-radius:9px;background:linear-gradient(135deg,#ffe88b,#d6ac36);color:#18140a;font-size:12px;font-weight:800;cursor:pointer}
+.bharatAsideNote {display:block;margin-top:10px;color:#817d74;text-align:center;font-size:9px}
+.bharatSectionIntro {margin:0 auto 22px;text-align:center}
+.bharatSectionIntro .bharatEyebrow {color:#d8b44b;font-size:10px;letter-spacing:.16em}
+.bharatSectionIntro h2 {margin:8px 0;color:#fff;font:800 clamp(26px,3vw,38px) Manrope,sans-serif;letter-spacing:-.035em}
+.bharatSectionIntro p {margin:0;color:#aaa69d;font-size:13px}
+.bharatPage:not(.bharatEmbedded) .bharatTools {justify-content:flex-start;margin:0 auto 16px;padding:9px;border:1px solid #292929;border-radius:13px;background:#111}
+.bharatPage:not(.bharatEmbedded) .bharatTools button {border-color:transparent;background:transparent;color:#aaa69d}
+.bharatPage:not(.bharatEmbedded) .bharatTools button.active,.bharatPage:not(.bharatEmbedded) .bharatTools button:hover {border-color:#665321;background:#292315;color:#ffe17a}
+.bharatPage:not(.bharatEmbedded) .bharatWorkspace {min-height:440px;border-color:#302c23;border-radius:18px;background:#141414;box-shadow:0 22px 65px #0008}
+.bharatPage:not(.bharatEmbedded) .bharatPanelHead {border-color:#34312a}
+.bharatPage:not(.bharatEmbedded) .bharatPanelHead h2,.bharatPage:not(.bharatEmbedded) .bharatAuthModal h2 {color:#fff;font-family:Manrope,sans-serif}
+.bharatPage:not(.bharatEmbedded) .bharatEyebrow {color:#d9b44b}
+.bharatPage:not(.bharatEmbedded) .bharatIntro,.bharatPage:not(.bharatEmbedded) .bharatHint,.bharatPage:not(.bharatEmbedded) .bharatFootnote {color:#a9a49a}
+.bharatPage:not(.bharatEmbedded) .bharatSecondary,.bharatPage:not(.bharatEmbedded) .bharatAuthBtn {border-color:#4b422b;background:#211d13;color:#f4d66f}
+.bharatPage:not(.bharatEmbedded) .bharatWelcome h3 {color:#fff}
+.bharatPage:not(.bharatEmbedded) .bharatWelcome>p {color:#aaa69d}
+.bharatPage:not(.bharatEmbedded) .bharatPromptGrid button {border-color:#353128;background:#1b1a17;color:#eee9dc}
+.bharatPage:not(.bharatEmbedded) .bharatPromptGrid button:hover {border-color:#b18d34}
+.bharatPage:not(.bharatEmbedded) .bharatMessageBody {border:1px solid #343128;background:#1d1b16;color:#eee9dc}
+.bharatPage:not(.bharatEmbedded) .bharatMessage.user .bharatMessageBody {border-color:#655123;background:#2b2414}
+.bharatPage:not(.bharatEmbedded) .bharatComposer {border-color:#4a4028;background:#10100e}
+.bharatPage:not(.bharatEmbedded) .bharatComposer textarea {color:#fff}
+.bharatPage:not(.bharatEmbedded) .bharatComposer textarea::placeholder {color:#827d72}
+.bharatPage:not(.bharatEmbedded) .bharatComposer>button,.bharatPage:not(.bharatEmbedded) .bharatPrimary,.bharatPage:not(.bharatEmbedded) .bharatForm>button {background:linear-gradient(135deg,#ffe88b,#d6ac36);color:#18140a}
+.bharatDiscoverSection {padding:54px 0 10px}
+.bharatDiscoverGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.bharatDiscoverGrid button {display:grid;gap:8px;min-height:128px;padding:18px;text-align:left;border:1px solid #302c23;border-radius:14px;background:linear-gradient(145deg,#191815,#111);color:#e7c75f;font-size:23px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.bharatDiscoverGrid button:hover {transform:translateY(-3px);border-color:#92752b;box-shadow:0 12px 30px #0007}
+.bharatDiscoverGrid strong {color:#f7f4ec;font:700 14px Manrope,sans-serif}
+.bharatDiscoverGrid small {color:#9e998f;font-size:11px}
+.bharatPage:not(.bharatEmbedded) .bharatOverlay {background:#000c;backdrop-filter:blur(8px)}
+.bharatPage:not(.bharatEmbedded) .bharatAuthModal {border-color:#544526;background:#171612;color:#fff}
+.bharatPage:not(.bharatEmbedded) .bharatAuthModal input {border-color:#49412c;background:#0f0f0d;color:#fff}
+.bharatPage:not(.bharatEmbedded) .bharatFootnote {padding-top:18px;border-top:1px solid #26231e}
+@media(max-width:900px) {
+ .bharatLuxuryHero {grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:24px}
+ .bharatLuxuryIntro h1 {font-size:clamp(38px,6vw,54px)}
+ .bharatPage:not(.bharatEmbedded) .bharatNav {padding:0 18px}
+ .bharatNavLink {font-size:0!important;gap:0!important}
+ .bharatNavLink svg {width:18px;height:18px}
+}
+@media(max-width:680px) {
+ .bharatPage:not(.bharatEmbedded) .bharatMain {width:calc(100% - 28px);padding:25px 0 42px}
+ .bharatPage:not(.bharatEmbedded) .bharatNav {height:62px}
+ .bharatPage:not(.bharatEmbedded) .bharatBrand {font-size:12px}
+ .bharatPage:not(.bharatEmbedded) .bharatBrand small {font-size:9px}
+ .bharatLuxuryHero {grid-template-columns:1fr;gap:25px;min-height:0;padding:8px 0 36px}
+ .bharatLuxuryIntro h1 {font-size:clamp(40px,12vw,58px)}
+ .bharatLuxuryDescription {font-size:13px}
+ .bharatLuxuryFacts {grid-template-columns:1fr;gap:9px}
+ .bharatLuxuryAside {padding:16px}
+ .bharatNavRight {gap:10px!important}
+ .bharatPage:not(.bharatEmbedded) .bharatBack {padding:8px 9px;font-size:11px}
+ .bharatDiscoverGrid {grid-template-columns:1fr 1fr;gap:9px}
+ .bharatDiscoverGrid button {min-height:116px;padding:13px}
+ .bharatDiscoverGrid strong {font-size:12px}
+ .bharatPage:not(.bharatEmbedded) .bharatTools {overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}
+ .bharatPage:not(.bharatEmbedded) .bharatTools button {flex:0 0 auto}
+}
+@media(max-width:390px) {
+ .bharatDiscoverGrid {grid-template-columns:1fr}
+ .bharatPage:not(.bharatEmbedded) .bharatBrand small {display:none}
+}
