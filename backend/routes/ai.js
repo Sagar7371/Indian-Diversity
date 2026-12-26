@@ -102,6 +102,13 @@ aiRouter.post('/auth/login', async (req, res, next) => {
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid email and password.'); next(error); }
 });
 
+aiRouter.get('/auth/me', requireAuth, async (req, res) => {
+  res.json({
+    success: true,
+    user: { name: req.user.name, email: req.user.email, role: req.user.role }
+  });
+});
+
 aiRouter.post('/chat', async (req, res, next) => {
   try {
     const { message, conversationId, messages = [] } = chatSchema.parse(req.body);

@@ -34,6 +34,9 @@ async function syncManagedStates() {
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
 const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
+const MuseumPage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.MuseumPage })));
+const TimelinePage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.TimelinePage })));
+const AccountPage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.AccountPage })));
 
 const politicalData = {
   lastVerified: '17 September 2026 · Re-check state office-holders before publication',
@@ -367,6 +370,9 @@ const facts = [
 
 const quickNavItems = [
   ['Home', 'home'],
+  ['Virtual Museum', 'museum'],
+  ['Cultural Timeline', 'timeline'],
+  ['User Account', 'account'],
   ['States & Regions', 'states'],
   ['India Map', 'map'],
   ['Compare States', 'compare'],
@@ -403,7 +409,8 @@ const homeIntroSections = [
 const viewForTarget = {
   home: 'home', states: 'states', languages: 'languages', sports: 'sports', politics: 'politics', about: 'about',
   dresses: 'languages', cuisine: 'languages', festivals: 'languages', music: 'languages', art: 'languages', heritage: 'languages',
-  knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home'
+  knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home',
+  museum: 'home', timeline: 'home', account: 'home'
 };
 
 function getGlobalSearchItems() {
@@ -1092,6 +1099,12 @@ function App() {
   };
 
   const navScroll = (id, { remember = true, restoreScrollY } = {}) => {
+    if (['museum', 'timeline', 'account'].includes(id)) {
+      setCultureMenuOpen(false);
+      setMobileMenu(false);
+      navigate(`/${id}`);
+      return;
+    }
     if (bubbleNavTimer.current !== null) {
       window.clearTimeout(bubbleNavTimer.current);
       bubbleNavTimer.current = null;
@@ -2562,6 +2575,9 @@ function Root() {
           <Route path="/" element={<App />} />
           <Route path="/search" element={<SearchResultsPage />} />
           <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
+          <Route path="/museum" element={<React.Suspense fallback={<div className="routeLoading">Loading virtual museum…</div>}><MuseumPage /></React.Suspense>} />
+          <Route path="/timeline" element={<React.Suspense fallback={<div className="routeLoading">Loading cultural timeline…</div>}><TimelinePage /></React.Suspense>} />
+          <Route path="/account" element={<React.Suspense fallback={<div className="routeLoading">Loading account…</div>}><AccountPage /></React.Suspense>} />
           <Route path="/state/:stateName" element={<StateDetailPage />} />
           <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
           <Route path="/bharat-ai/*" element={<App />} />
