@@ -2530,8 +2530,8 @@ function Root() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reducedMotion ? 1200 : 3200;
-    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 500);
+    const duration = reducedMotion ? 1200 : 5500;
+    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 700);
     const finishTimer = window.setTimeout(() => setSplashVisible(false), duration);
     return () => {
       window.clearTimeout(leavingTimer);

@@ -3548,7 +3548,7 @@ body {
 .indiaSplashTagline i { display: block; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #f2cf9a); }
 .indiaSplashTagline i:last-child { transform: rotate(180deg); }
 .indiaSplashProgress { position: absolute; z-index: 3; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); width: min(280px, 58vw); height: 3px; overflow: hidden; border-radius: 999px; transform: translateX(-50%); background: rgba(255,255,255,.13); }
-.indiaSplashProgress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef9a61, #f3d18e, #75b8ad); transform-origin: left; animation: splashProgress 2.7s .2s linear both; }
+.indiaSplashProgress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef9a61, #f3d18e, #75b8ad); transform-origin: left; animation: splashProgress 5s .2s linear both; }
 
 @keyframes splashBrand { 0% { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes splashMark { 0%,100% { transform: rotate(-5deg) scale(1); box-shadow: 0 0 0 8px rgba(255,255,255,.05), 0 16px 35px rgba(5,18,33,.32); } 50% { transform: rotate(5deg) scale(1.07); box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 18px 42px rgba(5,18,33,.38); } }
