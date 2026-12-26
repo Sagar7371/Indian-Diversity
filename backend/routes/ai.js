@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { createHash, randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AIConversation, AIMessage, CulturalJourney, Quiz, QuizAttempt, User, UserCulturalProfile } from '../models/index.js';
+import { AIConversation, AIMessage, AIUsage, AIBookmark, CulturalJourney, Membership, MembershipPlan, Quiz, QuizAttempt, User, UserCulturalProfile } from '../models/index.js';
 import { CULTURE_GUIDELINES, askGeminiText, askModel, findCulturalContext, parseJsonObject } from '../services/aiService.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
@@ -20,7 +20,9 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 *
 const chatSchema = z.object({
   message: z.string().trim().min(1).max(2000),
   conversationId: z.string().nullable().optional(),
-  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(2000) })).max(12).optional()
+  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(2000) })).max(12).optional(),
+  language: z.enum(['Auto','English','Hindi','Hinglish','Bengali','Tamil','Telugu','Marathi','Gujarati','Punjabi','Malayalam','Kannada']).default('Auto'),
+  mode: z.enum(['Culture','History','Study','Travel','General']).default('Culture')
 });
 const searchSchema = z.object({ query: z.string().trim().min(1).max(300), type: z.enum(['web', 'image']).default('web') });
 const quizSchema = z.object({ topic: z.string().trim().min(1).max(80), difficulty: z.enum(['easy', 'medium', 'hard']), numberOfQuestions: z.coerce.number().int().refine((n) => [5, 10, 15].includes(n)) });
@@ -180,15 +182,32 @@ aiRouter.get('/auth/me', requireAuth, async (req, res) => {
 
 aiRouter.post('/chat', async (req, res, next) => {
   try {
-    const { message, conversationId, messages = [] } = chatSchema.parse(req.body);
+    const { message, conversationId, messages = [], language, mode } = chatSchema.parse(req.body);
+    const period = new Date().toISOString().slice(0, 7);
+    let usage = null; let quota = null;
+    if (req.user) {
+      let membership = await Membership.findOne({ userId:req.user._id }).lean();
+      if (!membership) membership = { planSlug:'free', status:'active' };
+      if (membership.status !== 'active' || (membership.currentPeriodEnd && membership.currentPeriodEnd < new Date())) membership = { planSlug:'free', status:'active' };
+      const plan = await MembershipPlan.findOne({ slug:membership.planSlug, active:true }).lean();
+      quota = Number(plan?.aiQuota ?? (membership.planSlug === 'elite' ? 500 : membership.planSlug === 'premium' ? 100 : 5));
+      usage = await AIUsage.findOne({ userId:req.user._id, period }).lean();
+      if ((usage?.count || 0) >= quota) return res.status(429).json({ success:false, error:`Your ${membership.planSlug} plan includes ${quota} Bharat AI messages per month. Upgrade your plan or try again next month.`, usage:{ used:usage?.count || 0, quota, remaining:0, period } });
+    }
     const context = await findCulturalContext(message);
     const profile = req.user && await UserCulturalProfile.findOne({ userId: req.user._id }).lean();
     let conversation = conversationId && req.user ? await AIConversation.findOne({ _id: conversationId, userId: req.user._id }) : null;
     const history = conversation
       ? (await AIMessage.find({ conversationId: conversation._id }).sort({ createdAt: -1 }).limit(12).lean()).reverse().map(({ role, content }) => ({ role, content }))
       : messages.slice(-12);
-    const contextPrompt = `User message: ${message}\nRelevant verified project data (use only when relevant): ${JSON.stringify(context)}\nInterest context: ${JSON.stringify(profile?.interests || [])}`;
+    const modeGuidance = ({ Culture:'Focus on Indian culture, heritage and regional context.', History:'Use a chronological, historically careful explanation; distinguish established facts from debate.', Study:'Teach step by step with clear definitions, examples and a short recap.', Travel:'Give practical, region-aware travel ideas; do not invent live opening hours or prices.', General:'Answer as a general-purpose assistant while using Indian context when relevant.' })[mode];
+    const languageGuidance = language === 'Auto' ? 'Match the language of the user.' : `Respond in ${language}.`;
+    const contextPrompt = `User message: ${message}\nResponse mode: ${mode}. ${modeGuidance}\nLanguage preference: ${languageGuidance}\nRelevant verified project data (use only when relevant): ${JSON.stringify(context)}\nInterest context: ${JSON.stringify(profile?.interests || [])}`;
     const reply = await askModel({ messages: [{ role: 'system', content: CULTURE_GUIDELINES }, ...history, { role: 'user', content: contextPrompt }] });
+    if (req.user) {
+      await AIUsage.findOneAndUpdate({ userId:req.user._id, period }, { $inc:{ count:1 }, $setOnInsert:{ userId:req.user._id, period } }, { upsert:true, new:true });
+      usage = await AIUsage.findOne({ userId:req.user._id, period }).lean();
+    }
     let savedMessageIds = [];
     if (req.user) {
       const startingNewConversation = !conversation;
@@ -204,13 +223,49 @@ aiRouter.post('/chat', async (req, res, next) => {
       savedMessageIds = savedMessages.slice(-2).map((item) => item.id);
       await UserCulturalProfile.updateOne({ userId: req.user._id }, { $set: { lastActiveAt: new Date() }, $addToSet: { interests: { $each: message.toLowerCase().split(/\W+/).filter((word) => word.length > 4).slice(0, 4) } } }, { upsert: true });
     }
-    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name) });
+    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name), usage: req.user ? { used:usage?.count || 0, quota, remaining:Math.max(0, quota-(usage?.count || 0)), period } : null });
   } catch (error) {
     if (error instanceof z.ZodError) return fail(res, 400, 'Enter a message up to 2,000 characters.');
     const safeError = aiError(error);
     if (safeError) return fail(res, safeError.status, safeError.message);
     next(error);
   }
+});
+
+aiRouter.get('/usage', requireAuth, async (req, res, next) => {
+  try {
+    const period = new Date().toISOString().slice(0, 7);
+    let membership = await Membership.findOne({ userId:req.user._id }).lean();
+    if (!membership) membership = { planSlug:'free', status:'active' };
+    if (membership.status !== 'active' || (membership.currentPeriodEnd && membership.currentPeriodEnd < new Date())) membership = { planSlug:'free', status:'active' };
+    const plan = await MembershipPlan.findOne({ slug:membership.planSlug, active:true }).lean();
+    const quota = Number(plan?.aiQuota ?? 5);
+    const usage = await AIUsage.findOne({ userId:req.user._id, period }).lean();
+    res.json({ success:true, plan:membership.planSlug, usage:usage?.count || 0, quota, remaining:Math.max(0,quota-(usage?.count || 0)), period });
+  } catch (error) { next(error); }
+});
+
+aiRouter.get('/bookmarks', requireAuth, async (req, res, next) => {
+  try { const bookmarks = await AIBookmark.find({ userId:req.user._id }).sort({ createdAt:-1 }).limit(100).lean(); res.json({ success:true, bookmarks }); } catch (error) { next(error); }
+});
+aiRouter.post('/bookmarks', requireAuth, async (req, res, next) => {
+  try {
+    const input = z.object({ content:z.string().trim().min(1).max(12000), title:z.string().trim().max(160).optional(), conversationId:z.string().optional() }).parse(req.body);
+    const bookmark = await AIBookmark.create({ userId:req.user._id, content:input.content, title:input.title || input.content.slice(0,80), ...(input.conversationId && mongoose.isValidObjectId(input.conversationId) ? { conversationId:input.conversationId } : {}) });
+    res.status(201).json({ success:true, bookmark });
+  } catch (error) { if (error instanceof z.ZodError) return fail(res,400,'Bookmark content is invalid.'); next(error); }
+});
+aiRouter.delete('/bookmarks/:id', requireAuth, async (req, res, next) => {
+  try { await AIBookmark.findOneAndDelete({ _id:req.params.id, userId:req.user._id }); res.status(204).end(); } catch (error) { next(error); }
+});
+
+aiRouter.patch('/conversations/:id', requireAuth, async (req, res, next) => {
+  try {
+    const { title } = z.object({ title:z.string().trim().min(1).max(100) }).parse(req.body);
+    const conversation = await AIConversation.findOneAndUpdate({ _id:req.params.id, userId:req.user._id }, { $set:{ title } }, { new:true }).select('title createdAt updatedAt');
+    if (!conversation) return fail(res,404,'Conversation not found.');
+    res.json({ success:true, conversation });
+  } catch (error) { if (error instanceof z.ZodError) return fail(res,400,'Enter a title up to 100 characters.'); next(error); }
 });
 
 aiRouter.get('/conversations', requireAuth, async (req, res, next) => {
