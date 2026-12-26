@@ -3654,3 +3654,31 @@ body {
   }
   .indiaSplashProgress span { animation-duration: 1s !important; }
 }
+
+
+/* First viewport: keep the complete hero artwork and marquee visible together. */
+@media (min-width: 601px) {
+  .hero {
+    aspect-ratio: auto;
+    width: 100%;
+    height: min(56.25vw, calc(100svh - 140px));
+    min-height: 0;
+    background-position: center center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-color: #07152c;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    background-position: center center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-color: #07152c;
+  }
+}
