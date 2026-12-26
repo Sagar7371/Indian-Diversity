@@ -122,3 +122,15 @@
  .bharatDiscoverGrid {grid-template-columns:1fr}
  .bharatPage:not(.bharatEmbedded) .bharatBrand small {display:none}
 }
+
+
+.bharatQuestionLibrary {padding:44px 0 8px}
+.bharatQuestionGroups {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.bharatQuestionGroups article {min-width:0;padding:15px 13px;border:1px solid #302c23;border-radius:13px;background:#141310}
+.bharatQuestionGroups h3 {margin:0 0 10px;color:#e3c35c;font:800 10px Manrope,sans-serif;letter-spacing:.15em}
+.bharatQuestionGroups button {display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:6px;padding:9px 0;border:0;border-top:1px solid #2b2821;background:transparent;color:#c9c4b9;text-align:left;font-size:10px;line-height:1.5;cursor:pointer}
+.bharatQuestionGroups button svg {flex:0 0 13px;margin-top:2px;color:#d6ac36}
+.bharatQuestionGroups button:hover {color:#ffe17a}
+@media(max-width:1050px){.bharatQuestionGroups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.bharatQuestionLibrary{padding:30px 0 4px}.bharatQuestionGroups{grid-template-columns:1fr 1fr}.bharatQuestionGroups article{padding:12px 10px}.bharatQuestionGroups button{font-size:10px}}
+@media(max-width:390px){.bharatQuestionGroups{grid-template-columns:1fr}}
