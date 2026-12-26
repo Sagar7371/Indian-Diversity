@@ -35,6 +35,9 @@ membershipRouter.use(optionalAuth);
 
 membershipRouter.get('/plans', async (_req, res, next) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({ success:true, plans:defaults });
+    }
     await ensurePlans();
     const plans = await MembershipPlan.find({ active:true }).sort({ monthlyPrice:1 }).lean();
     res.json({ success:true, plans });
