@@ -3139,11 +3139,21 @@ body {
 .app .nav.isScrolled .cultureMenuToggle { color: #fff !important; }
 .app .nav.isScrolled nav > button:not(.themeToggle):not(.cultureMenuToggle):hover,
 .app .nav.isScrolled nav > button:not(.themeToggle):not(.cultureMenuToggle):focus-visible { color: #fff !important; }
+/* Keep the navbar search field transparent so it blends into its glass container. */
 .app .nav .search input {
-  color: #111 !important;
-  background: rgba(255, 255, 255, .92);
+  color: #173152 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
 }
-.app .nav .search input::placeholder { color: #555; }
+.app .nav .search input::placeholder { color: rgba(35, 58, 86, .68); opacity: 1; }
+
+.app.theme-dark .nav .search input {
+  color: #e7f2ff !important;
+  background: transparent !important;
+}
+.app.theme-dark .nav .search input::placeholder { color: rgba(210, 228, 247, .68); opacity: 1; }
 
 .app .searchPageNav {
   background: linear-gradient(105deg, rgba(190, 91, 120, .96), rgba(88, 79, 101, .96) 58%, rgba(57, 69, 89, .97));
