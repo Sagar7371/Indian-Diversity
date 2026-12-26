@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { AdminAuditLog, CulturalItem, Dance, Festival, Food, SiteSetting, State, User } from '../models/index.js';
+import { AdminAuditLog, CulturalItem, Dance, Festival, Food, Membership, MembershipCoupon, MembershipPayment, MembershipPlan, SiteSetting, State, User } from '../models/index.js';
 import { requireAdmin } from '../middleware/auth.js';
 
 export const adminRouter = Router();
@@ -132,6 +132,86 @@ adminRouter.put('/settings', async (req, res, next) => {
     if (operations.length) await SiteSetting.bulkWrite(operations);
     await audit(req, 'update', 'settings', '', 'Updated website settings');
     res.json({ success: true, settings: await SiteSetting.find().sort({ key: 1 }).lean() });
+  } catch (error) { next(error); }
+});
+
+adminRouter.get('/memberships/plans', async (_req, res, next) => {
+  try {
+    const plans = await MembershipPlan.find().sort({ monthlyPrice:1 }).lean();
+    res.json({ success:true, plans });
+  } catch (error) { next(error); }
+});
+adminRouter.patch('/memberships/plans/:slug', async (req, res, next) => {
+  try {
+    const allowed = ['name','monthlyPrice','yearlyPrice','currency','description','benefits','aiQuota','contentAccess','featured','active'];
+    const payload = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body || {}, key)).map((key) => [key, req.body[key]]));
+    const plan = await MembershipPlan.findOneAndUpdate({ slug:req.params.slug }, { $set:payload }, { new:true, runValidators:true });
+    if (!plan) return res.status(404).json({ success:false, error:'Membership plan not found.' });
+    await audit(req, 'update', 'membership-plan', plan.slug, `${plan.name} plan updated`);
+    res.json({ success:true, plan });
+  } catch (error) { next(error); }
+});
+adminRouter.get('/memberships/coupons', async (_req, res, next) => {
+  try { res.json({ success:true, coupons:await MembershipCoupon.find().sort({ createdAt:-1 }).lean() }); }
+  catch (error) { next(error); }
+});
+adminRouter.post('/memberships/coupons', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    if (!body.code || !body.value) return res.status(400).json({ success:false, error:'Coupon code and value are required.' });
+    const coupon = await MembershipCoupon.create({
+      code:String(body.code).trim().toUpperCase(),
+      type:['percent','fixed'].includes(body.type) ? body.type : 'percent',
+      value:Number(body.value),
+      maxDiscount:body.maxDiscount ? Number(body.maxDiscount) : undefined,
+      active:body.active !== false,
+      validFrom:body.validFrom || undefined,
+      validUntil:body.validUntil || undefined,
+      usageLimit:body.usageLimit ? Number(body.usageLimit) : undefined,
+      applicablePlans:Array.isArray(body.applicablePlans) ? body.applicablePlans : []
+    });
+    await audit(req, 'create', 'membership-coupon', coupon.code, `Coupon ${coupon.code} created`);
+    res.status(201).json({ success:true, coupon });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ success:false, error:'Coupon code already exists.' });
+    next(error);
+  }
+});
+adminRouter.patch('/memberships/coupons/:id', async (req, res, next) => {
+  try {
+    const allowed = ['code','type','value','maxDiscount','active','validFrom','validUntil','usageLimit','applicablePlans'];
+    const payload = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body || {}, key)).map((key) => [key, req.body[key]]));
+    if (payload.code) payload.code = String(payload.code).trim().toUpperCase();
+    const coupon = await MembershipCoupon.findByIdAndUpdate(req.params.id, { $set:payload }, { new:true, runValidators:true });
+    if (!coupon) return res.status(404).json({ success:false, error:'Coupon not found.' });
+    await audit(req, 'update', 'membership-coupon', coupon.code, `Coupon ${coupon.code} updated`);
+    res.json({ success:true, coupon });
+  } catch (error) { next(error); }
+});
+adminRouter.delete('/memberships/coupons/:id', async (req, res, next) => {
+  try {
+    const coupon = await MembershipCoupon.findByIdAndDelete(req.params.id);
+    if (!coupon) return res.status(404).json({ success:false, error:'Coupon not found.' });
+    await audit(req, 'delete', 'membership-coupon', coupon.code, `Coupon ${coupon.code} deleted`);
+    res.json({ success:true });
+  } catch (error) { next(error); }
+});
+adminRouter.get('/memberships', async (_req, res, next) => {
+  try {
+    const [memberships, payments, counts] = await Promise.all([
+      Membership.find().populate('userId','name email').sort({ updatedAt:-1 }).limit(200).lean(),
+      MembershipPayment.find().populate('userId','name email').sort({ createdAt:-1 }).limit(100).lean(),
+      Membership.aggregate([{ $group:{ _id:'$planSlug', count:{ $sum:1 } } }])
+    ]);
+    res.json({ success:true, memberships, payments, counts:Object.fromEntries(counts.map((item) => [item._id,item.count])) });
+  } catch (error) { next(error); }
+});
+adminRouter.patch('/memberships/:userId', async (req, res, next) => {
+  try {
+    if (!['free','premium','elite'].includes(req.body?.planSlug)) return res.status(400).json({ success:false, error:'Invalid membership tier.' });
+    const membership = await Membership.findOneAndUpdate({ userId:req.params.userId }, { $set:{ planSlug:req.body.planSlug, status:req.body.status || 'active', billingCycle:req.body.billingCycle || 'none', cancelAtPeriodEnd:Boolean(req.body.cancelAtPeriodEnd) } }, { new:true, upsert:true });
+    await audit(req, 'update', 'membership', req.params.userId, `Membership changed to ${req.body.planSlug}`);
+    res.json({ success:true, membership });
   } catch (error) { next(error); }
 });
 

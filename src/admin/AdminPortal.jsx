@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, ArrowLeft, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Clock3, FileText, Globe2, LayoutDashboard, Leaf, LogOut, Plus, RefreshCw, Search, Settings, ShieldCheck, Trash2, Users, Utensils, X, Pencil, Save, Image as ImageIcon, Music2 } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Clock3, CreditCard, Crown, FileText, Globe2, LayoutDashboard, Leaf, LogOut, Plus, RefreshCw, Search, Settings, ShieldCheck, Trash2, Users, Utensils, X, Pencil, Save, Image as ImageIcon, Music2 } from 'lucide-react';
 import './admin.css';
 
 const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
@@ -12,6 +12,8 @@ const SECTIONS = [
   { id: 'dances', label: 'Dance & Music', icon: Music2 },
   { id: 'culture', label: 'Culture & Heritage', icon: BookOpen },
   { id: 'users', label: 'Users', icon: Users },
+  { id: 'memberships', label: 'Memberships', icon: Crown },
+  { id: 'payments', label: 'Payments & Coupons', icon: CreditCard },
   { id: 'settings', label: 'Website Settings', icon: Settings },
   { id: 'activity', label: 'Audit Log', icon: Activity }
 ];
@@ -39,6 +41,7 @@ export default function AdminPortal() {
   const [users, setUsers] = useState([]);
   const [activity, setActivity] = useState([]);
   const [settings, setSettings] = useState([]);
+  const [membershipData, setMembershipData] = useState({ plans:[], memberships:[], payments:[], counts:{}, coupons:[] });
   const [search, setSearch] = useState('');
   const [editor, setEditor] = useState(null);
   const [jsonText, setJsonText] = useState('');
@@ -72,6 +75,13 @@ export default function AdminPortal() {
       } else if (section === 'users') setUsers((await request('/users?search=' + encodeURIComponent(search))).users || []);
       else if (section === 'settings') setSettings((await request('/settings')).settings || []);
       else if (section === 'activity') setActivity((await request('/activity')).activity || []);
+      else if (section === 'memberships') {
+        const [plans, memberships] = await Promise.all([request('/memberships/plans'), request('/memberships')]);
+        setMembershipData((current) => ({ ...current, plans:plans.plans || [], memberships:memberships.memberships || [], payments:memberships.payments || [], counts:memberships.counts || {} }));
+      } else if (section === 'payments') {
+        const [coupons, memberships] = await Promise.all([request('/memberships/coupons'), request('/memberships')]);
+        setMembershipData((current) => ({ ...current, coupons:coupons.coupons || [], payments:memberships.payments || [] }));
+      }
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }, [token, section, search, request]);
@@ -133,6 +143,29 @@ export default function AdminPortal() {
     finally { setSaving(false); }
   };
 
+  const updatePlan = async (plan) => {
+    setSaving(true); setError('');
+    try {
+      await request('/memberships/plans/' + plan.slug, { method:'PATCH', body:JSON.stringify(plan) });
+      setNotice(plan.name + ' membership plan updated.');
+      await loadSection();
+    } catch (e) { setError(e.message); }
+    finally { setSaving(false); }
+  };
+  const createCoupon = async () => {
+    const code = window.prompt('New coupon code');
+    if (!code) return;
+    const valueText = window.prompt('Discount value (percentage, for example 10)', '10');
+    if (!valueText) return;
+    setSaving(true); setError('');
+    try {
+      await request('/memberships/coupons', { method:'POST', body:JSON.stringify({ code, type:'percent', value:Number(valueText), active:true, applicablePlans:['premium','elite'] }) });
+      setNotice('Coupon ' + code.toUpperCase() + ' created.');
+      await loadSection();
+    } catch (e) { setError(e.message); }
+    finally { setSaving(false); }
+  };
+
   const statCards = useMemo(() => {
     const s = overview?.stats || {};
     return [
@@ -184,6 +217,8 @@ export default function AdminPortal() {
           <div className="adminTableWrap"><table className="adminTable"><thead><tr><th>CONTENT</th><th>TYPE / CATEGORY</th><th>DETAILS</th><th className="right">ACTIONS</th></tr></thead><tbody>{items.map(item=><tr key={item._id}><td><div className="adminItemName">{(item.images?.[0]?.url || item.image) && <img src={item.images?.[0]?.url || item.image} alt="" onError={e=>e.currentTarget.style.display='none'}/>}<div><b>{item.name}</b><small>{item.slug || item.region || item.type || item._id}</small></div></div></td><td>{item.category || item.region || item.type || '—'}</td><td><span className="adminDetailText">{item.summary || item.description || (item.states||item.regions||[]).slice(0,3).join(', ') || '—'}</span></td><td><div className="adminRowActions"><button title="Edit" onClick={()=>openEditor(item)}><Pencil size={16}/></button><button title="Delete" onClick={()=>deleteContent(item)}><Trash2 size={16}/></button></div></td></tr>)}</tbody></table>{!items.length&&!busy&&<div className="adminEmpty">No records found. Add your first {TITLES[section].toLowerCase()} record.</div>}</div>
         </section>}
         {section==='users' && <section className="adminPanel"><div className="adminPanelHead"><div><h3>Registered users</h3><p>View website accounts and roles. Passwords are never exposed.</p></div></div><div className="adminTableTools"><div className="adminSearch"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name or email…"/></div><span>{users.length} users loaded</span></div><div className="adminTableWrap"><table className="adminTable"><thead><tr><th>USER</th><th>ROLE</th><th>JOINED</th><th>LAST UPDATED</th></tr></thead><tbody>{users.map(u=><tr key={u._id}><td><div className="adminUserCell"><span>{u.name?.slice(0,1).toUpperCase()}</span><div><b>{u.name}</b><small>{u.email}</small></div></div></td><td><span className={'adminRole '+u.role}>{u.role}</span></td><td>{pretty(u.createdAt)}</td><td>{pretty(u.updatedAt)}</td></tr>)}</tbody></table>{!users.length&&!busy&&<div className="adminEmpty">No registered users found.</div>}</div></section>}
+        {section==='memberships' && <section className="adminPanel"><div className="adminPanelHead"><div><h3>Membership plans</h3><p>Configure proposed/default plan prices, benefits and access levels.</p></div></div><div className="adminMembershipGrid">{membershipData.plans.map(plan=><article className="adminMembershipCard" key={plan.slug}><div><Crown size={18}/><b>{plan.name}</b><small>{plan.slug}</small></div><label>Monthly price (₹)<input type="number" min="0" value={plan.monthlyPrice || 0} onChange={e=>setMembershipData(current=>({...current,plans:current.plans.map(p=>p.slug===plan.slug?{...p,monthlyPrice:Number(e.target.value)}:p)}))}/></label><label>Yearly price (₹)<input type="number" min="0" value={plan.yearlyPrice || 0} onChange={e=>setMembershipData(current=>({...current,plans:current.plans.map(p=>p.slug===plan.slug?{...p,yearlyPrice:Number(e.target.value)}:p)}))}/></label><label>AI quota units<input type="number" min="0" value={plan.aiQuota || 0} onChange={e=>setMembershipData(current=>({...current,plans:current.plans.map(p=>p.slug===plan.slug?{...p,aiQuota:Number(e.target.value)}:p)}))}/></label><label>Plan benefits (one per line)<textarea rows="5" value={(plan.benefits||[]).join('\n')} onChange={e=>setMembershipData(current=>({...current,plans:current.plans.map(p=>p.slug===plan.slug?{...p,benefits:e.target.value.split('\n').filter(Boolean)}:p)}))}/></label><button className="adminPrimary compact" onClick={()=>updatePlan(plan)} disabled={saving}>Save {plan.name}</button></article>)}</div><div className="adminPanelHead"><div><h3>Member subscriptions</h3><p>Review plan counts and verified payment-backed memberships.</p></div></div><div className="adminTableWrap"><table className="adminTable"><thead><tr><th>MEMBER</th><th>PLAN</th><th>STATUS</th><th>BILLING</th></tr></thead><tbody>{membershipData.memberships.map(m=><tr key={m._id}><td>{m.userId?.name || m.userId || '—'}<small>{m.userId?.email || ''}</small></td><td>{m.planSlug}</td><td>{m.status}</td><td>{m.billingCycle}</td></tr>)}</tbody></table>{!membershipData.memberships.length&&<div className="adminEmpty">No memberships recorded yet.</div>}</div></section>}
+        {section==='payments' && <section className="adminPanel"><div className="adminPanelHead"><div><h3>Payments and coupons</h3><p>Only verified Razorpay transactions appear as successful payments.</p></div><button className="adminPrimary compact" onClick={createCoupon}><Plus size={16}/> Add coupon</button></div><div className="adminTableWrap"><table className="adminTable"><thead><tr><th>COUPON</th><th>TYPE</th><th>VALUE</th><th>USED</th><th>STATUS</th></tr></thead><tbody>{membershipData.coupons.map(c=><tr key={c._id}><td>{c.code}</td><td>{c.type}</td><td>{c.type==='percent'?`${c.value}%`:c.value}</td><td>{c.usedCount||0}/{c.usageLimit||'∞'}</td><td>{c.active?'Active':'Inactive'}</td></tr>)}</tbody></table>{!membershipData.coupons.length&&<div className="adminEmpty">No coupons configured.</div>}</div><div className="adminPanelHead" style={{marginTop:'28px'}}><div><h3>Payment transactions</h3><p>Server-side Razorpay order and signature verification records.</p></div></div><div className="adminTableWrap"><table className="adminTable"><thead><tr><th>MEMBER</th><th>PLAN</th><th>AMOUNT</th><th>STATUS</th><th>ORDER</th></tr></thead><tbody>{membershipData.payments.map(p=><tr key={p._id}><td>{p.userId?.email||p.userId||'—'}</td><td>{p.planSlug}</td><td>₹{p.amount}</td><td>{p.status}</td><td>{p.providerOrderId||'—'}</td></tr>)}</tbody></table>{!membershipData.payments.length&&<div className="adminEmpty">No payment transactions recorded.</div>}</div></section>}
         {section==='settings' && <section className="adminPanel"><div className="adminPanelHead"><div><h3>Website configuration</h3><p>Store editable site-wide values, announcements, contact and SEO metadata.</p></div><button className="adminPrimary compact" onClick={()=>setSettings([...settings,{key:'',value:''}])}><Plus size={16}/> Add setting</button></div><div className="adminSettingsList">{settings.map((item,index)=><div className="adminSettingRow" key={item._id||index}><label>SETTING KEY<input value={item.key} onChange={e=>setSettings(settings.map((x,i)=>i===index?{...x,key:e.target.value}:x))} placeholder="e.g. homepage.announcement"/></label><label>VALUE (TEXT OR JSON)<textarea rows="2" value={typeof item.value==='string'?item.value:JSON.stringify(item.value,null,2)} onChange={e=>setSettings(settings.map((x,i)=>i===index?{...x,value:e.target.value}:x))}/></label><button onClick={()=>setSettings(settings.filter((_,i)=>i!==index))} title="Remove"><Trash2 size={16}/></button></div>)}{!settings.length&&<div className="adminEmpty">No custom settings saved yet.</div>}</div><div className="adminSettingsFoot"><p>API keys and database credentials stay in your hosting environment variables; they are not stored in this CMS.</p><button className="adminPrimary" onClick={saveSettings} disabled={saving}><Save size={16}/>{saving?'Saving…':'Save website settings'}</button></div></section>}
         {section==='activity' && <section className="adminPanel"><div className="adminPanelHead"><div><h3>Admin audit trail</h3><p>Tracks content creation, edits, deletions and settings changes.</p></div></div>{activity.map(a=><div className="adminAuditRow" key={a._id}><span className="adminAuditIcon"><Activity size={17}/></span><div><b>{a.action.toUpperCase()} · {a.resource}</b><p>{a.summary || '—'}</p><small>{a.adminId?.name || 'Admin'} · {pretty(a.createdAt)} · {a.ip || 'IP unavailable'}</small></div></div>)}{!activity.length&&!busy&&<div className="adminEmpty">No audit events recorded yet.</div>}</section>}
         <footer className="adminFooter"><span>Indian Diversity Admin Portal</span><span><ShieldCheck size={14}/> Secure session · Changes are logged</span></footer>

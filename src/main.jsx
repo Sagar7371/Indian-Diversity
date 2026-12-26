@@ -37,6 +37,11 @@ const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
 const MuseumPage = React.lazy(() => import('./features/MuseumWorldPage.jsx'));
 const TimelinePage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.TimelinePage })));
 const AccountPage = React.lazy(() => import('./features/ExperiencePages.jsx').then((module) => ({ default: module.AccountPage })));
+const MembershipLanding = React.lazy(() => import('./features/MembershipExperience.jsx').then((module) => ({ default: module.MembershipLanding })));
+const MembershipAuth = React.lazy(() => import('./features/MembershipExperience.jsx').then((module) => ({ default: module.MembershipAuth })));
+const MembershipReset = React.lazy(() => import('./features/MembershipExperience.jsx').then((module) => ({ default: module.MembershipReset })));
+const MembershipCheckout = React.lazy(() => import('./features/MembershipExperience.jsx').then((module) => ({ default: module.MembershipCheckout })));
+const MemberDashboard = React.lazy(() => import('./features/MembershipExperience.jsx').then((module) => ({ default: module.MemberDashboard })));
 
 const politicalData = {
   lastVerified: '17 September 2026 · Re-check state office-holders before publication',
@@ -370,6 +375,7 @@ const facts = [
 
 const quickNavItems = [
   ['Home', 'home'],
+  ['Premium Membership', 'membership'],
   ['Virtual Museum', 'museum'],
   ['Cultural Timeline', 'timeline'],
   ['User Account', 'account'],
@@ -1099,7 +1105,7 @@ function App() {
   };
 
   const navScroll = (id, { remember = true, restoreScrollY } = {}) => {
-    if (['museum', 'timeline', 'account'].includes(id)) {
+    if (['museum', 'timeline', 'account', 'membership'].includes(id)) {
       setCultureMenuOpen(false);
       setMobileMenu(false);
       navigate(`/${id}`);
@@ -2576,6 +2582,12 @@ function Root() {
           <Route path="/search" element={<SearchResultsPage />} />
           <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
           <Route path="/museum" element={<React.Suspense fallback={<div className="routeLoading">Loading virtual museum…</div>}><MuseumPage /></React.Suspense>} />
+          <Route path="/membership" element={<React.Suspense fallback={<div className="routeLoading">Loading membership…</div>}><MembershipLanding /></React.Suspense>} />
+          <Route path="/membership/login" element={<React.Suspense fallback={<div className="routeLoading">Loading sign in…</div>}><MembershipAuth /></React.Suspense>} />
+          <Route path="/membership/signup" element={<React.Suspense fallback={<div className="routeLoading">Loading sign up…</div>}><MembershipAuth /></React.Suspense>} />
+          <Route path="/membership/reset/:token" element={<React.Suspense fallback={<div className="routeLoading">Loading password reset…</div>}><MembershipReset /></React.Suspense>} />
+          <Route path="/member" element={<React.Suspense fallback={<div className="routeLoading">Loading member dashboard…</div>}><MemberDashboard /></React.Suspense>} />
+          <Route path="/member/checkout/:planSlug" element={<React.Suspense fallback={<div className="routeLoading">Loading secure checkout…</div>}><MembershipCheckout /></React.Suspense>} />
           <Route path="/timeline" element={<React.Suspense fallback={<div className="routeLoading">Loading cultural timeline…</div>}><TimelinePage /></React.Suspense>} />
           <Route path="/account" element={<React.Suspense fallback={<div className="routeLoading">Loading account…</div>}><AccountPage /></React.Suspense>} />
           <Route path="/state/:stateName" element={<StateDetailPage />} />

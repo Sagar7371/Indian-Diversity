@@ -8,7 +8,11 @@
       }
     },
     {
-      "source": "/(museum|timeline|account|search|festivals)",
+      "source": "/(museum|timeline|account|membership|member|search|festivals)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(membership|member)/(.*)",
       "destination": "/index.html"
     },
     {

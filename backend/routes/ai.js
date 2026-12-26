@@ -3,6 +3,7 @@ import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { AIConversation, AIMessage, CulturalJourney, Quiz, QuizAttempt, User, UserCulturalProfile } from '../models/index.js';
@@ -87,9 +88,22 @@ aiRouter.post('/auth/register', async (req, res, next) => {
     const input = z.object({ name: z.string().trim().min(2).max(80), email: z.email(), password: z.string().min(10).max(128) }).parse(req.body);
     const email = input.email.toLowerCase();
     if (await User.exists({ email })) return fail(res, 409, 'An account with this email already exists.');
-    const user = await User.create({ name: input.name, email, passwordHash: await bcrypt.hash(input.password, 12) });
+    const verificationToken = randomBytes(32).toString('hex');
+    const user = await User.create({
+      name: input.name,
+      email,
+      passwordHash: await bcrypt.hash(input.password, 12),
+      emailVerified: false,
+      emailVerificationTokenHash: createHash('sha256').update(verificationToken).digest('hex'),
+      emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
+    });
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-    res.status(201).json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
+    res.status(201).json({
+      success: true,
+      token,
+      user: { name: user.name, email: user.email, role: user.role, emailVerified:false },
+      ...(process.env.NODE_ENV !== 'production' ? { emailVerificationToken:verificationToken } : {})
+    });
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a name, valid email, and password of at least 10 characters.'); next(error); }
 });
 aiRouter.post('/auth/login', async (req, res, next) => {
@@ -100,6 +114,61 @@ aiRouter.post('/auth/login', async (req, res, next) => {
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
     res.json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid email and password.'); next(error); }
+});
+
+aiRouter.post('/auth/forgot-password', async (req, res, next) => {
+  try {
+    const input = z.object({ email:z.email() }).parse(req.body);
+    const user = await User.findOne({ email:input.email.toLowerCase() });
+    if (user) {
+      const token = randomBytes(32).toString('hex');
+      user.passwordResetTokenHash = createHash('sha256').update(token).digest('hex');
+      user.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+      if (process.env.NODE_ENV !== 'production') {
+        return res.json({ success:true, message:'If the account exists, password reset instructions have been sent.', resetToken:token });
+      }
+    }
+    res.json({ success:true, message:'If the account exists, password reset instructions have been sent.' });
+  } catch (error) {
+    if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid email address.');
+    next(error);
+  }
+});
+
+aiRouter.post('/auth/reset-password', async (req, res, next) => {
+  try {
+    const input = z.object({ token:z.string().min(20).max(200), password:z.string().min(10).max(128) }).parse(req.body);
+    const tokenHash = createHash('sha256').update(input.token).digest('hex');
+    const user = await User.findOne({ passwordResetTokenHash:tokenHash, passwordResetExpires:{ $gt:new Date() } });
+    if (!user) return fail(res, 400, 'Reset link is invalid or has expired.');
+    user.passwordHash = await bcrypt.hash(input.password, 12);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpires = undefined;
+    user.activeSessions = [];
+    await user.save();
+    res.json({ success:true, message:'Password updated successfully.' });
+  } catch (error) {
+    if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid reset token and password of at least 10 characters.');
+    next(error);
+  }
+});
+
+aiRouter.post('/auth/verify-email', async (req, res, next) => {
+  try {
+    const input = z.object({ token:z.string().min(20).max(200) }).parse(req.body);
+    const tokenHash = createHash('sha256').update(input.token).digest('hex');
+    const user = await User.findOne({ emailVerificationTokenHash:tokenHash, emailVerificationExpires:{ $gt:new Date() } });
+    if (!user) return fail(res, 400, 'Verification link is invalid or has expired.');
+    user.emailVerified = true;
+    user.emailVerificationTokenHash = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+    res.json({ success:true, message:'Email verified successfully.' });
+  } catch (error) {
+    if (error instanceof z.ZodError) return fail(res, 400, 'Verification token is required.');
+    next(error);
+  }
 });
 
 aiRouter.get('/auth/me', requireAuth, async (req, res) => {
