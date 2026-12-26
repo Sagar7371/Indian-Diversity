@@ -1213,7 +1213,7 @@ function App() {
           >
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
-          <button className="hamb" type="button" onClick={() => setCultureMenuOpen(true)} aria-label="Open all sections">
+          <button className="hamb" type="button" onClick={() => setCultureMenuOpen((open) => !open)} aria-label={cultureMenuOpen ? "Close all sections" : "Open all sections"} aria-expanded={cultureMenuOpen}>
             <Menu />
           </button>
         </div>
