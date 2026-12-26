@@ -3529,6 +3529,56 @@ body {
   }
 }
 
+@media (max-width: 640px) {
+  .nav {
+    position: sticky;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .nav .brand {
+    min-width: 0;
+    flex: 0 1 auto;
+    max-width: calc(100% - 92px);
+    white-space: nowrap;
+  }
+
+  .nav .navActions {
+    flex: 0 0 73px;
+    width: 73px;
+    justify-content: flex-end;
+  }
+
+  .navActions {
+    right: 12px !important;
+    gap: 5px !important;
+  }
+
+  .navActions .themeToggle,
+  .navActions .hamb {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+
+  .nav nav {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .nav nav.open .search {
+    width: 100%;
+    max-width: none;
+    margin: 6px 0 0;
+  }
+
+  .nav nav.open .search input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 .indiaSplash {
   position: fixed;
   inset: 0;
