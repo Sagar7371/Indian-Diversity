@@ -12,7 +12,7 @@ Accuracy and culture: Prioritize the verified project context supplied with a qu
 
 export async function findCulturalContext(query) {
   const words = String(query).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 2);
-  const local = festivalRecords.filter((item) => words.some((word) => JSON.stringify(item).toLowerCase().includes(word))).slice(0, 6).map(({ name, category, states, regions, shortDescription, significance, traditions, dates }) => ({ name, category, states, regions, shortDescription, significance, traditions, dates }));
+  const local = festivalRecords.filter((item) => words.some((word) => JSON.stringify(item).toLowerCase().includes(word))).slice(0, 6).map(({ name, category, states, regions, shortDescription, significance, traditions, dates, sources }) => ({ name, category, states, regions, shortDescription, significance, traditions, dates, sources }));
   if (mongoose.connection.readyState !== 1 || !words.length) return local;
   const terms = words.slice(0, 8).map((word) => new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
   const stored = await Festival.find({ $or: terms.flatMap((regex) => ['name','category','states','regions','summary','significance','tags'].map((field) => ({ [field]: regex }))) }).limit(6).lean();
