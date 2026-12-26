@@ -2362,7 +2362,7 @@ function App() {
 function BharatAIPopup() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [expanded, setExpanded] = useState(() => location.pathname.startsWith('/bharat-ai'));
+  const [expanded, setExpanded] = useState(false);
   const [modalInitialTool, setModalInitialTool] = useState(() => location.pathname.startsWith('/bharat-ai/') ? (location.pathname.split('/').filter(Boolean)[1] || 'chat') : 'home');
   const [assistantPrompt, setAssistantPrompt] = useState('');
   const [orbPosition, setOrbPosition] = useState(null);
