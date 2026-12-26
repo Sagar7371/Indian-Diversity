@@ -223,7 +223,7 @@ aiRouter.post('/chat', async (req, res, next) => {
       savedMessageIds = savedMessages.slice(-2).map((item) => item.id);
       await UserCulturalProfile.updateOne({ userId: req.user._id }, { $set: { lastActiveAt: new Date() }, $addToSet: { interests: { $each: message.toLowerCase().split(/\W+/).filter((word) => word.length > 4).slice(0, 4) } } }, { upsert: true });
     }
-    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name), usage: req.user ? { used:usage?.count || 0, quota, remaining:Math.max(0, quota-(usage?.count || 0)), period } : null });
+    res.json({ success: true, reply, conversationId: conversation?.id || null, userMessageId:savedMessageIds[0] || null, assistantMessageId:savedMessageIds[1] || null, related: context.map(({ name }) => name), citations:context.flatMap((item)=>Array.isArray(item.sources)?item.sources:[]).filter((source)=>typeof source?.url==='string' && /^https?:\/\//i.test(source.url)).slice(0,6), usage: req.user ? { used:usage?.count || 0, quota, remaining:Math.max(0, quota-(usage?.count || 0)), period } : null });
   } catch (error) {
     if (error instanceof z.ZodError) return fail(res, 400, 'Enter a message up to 2,000 characters.');
     const safeError = aiError(error);
