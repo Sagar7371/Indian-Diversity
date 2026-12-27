@@ -3978,3 +3978,74 @@ body {
   border-color:transparent !important;
   box-shadow:none !important;
 }
+
+
+/* Animated gradient focus treatment for desktop and mobile search. */
+@keyframes searchPromptGradientFlow {
+  0% { background-position:0% 50%; }
+  100% { background-position:200% 50%; }
+}
+@keyframes searchBorderFlow {
+  0% { background-position:0% 50%; }
+  100% { background-position:200% 50%; }
+}
+.nav .search:focus-within {
+  border:1.5px solid transparent !important;
+  background-image:
+    linear-gradient(115deg,#fff 0%,#fbfcff 55%,#fff 100%),
+    linear-gradient(110deg,#ff9b65,#d66da9,#8a72e8,#68a9f5,#ff9b65) !important;
+  background-origin:border-box !important;
+  background-clip:padding-box,border-box !important;
+  background-size:100% 100%,240% 100% !important;
+  animation:searchBorderFlow 3s linear infinite;
+  box-shadow:0 0 0 1px rgba(197,117,195,.12),0 0 18px rgba(191,113,190,.2),0 0 32px rgba(112,147,239,.13) !important;
+}
+.nav .search:focus-within input::placeholder,
+.mobileSearchForm:focus-within input::placeholder {
+  background-image:linear-gradient(90deg,#d8757e 0%,#c36caa 28%,#9270d7 58%,#6e9fe9 82%,#d8757e 100%);
+  background-size:220% 100%;
+  background-position:0% 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  animation:searchPromptGradientFlow 2.8s linear infinite;
+}
+.app.theme-dark .nav .search:focus-within {
+  background-image:
+    linear-gradient(112deg,#252323 0%,#292627 54%,#252323 100%),
+    linear-gradient(110deg,#ff8956,#e05caa,#8d72f4,#67aafa,#ff8956) !important;
+  box-shadow:0 0 0 1px rgba(230,131,204,.18),0 0 20px rgba(229,99,166,.28),0 0 36px rgba(105,119,255,.2) !important;
+}
+.app.theme-dark .nav .search:focus-within input::placeholder,
+.app.theme-dark .mobileSearchForm:focus-within input::placeholder {
+  background-image:linear-gradient(90deg,#e98a9c 0%,#d77ab8 35%,#a58bea 68%,#83b6fa 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+}
+.mobileSearchForm:focus-within {
+  border:1.5px solid transparent !important;
+  background-image:
+    linear-gradient(115deg,#fff 0%,#fbfcff 55%,#fff 100%),
+    linear-gradient(110deg,#ff9b65,#d66da9,#8a72e8,#68a9f5,#ff9b65) !important;
+  background-origin:border-box !important;
+  background-clip:padding-box,border-box !important;
+  background-size:100% 100%,240% 100% !important;
+  animation:searchBorderFlow 3s linear infinite;
+  box-shadow:0 0 0 1px rgba(197,117,195,.12),0 0 18px rgba(191,113,190,.2),0 0 32px rgba(112,147,239,.13) !important;
+}
+.app.theme-dark .mobileSearchForm:focus-within {
+  background-image:
+    linear-gradient(112deg,#252323 0%,#292627 54%,#252323 100%),
+    linear-gradient(110deg,#ff8956,#e05caa,#8d72f4,#67aafa,#ff8956) !important;
+  box-shadow:0 0 0 1px rgba(230,131,204,.18),0 0 20px rgba(229,99,166,.28),0 0 36px rgba(105,119,255,.2) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .nav .search:focus-within,
+  .mobileSearchForm:focus-within,
+  .nav .search:focus-within input::placeholder,
+  .mobileSearchForm:focus-within input::placeholder {animation:none !important}
+}
