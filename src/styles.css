@@ -3960,3 +3960,21 @@ body {
   color:#b76c8e;
   -webkit-text-fill-color:#b76c8e;
 }
+
+
+/* Home page: keep the navbar completely transparent on the initial load.
+   The existing isScrolled styles restore the glass navbar after scrolling. */
+.app:not(.hasBackButton) .nav:not(.isScrolled) {
+  background:transparent !important;
+  border-color:transparent !important;
+  border-bottom-color:transparent !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+.app.theme-dark:not(.hasBackButton) .nav:not(.isScrolled) {
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
