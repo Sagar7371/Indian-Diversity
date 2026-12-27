@@ -3942,3 +3942,21 @@ body {
   .nav .search {width:clamp(220px,25vw,300px);min-height:52px}
   .nav .search input {height:48px;font-size:13px}
 }
+
+
+/* Match the reference's pink-to-purple placeholder text in light mode. */
+.nav .search input::placeholder,
+.mobileSearchForm input::placeholder {
+  background-image:linear-gradient(90deg,#c56f78 0%,#b36b98 48%,#8968bd 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  opacity:1;
+}
+.app.theme-dark .nav .search input::placeholder,
+.app.theme-dark .mobileSearchForm input::placeholder {
+  background-image:none;
+  color:#b76c8e;
+  -webkit-text-fill-color:#b76c8e;
+}
