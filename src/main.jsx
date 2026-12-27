@@ -901,6 +901,7 @@ function App() {
     return () => { active = false; };
   }, []);
   const [navSearch, setNavSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const startVoiceSearch = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1188,7 +1189,7 @@ function App() {
               onKeyDown={(event) => {
                 if (event.key === 'Enter') openSearchPage();
               }}
-              placeholder="Ask something you want to know"
+              placeholder={searchFocused ? "Ask something you want to know" : ""} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
             />
             <button className="searchVoiceButton" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={21}/></button>
             {navSearch.trim() && (
@@ -1240,7 +1241,7 @@ function App() {
         <div className="mobileSearchPanel">
           <form className="mobileSearchForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
             <Search size={19} aria-hidden="true"/>
-            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Ask something you want to know" aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
+            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder={searchFocused ? "Ask something you want to know" : ""} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
             <button type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); }} aria-label="Close search"><X size={18}/></button>
           </form>
           {navSearch.trim() && <div className="mobileSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span>{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="globalSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="mobileSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
