@@ -2490,7 +2490,7 @@ function BharatAIPopup() {
   if (location.pathname.startsWith('/bharat-ai')) return null;
 
   if (!expanded) {
-    return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } navigate('/bharat-ai/chat'); }} aria-label="Drag or open Bharat AI assistant">
+    return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } setAssistantPrompt(''); setModalInitialTool('chat'); setExpanded(true); }} aria-label="Drag or open Bharat AI assistant">
       <span className="bharatAIOrbTooltip"><strong>Ask Bharat AI</strong><small>Your cultural guide 👋</small></span>
       <svg className="bharatAIOrbRobot" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
