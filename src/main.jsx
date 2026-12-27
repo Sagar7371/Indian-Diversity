@@ -901,6 +901,7 @@ function App() {
     return () => { active = false; };
   }, []);
   const [navSearch, setNavSearch] = useState('');
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [stateSearch, setStateSearch] = useState('');
   const [region, setRegion] = useState('All');
   const [selected, setSelected] = useState(null);
@@ -1195,6 +1196,7 @@ function App() {
         </nav>
 
         <div className="navActions">
+          <button className="mobileSearchToggle" type="button" onClick={() => setMobileSearchOpen((open) => !open)} aria-label={mobileSearchOpen ? 'Close search' : 'Open search'} aria-expanded={mobileSearchOpen} title="Search culture"><Search size={19}/></button>
           <button
             className="membershipNavButton"
             type="button"
@@ -1222,6 +1224,17 @@ function App() {
           </button>
         </div>
       </header>
+
+      {mobileSearchOpen && (
+        <div className="mobileSearchPanel">
+          <form className="mobileSearchForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
+            <Search size={19} aria-hidden="true"/>
+            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search culture, states, festivals..." aria-label="Search Indian culture"/>
+            <button type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); }} aria-label="Close search"><X size={18}/></button>
+          </form>
+          {navSearch.trim() && <div className="mobileSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span>{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="globalSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="mobileSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
+        </div>
+      )}
 
       {cultureMenuOpen && (
         <div className="cultureDrawerLayer" onClick={() => setCultureMenuOpen(false)}>
