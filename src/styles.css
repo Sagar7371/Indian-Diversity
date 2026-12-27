@@ -3794,3 +3794,151 @@ body {
   .navActions .mobileSearchToggle { display:none !important; }
   .navActions .hamb { display:none !important; }
 }
+
+
+/* Premium PhonePe-inspired global search field */
+.nav .search {
+  isolation:isolate;
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:clamp(270px,30vw,440px);
+  min-height:58px;
+  margin-left:14px;
+  padding:0 17px 0 20px;
+  overflow:visible;
+  border:1px solid rgba(118,139,170,.2);
+  border-radius:999px;
+  background:linear-gradient(115deg,#fff 0%,#fbfcff 55%,#fff 100%);
+  box-shadow:0 8px 24px rgba(41,70,110,.08),inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.nav .search::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:auto 9% -12px;
+  height:18px;
+  border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,145,78,.22),rgba(193,104,194,.2),rgba(89,151,255,.22));
+  filter:blur(13px);
+  opacity:.65;
+  pointer-events:none;
+}
+.nav .search:focus-within {
+  border-color:rgba(133,113,204,.42);
+  box-shadow:0 0 0 3px rgba(141,119,205,.09),0 9px 26px rgba(41,70,110,.1);
+}
+.nav .search .searchLeadingIcon {flex:0 0 auto;color:#52647b}
+.nav .search input {
+  flex:1;
+  width:100%;
+  min-width:0;
+  height:54px;
+  padding:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:#1d2939;
+  font-size:15px;
+  font-weight:500;
+  letter-spacing:.005em;
+}
+.nav .search input::placeholder {color:#9a8ba5;opacity:1;font-weight:500}
+.searchVoiceButton,.mobileSearchVoice {
+  display:grid;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#6e607e;
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.searchVoiceButton:hover,.mobileSearchVoice:hover {background:rgba(142,112,185,.12);color:#8c5d9e;transform:scale(1.04)}
+.app.theme-dark .nav .search {
+  border-color:rgba(255,255,255,.055);
+  background:linear-gradient(112deg,#252323 0%,#292627 54%,#252323 100%);
+  box-shadow:0 13px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.app.theme-dark .nav .search::before {
+  inset:auto 7% -15px;
+  height:24px;
+  background:linear-gradient(90deg,rgba(255,111,66,.48),rgba(203,91,169,.5),rgba(104,113,255,.48));
+  filter:blur(17px);
+  opacity:.88;
+}
+.app.theme-dark .nav .search:focus-within {
+  border-color:rgba(214,157,226,.25);
+  box-shadow:0 0 0 3px rgba(182,108,183,.1),0 13px 30px rgba(0,0,0,.4);
+}
+.app.theme-dark .nav .search .searchLeadingIcon {color:#f2edf4}
+.app.theme-dark .nav .search input {color:#fff}
+.app.theme-dark .nav .search input::placeholder {color:#b76c8e}
+.app.theme-dark .searchVoiceButton {color:#f3edf4}
+.app.theme-dark .searchVoiceButton:hover {background:rgba(255,255,255,.09);color:#fff}
+
+/* The expandable mobile search uses the same visual language. */
+.mobileSearchPanel {
+  padding:12px;
+  border-radius:24px;
+}
+.mobileSearchForm {
+  min-height:58px;
+  gap:10px;
+  padding:0 12px 0 17px;
+  border-radius:999px;
+  background:linear-gradient(115deg,#fff 0%,#fbfcff 55%,#fff 100%);
+  box-shadow:0 8px 24px rgba(41,70,110,.08);
+}
+.mobileSearchForm>svg {flex:0 0 auto;color:#52647b}
+.mobileSearchForm input {
+  flex:1;
+  height:54px;
+  font-size:14px;
+  font-weight:500;
+}
+.mobileSearchForm input::placeholder {color:#9a8ba5;opacity:1}
+.mobileSearchForm .mobileSearchVoice {
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  color:#6e607e;
+}
+.app.theme-dark .mobileSearchPanel {
+  background:rgba(10,10,12,.97);
+  border-color:rgba(255,255,255,.08);
+}
+.app.theme-dark .mobileSearchForm {
+  position:relative;
+  border-color:rgba(255,255,255,.055);
+  background:linear-gradient(112deg,#252323 0%,#292627 54%,#252323 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.38);
+  color:#f2edf4;
+}
+.app.theme-dark .mobileSearchForm::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:9%;right:9%;bottom:-12px;height:18px;
+  border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,111,66,.48),rgba(203,91,169,.5),rgba(104,113,255,.48));
+  filter:blur(14px);
+}
+.app.theme-dark .mobileSearchForm>svg {color:#f2edf4}
+.app.theme-dark .mobileSearchForm input {color:#fff}
+.app.theme-dark .mobileSearchForm input::placeholder {color:#b76c8e}
+.app.theme-dark .mobileSearchForm .mobileSearchVoice {color:#f3edf4}
+@media(max-width:799px) {
+  .nav .search {display:none}
+  .mobileSearchPanel {overflow:visible}
+}
+@media(min-width:800px) and (max-width:980px) {
+  .nav .search {width:clamp(220px,25vw,300px);min-height:52px}
+  .nav .search input {height:48px;font-size:13px}
+}
