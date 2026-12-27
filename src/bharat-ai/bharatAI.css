@@ -457,3 +457,76 @@
 
 .bharatSpeechTimer {display:inline-flex;align-items:center;align-self:center;padding:4px 7px;border:1px solid rgba(176,139,50,.28);border-radius:7px;color:#aaa18a;font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .bharatMessageQuickActions button:focus-visible {outline:2px solid #d9bd65;outline-offset:2px}
+
+
+/* Unified Bharat AI dropdown styling — chat settings, study tools and forms */
+.bharatPage select {
+  min-height:42px;
+  padding:9px 34px 9px 13px !important;
+  border:1px solid #5b5139 !important;
+  border-radius:11px !important;
+  background-color:#211f1a !important;
+  color:#f2e8d0 !important;
+  font-size:13px !important;
+  font-weight:600;
+  line-height:1.35;
+  color-scheme:dark;
+  outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.bharatPage select:hover {
+  border-color:#a78b50 !important;
+  background-color:#29251d !important;
+}
+.bharatPage select:focus,
+.bharatPage select:focus-visible {
+  border-color:#c39a4b !important;
+  box-shadow:0 0 0 3px rgba(195,154,75,.16),0 5px 18px rgba(0,0,0,.16);
+}
+.bharatPage select option,
+.bharatPage select optgroup {
+  padding:10px 13px;
+  background:#25221c;
+  color:#f4ead4;
+  font-size:14px;
+  line-height:1.5;
+}
+.bharatPage select option:checked {
+  background:#765326;
+  color:#fff7e5;
+  font-weight:700;
+}
+.bharatPage select option:hover,
+.bharatPage select option:focus {
+  background:linear-gradient(105deg,#b17a35 0%,#a85b83 52%,#665fc0 100%);
+  background-color:#a85b83;
+  color:#fff !important;
+}
+.bharatPage .bharatChatSetting select {
+  min-height:42px;
+  max-width:160px;
+  padding:9px 32px 9px 13px !important;
+  border-radius:12px !important;
+  font-size:13px !important;
+  letter-spacing:0;
+}
+.bharatPage .bharatForm select {
+  width:100%;
+  min-height:44px;
+  padding:10px 36px 10px 13px !important;
+  border-radius:10px !important;
+  background-color:#211f1a !important;
+  color:#f2e8d0 !important;
+}
+.bharatPage .bharatForm select option {
+  padding:10px 13px;
+  background:#25221c;
+  color:#f4ead4;
+}
+@media(max-width:680px) {
+  .bharatPage .bharatChatSetting select {
+    max-width:145px;
+    min-height:42px;
+    padding:9px 28px 9px 12px !important;
+  }
+}
