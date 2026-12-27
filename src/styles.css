@@ -4049,3 +4049,57 @@ body {
   .nav .search:focus-within input::placeholder,
   .mobileSearchForm:focus-within input::placeholder {animation:none !important}
 }
+
+
+/* Home hero overlay navbar: preserve transparency while restoring clear contrast. */
+.app:not(.hasBackButton) .nav:not(.isScrolled) {
+  background:rgba(5,18,38,.16) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  backdrop-filter:blur(3px) !important;
+  -webkit-backdrop-filter:blur(3px) !important;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .brand,
+.app:not(.hasBackButton) .nav:not(.isScrolled) nav > button:not(.themeToggle):not(.cultureMenuToggle),
+.app:not(.hasBackButton) .nav:not(.isScrolled) .hamb,
+.app:not(.hasBackButton) .nav:not(.isScrolled) .hamb svg,
+.app:not(.hasBackButton) .nav:not(.isScrolled) .cultureMenuToggle {
+  color:#fff !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.48);
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) nav > button:not(.themeToggle):not(.cultureMenuToggle):hover,
+.app:not(.hasBackButton) .nav:not(.isScrolled) nav > button:not(.themeToggle):not(.cultureMenuToggle):focus-visible {
+  color:#fff !important;
+  background:rgba(255,255,255,.12) !important;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .brandMark {color:#fff !important;text-shadow:none}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .search {
+  flex:0 1 340px !important;
+  width:clamp(230px,23vw,340px) !important;
+  max-width:340px !important;
+  min-width:0 !important;
+  min-height:50px !important;
+  margin-left:10px !important;
+  padding:0 14px 0 16px !important;
+  gap:9px !important;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .search input {
+  height:46px !important;
+  font-size:14px !important;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .search .searchLeadingIcon {width:19px;height:19px}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .searchVoiceButton {
+  width:32px;height:32px;flex-basis:32px;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .searchVoiceButton svg {width:18px;height:18px;color:#6e607e !important;text-shadow:none}
+.app:not(.hasBackButton) .nav:not(.isScrolled) .search .searchLeadingIcon {color:#52647b !important;text-shadow:none}
+@media(min-width:981px) {
+  .app:not(.hasBackButton) .nav:not(.isScrolled) nav {gap:3px}
+  .app:not(.hasBackButton) .nav:not(.isScrolled) nav > button {padding:9px 10px}
+}
+@media(max-width:1100px) and (min-width:800px) {
+  .app:not(.hasBackButton) .nav:not(.isScrolled) .search {
+    flex-basis:260px !important;width:260px !important;max-width:260px !important;
+  }
+}
