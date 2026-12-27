@@ -2604,6 +2604,11 @@ function Root() {
   const [splashLeaving, setSplashLeaving] = useState(false);
 
   useEffect(() => {
+    document.body.classList.toggle('indiaSplashActive', splashVisible);
+    return () => document.body.classList.remove('indiaSplashActive');
+  }, [splashVisible]);
+
+  useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = reducedMotion ? 1200 : 5500;
     const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 700);
