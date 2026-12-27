@@ -454,3 +454,6 @@
 .bharatPage.bharatEmbedded .bharatChat {
   overflow:hidden !important;
 }
+
+.bharatSpeechTimer {display:inline-flex;align-items:center;align-self:center;padding:4px 7px;border:1px solid rgba(176,139,50,.28);border-radius:7px;color:#aaa18a;font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bharatMessageQuickActions button:focus-visible {outline:2px solid #d9bd65;outline-offset:2px}
