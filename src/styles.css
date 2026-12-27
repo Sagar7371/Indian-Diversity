@@ -4103,3 +4103,22 @@ body {
     flex-basis:260px !important;width:260px !important;max-width:260px !important;
   }
 }
+
+
+/* Keep the home hero completely clear at the top; reveal navbar after scrolling. */
+.app:not(.hasBackButton) .nav:not(.isScrolled) {
+  opacity:0 !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+  transform:translateY(-110%) !important;
+}
+.app:not(.hasBackButton) .nav.isScrolled {
+  opacity:1 !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  transform:translateY(0) !important;
+  transition:opacity .25s ease,transform .25s ease,visibility .25s ease;
+}
+.app:not(.hasBackButton) .nav:not(.isScrolled) {
+  transition:opacity .2s ease,transform .25s ease,visibility .25s ease;
+}
