@@ -424,3 +424,33 @@
   .bharatPage.bharatEmbedded .bharatPanel {padding:12px !important}
   .bharatPage.bharatEmbedded .bharatEmbeddedDock {padding:9px !important}
 }
+
+
+/* Scroll every non-chat Bharat AI tool panel (journey, recommendations, etc.).
+   Chat keeps its own message scroller and fixed composer. */
+.bharatPage.bharatEmbedded .bharatWorkspace {
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior-y:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#78663d #171510;
+}
+.bharatPage.bharatEmbedded .bharatPanel {
+  flex:0 0 auto !important;
+  height:auto !important;
+  min-height:100% !important;
+  overflow:visible !important;
+}
+.bharatPage.bharatEmbedded .bharatPanel form,
+.bharatPage.bharatEmbedded .bharatPanel .bharatResult,
+.bharatPage.bharatEmbedded .bharatPanel .bharatJourneyResults {
+  max-width:100%;
+}
+.bharatPage.bharatEmbedded .bharatPanel textarea,
+.bharatPage.bharatEmbedded .bharatPanel input:not([type="file"]),
+.bharatPage.bharatEmbedded .bharatPanel select {
+  max-width:100%;
+}
+.bharatPage.bharatEmbedded .bharatChat {
+  overflow:hidden !important;
+}
