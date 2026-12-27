@@ -89,9 +89,11 @@ export async function askGeminiText({ messages }) {
 }
 
 export async function askModel({ messages, json = false, image }) {
-  // Use Gemini only for image recognition; existing text-based AI features keep using OpenAI.
+  // Prefer Gemini for both chat and image recognition so Bharat AI does not depend
+  // on the OpenAI billing balance. Keep OpenAI as a compatibility fallback only
+  // when no Gemini key has been configured on the backend.
+  if (process.env.GEMINI_API_KEY?.trim()) return askGemini({ messages, json, image });
   if (image) return askGemini({ messages, json, image });
-
 
   const apiKey = process.env.AI_API_KEY?.trim();
   if (!apiKey) {
