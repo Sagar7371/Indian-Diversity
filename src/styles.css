@@ -4818,3 +4818,27 @@ body.indiaSplashActive .app:not(.hasBackButton) .nav {
   .homeIntroCard,.homeIntroButton{transition:none!important}
   .homeIntroCard:hover{transform:none}
 }
+
+
+/* Wikimedia Commons card image wrappers */
+.cardImageFrame.featureCardMedia { height:190px; min-height:190px; aspect-ratio:auto; }
+.cardImageFrame.featureCardMedia .cardImagePlaceholder { height:190px; min-height:190px; aspect-ratio:auto; }
+.cardImageFrame.sportsCardMedia { height:155px; min-height:155px; aspect-ratio:auto; }
+.cardImageFrame.sportsCardMedia .cardImagePlaceholder { height:155px; min-height:155px; aspect-ratio:auto; }
+.cardImageFrame.galleryCardMedia { height:210px; min-height:210px; aspect-ratio:auto; }
+.cardImageFrame.galleryCardMedia .cardImagePlaceholder { height:210px; min-height:210px; aspect-ratio:auto; }
+.cardImageFrame.featureDetailImage { width:100%; height:220px; min-height:220px; border-radius:12px; }
+.cardImageFrame.featureDetailImage .cardImagePlaceholder { height:220px; min-height:220px; aspect-ratio:auto; }
+.cardImageFrame.featureDetailGalleryImage { height:100%; min-height:310px; aspect-ratio:auto; }
+.cardImageFrame.featureDetailGalleryImage .cardImagePlaceholder { height:100%; min-height:310px; aspect-ratio:auto; }
+.cardImageFrame.detailModalMedia { height:260px; min-height:260px; aspect-ratio:auto; }
+.cardImageFrame.detailModalMedia .cardImagePlaceholder { height:260px; min-height:260px; aspect-ratio:auto; }
+.cardImageFrame .cardImageCredit { z-index:2; }
+@media(max-width:760px) {
+  .cardImageFrame.featureCardMedia { height:170px; min-height:170px; }
+  .cardImageFrame.featureCardMedia .cardImagePlaceholder { height:170px; min-height:170px; }
+  .cardImageFrame.featureDetailGalleryImage { min-height:220px; }
+  .cardImageFrame.featureDetailGalleryImage .cardImagePlaceholder { min-height:220px; }
+  .cardImageFrame.detailModalMedia { height:220px; min-height:220px; }
+  .cardImageFrame.detailModalMedia .cardImagePlaceholder { height:220px; min-height:220px; }
+}
