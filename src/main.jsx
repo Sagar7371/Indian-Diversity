@@ -33,6 +33,7 @@ async function syncManagedStates() {
   return true;
 }
 
+const TravelGuidePage = React.lazy(() => import('./travel/TravelGuidePage.jsx'));
 const FestivalCalendarPage = React.lazy(() => import('./festivals/FestivalCalendarPage.jsx'));
 const BharatAIPage = React.lazy(() => import('./bharat-ai/BharatAIPage.jsx'));
 const AdminPortal = React.lazy(() => import('./admin/AdminPortal.jsx'));
@@ -1234,6 +1235,9 @@ function App() {
               {label}
             </button>
           ))}
+          <button className="travelGuideNavLink" type="button" onClick={() => { setMobileMenu(false); navigate('/travel-guide'); }}>
+            Travel Guide
+          </button>
           <div className={`search expandableSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
             <button
               className="searchIconButton searchLeadingIcon"
@@ -2706,6 +2710,7 @@ function Root() {
         <Routes>
           <Route path="/" element={<App />} />
           <Route path="/search" element={<SearchResultsPage />} />
+          <Route path="/travel-guide" element={<React.Suspense fallback={<div className="routeLoading">Opening Travel Guide…</div>}><TravelGuidePage /></React.Suspense>} />
           <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
           <Route path="/museum" element={<React.Suspense fallback={<div className="routeLoading">Loading virtual museum…</div>}><MuseumPage /></React.Suspense>} />
           <Route path="/membership" element={<React.Suspense fallback={<div className="routeLoading">Loading membership…</div>}><MembershipLanding /></React.Suspense>} />
