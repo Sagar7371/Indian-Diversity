@@ -33,7 +33,7 @@ function LocationField({ label, value, onChange, selected, onSelect, placeholder
         setSuggestions(data.results || []);
       } catch (error) { if (error.name !== 'AbortError') setSuggestions([]); }
       finally { if (!controller.signal.aborted) setBusy(false); }
-    }, 350);
+    }, 1000);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [value, selected]);
   return <div className="travelField travelLocationField">
