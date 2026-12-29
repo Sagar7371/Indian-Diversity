@@ -8,6 +8,7 @@ import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Cro
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
+import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
   if (!cmsApiBase) return false;
@@ -655,6 +656,7 @@ function StateDetailPage() {
               </article>
             ))}
           </div>
+          {state.name === 'Jharkhand' && <JharkhandCultureSections />}
           {selectedFeature && (
             <article ref={featureDetailRef} className={selectedFeature.items ? 'featureDetailPanel foodFeaturePanel' : 'featureDetailPanel'}>
               {selectedFeature.items ? (
