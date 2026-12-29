@@ -13,6 +13,7 @@ import { aiRouter } from './routes/ai.js';
 import { adminRouter } from './routes/admin.js';
 import { publicContentRouter } from './routes/content.js';
 import { membershipRouter } from './routes/membership.js';
+import { travelRouter } from './routes/travel.js';
 
 // Always load the project-root .env, regardless of the shell's current directory.
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
@@ -66,6 +67,7 @@ app.post('/api/membership/webhook/razorpay', express.raw({ type:'application/jso
 app.use(express.json({ limit: '128kb' }));
 app.get('/api/health', (_req, res) => res.json({ success: true, database: mongoose.connection.readyState === 1 ? 'connected' : 'not-configured' }));
 app.use('/api', publicContentRouter);
+app.use('/api/travel', rateLimit({ windowMs: 15 * 60 * 1000, limit: 45, standardHeaders: 'draft-8', legacyHeaders: false }), travelRouter);
 app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), adminRouter);
 app.use('/api/ai', rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT || 40), standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, error: 'You have reached the current AI usage limit. Please try again later.' } }), aiRouter);
 app.use('/api/membership', membershipRouter);
