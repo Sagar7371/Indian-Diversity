@@ -955,3 +955,424 @@
     font-size:14px !important;
   }
 }
+
+
+/* =========================================================
+   Bharat AI — site-wide premium visual theme.
+   The previous refresh only targeted .bharatEmbedded, while
+   /bharat-ai/chat renders the standalone .bharatPage variant.
+   Apply the same visual system to BOTH variants.
+   ========================================================= */
+.bharatPage {
+  --ba-ink:#f4f0fa;
+  --ba-muted:#aaa4b8;
+  --ba-bg:#090a10;
+  --ba-surface:#151620;
+  --ba-line:rgba(180,157,207,.18);
+  --ba-orange:#c18a55;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(121,75,165,.17),transparent 33%),
+    radial-gradient(ellipse at 92% 15%,rgba(55,83,166,.13),transparent 32%),
+    linear-gradient(145deg,#090a10 0%,#0d0d15 52%,#090a10 100%) !important;
+  color:#f4f0fa !important;
+}
+.bharatPage .bharatNav {
+  min-height:72px;
+  height:auto;
+  padding:12px clamp(16px,5vw,72px);
+  background:rgba(12,13,21,.94) !important;
+  border-bottom:1px solid rgba(180,157,207,.16) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.22);
+}
+.bharatPage .bharatBrand {color:#fff !important}
+.bharatPage .bharatBrand span {
+  background:linear-gradient(135deg,#b77b46,#a45d9f 58%,#596dcc) !important;
+  box-shadow:0 5px 18px rgba(160,92,172,.22);
+}
+.bharatPage .bharatNavLink,
+.bharatPage .bharatBack,
+.bharatPage .bharatAuthBtn {
+  color:#d8d1e2 !important;
+  border-color:rgba(180,157,207,.2) !important;
+  background:rgba(255,255,255,.045) !important;
+}
+.bharatPage .bharatNavLink:hover,
+.bharatPage .bharatBack:hover,
+.bharatPage .bharatAuthBtn:hover {
+  color:#fff !important;
+  border-color:rgba(181,126,230,.58) !important;
+  background:linear-gradient(105deg,rgba(177,122,53,.2),rgba(168,91,164,.23),rgba(102,95,192,.23)) !important;
+}
+.bharatPage .bharatMain {
+  width:min(1180px,calc(100% - 36px));
+  padding:clamp(22px,4vw,48px) 0 64px;
+}
+.bharatPage .bharatLuxuryHero {
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);
+  gap:clamp(22px,4vw,54px);
+  align-items:center;
+  margin:0 0 38px;
+  padding:clamp(24px,4vw,48px);
+  border:1px solid rgba(181,151,211,.18);
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(116,78,166,.2),transparent 42%),
+    linear-gradient(135deg,rgba(24,24,36,.98),rgba(15,17,28,.98));
+  box-shadow:0 24px 70px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.bharatPage .bharatLuxuryIntro h1 {
+  max-width:680px;
+  margin:13px 0 16px;
+  color:#fff;
+  font:800 clamp(34px,5vw,56px)/1.08 'Manrope',sans-serif;
+  letter-spacing:-.055em;
+}
+.bharatPage .bharatLuxuryIntro h1 em {
+  font-style:normal;
+  background:linear-gradient(105deg,#d69b62 0%,#c47cb7 48%,#7f8be5 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.bharatPage .bharatLuxuryKicker {color:#c994d7 !important;letter-spacing:.16em;font-weight:800}
+.bharatPage .bharatLuxuryDescription {max-width:620px;color:#b7b1c3 !important;line-height:1.8}
+.bharatPage .bharatLuxuryFacts {color:#d5cede;padding-left:20px;line-height:1.9}
+.bharatPage .bharatLuxuryFacts li::marker {color:#c18a55}
+.bharatPage .bharatGoldButton,
+.bharatPage .bharatOutlineButton {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:44px;
+  padding:11px 17px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:700;
+  transition:transform .2s ease,filter .2s ease,border-color .2s ease;
+}
+.bharatPage .bharatGoldButton {
+  color:#fff !important;
+  background:linear-gradient(110deg,#b77a45,#a75d9b 55%,#6471cf) !important;
+  box-shadow:0 8px 24px rgba(145,86,163,.22);
+}
+.bharatPage .bharatOutlineButton {
+  color:#e8dff0 !important;
+  border:1px solid rgba(185,155,211,.28);
+  background:rgba(255,255,255,.04);
+}
+.bharatPage .bharatGoldButton:hover,
+.bharatPage .bharatOutlineButton:hover {transform:translateY(-2px);filter:brightness(1.12)}
+.bharatPage .bharatLuxuryAside {
+  padding:22px;
+  border:1px solid rgba(185,155,211,.2);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(33,30,43,.96),rgba(20,22,34,.96));
+  box-shadow:0 16px 42px rgba(0,0,0,.2);
+}
+.bharatPage .bharatAsideTop {color:#fff}
+.bharatPage .bharatAsideOrb {
+  background:linear-gradient(135deg,#b77b46,#a45d9f 58%,#596dcc) !important;
+  color:#fff !important;
+}
+.bharatPage .bharatAsideTop small,
+.bharatPage .bharatAsideWelcome p,
+.bharatPage .bharatAsideNote {color:#aaa4b8 !important}
+.bharatPage .bharatAsideWelcome h2 {color:#fff}
+.bharatPage .bharatAsideWelcome>span {color:#d39bdc}
+.bharatPage .bharatAsideActions button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  margin-top:8px;
+  border:1px solid rgba(180,157,207,.16);
+  border-radius:12px;
+  background:rgba(255,255,255,.035);
+  color:#f0eaf6;
+  text-align:left;
+}
+.bharatPage .bharatAsideActions button:hover {
+  border-color:rgba(181,126,230,.48);
+  background:linear-gradient(105deg,rgba(177,122,53,.18),rgba(168,91,164,.2),rgba(102,95,192,.2));
+}
+.bharatPage .bharatAsideActions button span {flex:1}
+.bharatPage .bharatAsideActions button small {display:block;color:#aaa4b8}
+.bharatPage .bharatAsideStart {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  margin-top:15px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(110deg,#b77a45,#a75d9b 55%,#6471cf);
+  color:#fff;
+  font-weight:700;
+}
+.bharatPage .bharatSectionIntro {margin:34px 0 20px;text-align:center}
+.bharatPage .bharatSectionIntro h2 {margin:8px 0;color:#fff;font:750 clamp(24px,3vw,34px) 'Manrope',sans-serif}
+.bharatPage .bharatSectionIntro p {color:#aaa4b8}
+.bharatPage .bharatTools {
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:9px;
+  margin:0 0 18px;
+  padding:12px;
+  overflow-x:auto;
+  border:1px solid rgba(180,157,207,.16);
+  border-radius:16px;
+  background:rgba(17,18,28,.9);
+  scrollbar-width:none;
+}
+.bharatPage .bharatTools::-webkit-scrollbar {display:none}
+.bharatPage .bharatTools button {
+  flex:0 0 auto;
+  min-height:42px;
+  padding:9px 14px;
+  border:1px solid rgba(185,172,210,.18);
+  border-radius:999px;
+  background:rgba(255,255,255,.045);
+  color:#c8c4d3;
+  font-size:12px;
+  font-weight:650;
+}
+.bharatPage .bharatTools button:hover,
+.bharatPage .bharatTools button.active {
+  border-color:rgba(181,126,230,.65);
+  background:linear-gradient(105deg,rgba(178,112,62,.24),rgba(168,91,164,.28),rgba(92,104,205,.28));
+  color:#fff;
+  box-shadow:0 0 18px rgba(151,99,198,.13);
+}
+.bharatPage .bharatWorkspace {
+  min-height:500px;
+  border:1px solid rgba(181,151,211,.18);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(23,24,36,.98),rgba(14,16,26,.98));
+  box-shadow:0 22px 60px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.bharatPage .bharatChat,
+.bharatPage .bharatPanel {
+  max-width:100%;
+  min-height:500px;
+  padding:clamp(16px,3vw,30px);
+  background:transparent;
+}
+.bharatPage .bharatPanelHead {
+  align-items:center;
+  gap:18px;
+  padding-bottom:18px;
+  border-bottom:1px solid rgba(174,154,205,.16);
+}
+.bharatPage .bharatPanelHead h2,
+.bharatPage .bharatAuthModal h2 {
+  color:#fff;
+  font:750 clamp(23px,3vw,30px)/1.2 'Manrope',sans-serif;
+  letter-spacing:-.035em;
+}
+.bharatPage .bharatEyebrow {color:#c58dce}
+.bharatPage .bharatChatActions {align-items:flex-end;gap:10px}
+.bharatPage .bharatChatSetting {color:#aaa4b8;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.bharatPage .bharatSecondary {
+  min-height:42px;
+  padding:9px 13px;
+  border:1px solid rgba(185,155,211,.25);
+  border-radius:12px;
+  background:rgba(255,255,255,.045);
+  color:#e4d6f1;
+  font-size:11px;
+  font-weight:650;
+}
+.bharatPage .bharatSecondary:hover {
+  border-color:#b77bd3;
+  background:linear-gradient(105deg,rgba(177,113,63,.22),rgba(168,91,164,.25),rgba(92,104,205,.25));
+  color:#fff;
+}
+.bharatPage .bharatWelcome {color:#f4f0fa}
+.bharatPage .bharatBotIcon {
+  background:linear-gradient(135deg,#392c42,#252b4b);
+  color:#e6b5ef;
+  box-shadow:0 8px 26px rgba(132,86,167,.16);
+}
+.bharatPage .bharatWelcome h3 {color:#fff}
+.bharatPage .bharatWelcome>p {color:#aaa4b8}
+.bharatPage .bharatPromptGrid button {
+  min-height:58px;
+  padding:13px 15px;
+  border:1px solid rgba(177,157,207,.2);
+  border-radius:13px;
+  background:linear-gradient(135deg,rgba(30,29,43,.9),rgba(20,22,34,.9));
+  color:#e9e3f1;
+}
+.bharatPage .bharatPromptGrid button:hover {
+  border-color:rgba(191,128,224,.55);
+  background:linear-gradient(110deg,rgba(159,102,62,.22),rgba(146,78,151,.24),rgba(71,88,171,.24));
+}
+.bharatPage .bharatMessages {max-height:560px;scrollbar-color:rgba(164,126,193,.42) transparent}
+.bharatPage .bharatMessageBody {
+  padding:15px 17px;
+  border:1px solid rgba(181,163,203,.13);
+  border-radius:17px 17px 17px 5px;
+  background:linear-gradient(135deg,#1c1b27,#171923);
+  color:#f2eff8;
+  box-shadow:0 9px 24px rgba(0,0,0,.18);
+  line-height:1.65;
+}
+.bharatPage .bharatMessage.user .bharatMessageBody {
+  border-color:rgba(174,119,199,.24);
+  border-radius:17px 17px 5px 17px;
+  background:linear-gradient(120deg,#32263b,#29263f 58%,#202b48);
+  color:#fff;
+}
+.bharatPage .bharatMessageBadge {background:#30263b;color:#e7b4f1}
+.bharatPage .bharatMessage.user .bharatMessageBadge {background:#e9e5f2;color:#5a4a70}
+.bharatPage .bharatComposer {
+  gap:10px;
+  margin-top:auto;
+  padding:11px 12px;
+  border:1px solid rgba(180,146,209,.28);
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(25,25,37,.98),rgba(19,21,33,.98));
+  box-shadow:0 12px 34px rgba(0,0,0,.24),0 0 24px rgba(130,87,171,.08);
+}
+.bharatPage .bharatComposer:focus-within {
+  border-color:rgba(183,122,218,.65);
+  box-shadow:0 0 0 3px rgba(166,104,203,.1),0 14px 36px rgba(0,0,0,.28);
+}
+.bharatPage .bharatComposer textarea {color:#fff;padding:10px 12px}
+.bharatPage .bharatComposer textarea::placeholder {color:#aaa0b8}
+.bharatPage .bharatComposer>button,
+.bharatPage .bharatPrimary,
+.bharatPage .bharatForm>button,
+.bharatPage .bharatQuizSetup>button {
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(120deg,#bd7a45 0%,#ad5f9f 52%,#626fd0);
+  color:#fff;
+  box-shadow:0 7px 20px rgba(145,86,163,.24);
+}
+.bharatPage .bharatComposer>button:hover,
+.bharatPage .bharatPrimary:hover,
+.bharatPage .bharatForm>button:hover,
+.bharatPage .bharatQuizSetup>button:hover {filter:brightness(1.12)}
+.bharatPage .bharatVoiceButton {
+  border:1px solid rgba(177,147,207,.24);
+  border-radius:12px;
+  background:rgba(255,255,255,.045);
+  color:#d6c8e4;
+}
+.bharatPage .bharatHint,
+.bharatPage .bharatFootnote,
+.bharatPage .bharatUsageLine {color:#898296}
+.bharatPage .bharatError {
+  border:1px solid rgba(221,132,132,.3);
+  border-radius:13px;
+  background:rgba(110,43,55,.22);
+  color:#ffd9dc;
+}
+.bharatPage .bharatForm label {color:#dcd5e6}
+.bharatPage .bharatForm input,
+.bharatPage .bharatForm textarea {
+  border:1px solid rgba(180,146,209,.24);
+  border-radius:11px;
+  background:#171823;
+  color:#f4f0fa;
+}
+.bharatPage .bharatForm input::placeholder,
+.bharatPage .bharatForm textarea::placeholder {color:#898296}
+.bharatPage .bharatResult {
+  border:1px solid rgba(180,146,209,.2);
+  border-radius:15px;
+  background:linear-gradient(135deg,#1c1b27,#171923);
+  color:#f4f0fa;
+}
+.bharatPage .bharatResult p,
+.bharatPage .bharatResult h3 {color:#f4f0fa}
+.bharatPage .bharatQuiz fieldset,
+.bharatPage .bharatRecommendationGrid article,
+.bharatPage .bharatJourneyGrid article {
+  border:1px solid rgba(180,157,207,.18);
+  border-radius:14px;
+  background:rgba(255,255,255,.035);
+  color:#eee8f5;
+}
+.bharatPage .bharatQuiz fieldset>label {background:rgba(255,255,255,.045);color:#e5deed}
+.bharatPage .bharatQuiz legend,
+.bharatPage .bharatRecommendationGrid h3,
+.bharatPage .bharatJourneyGrid h3 {color:#fff}
+.bharatPage .bharatRecommendationGrid p,
+.bharatPage .bharatJourneyGrid p {color:#aaa4b8}
+.bharatPage .bharatOverlay {background:rgba(4,5,10,.72);backdrop-filter:blur(8px)}
+.bharatPage .bharatAuthModal {
+  border:1px solid rgba(180,157,207,.2);
+  border-radius:20px;
+  background:linear-gradient(145deg,#1c1b27,#11131e);
+  color:#f4f0fa;
+}
+.bharatPage .bharatAuthModal p,
+.bharatPage .bharatAuthModal label {color:#c4bdcf}
+.bharatPage .bharatCustomDropdown {position:relative;display:block;width:100%;min-width:0;z-index:4}
+.bharatPage .bharatCustomDropdown.isOpen {z-index:30}
+.bharatPage .bharatDropdownTrigger {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:44px;padding:10px 13px !important;
+  border:1px solid rgba(183,151,211,.3) !important;border-radius:12px !important;
+  background:linear-gradient(135deg,#191923,#171720) !important;color:#f6f0ff !important;
+  font-size:13px !important;font-weight:650 !important;text-align:left;
+}
+.bharatPage .bharatDropdownTrigger:hover,
+.bharatPage .bharatCustomDropdown.isOpen .bharatDropdownTrigger {
+  border-color:#b77bd3 !important;background:linear-gradient(110deg,#282033,#252039) !important;
+  box-shadow:0 0 0 3px rgba(173,110,207,.12),0 7px 20px rgba(0,0,0,.25);
+}
+.bharatPage .bharatDropdownChevron {color:#d9bd79;font-size:20px;line-height:1}
+.bharatPage .bharatDropdownMenu {
+  position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:50;
+  display:flex;flex-direction:column;gap:3px;max-height:min(310px,48vh);
+  padding:7px;overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid rgba(185,143,212,.34);border-radius:13px;
+  background:linear-gradient(145deg,#1c1b27,#11131e);
+  box-shadow:0 16px 38px rgba(0,0,0,.48);
+}
+.bharatPage .bharatDropdownOption {
+  display:flex;align-items:center;width:100%;min-height:38px;padding:9px 11px !important;
+  border:1px solid transparent !important;border-radius:9px !important;
+  background:rgba(255,255,255,.035) !important;color:#e8e1f0 !important;
+  font-size:13px !important;text-align:left;cursor:pointer;
+}
+.bharatPage .bharatDropdownOption.isSelected {
+  background:linear-gradient(110deg,rgba(177,122,53,.28),rgba(168,91,131,.22),rgba(102,95,192,.22)) !important;
+  color:#fff !important;font-weight:700 !important;
+}
+.bharatPage .bharatDropdownOption:hover,
+.bharatPage .bharatDropdownOption:focus-visible {
+  background:linear-gradient(105deg,#b17a35 0%,#a85b83 52%,#665fc0 100%) !important;
+  color:#fff !important;outline:none;
+}
+@media(max-width:760px) {
+  .bharatPage .bharatMain {width:min(100% - 24px,1180px);padding:20px 0 42px}
+  .bharatPage .bharatLuxuryHero {grid-template-columns:1fr;padding:22px 17px;gap:20px;border-radius:19px}
+  .bharatPage .bharatLuxuryIntro h1 {font-size:clamp(32px,9vw,45px)}
+  .bharatPage .bharatLuxuryAside {padding:17px}
+  .bharatPage .bharatTools {justify-content:flex-start;margin-bottom:13px;padding:9px}
+  .bharatPage .bharatWorkspace {min-height:500px;border-radius:17px}
+  .bharatPage .bharatChat,.bharatPage .bharatPanel {min-height:500px;padding:15px 12px}
+  .bharatPage .bharatPanelHead {align-items:flex-start;flex-direction:column;gap:13px}
+  .bharatPage .bharatChatActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:9px}
+  .bharatPage .bharatChatSetting {min-width:0;width:100%}
+  .bharatPage .bharatChatSetting .bharatCustomDropdown {width:100%;min-width:0}
+  .bharatPage .bharatChatActions .bharatSecondary {justify-content:center;width:100%;min-width:0}
+  .bharatPage .bharatPromptGrid {grid-template-columns:1fr}
+  .bharatPage .bharatMessages {max-height:none}
+  .bharatPage .bharatMessageBody {max-width:calc(100vw - 86px);padding:13px 14px}
+  .bharatPage .bharatComposer {padding:9px;border-radius:16px}
+  .bharatPage .bharatComposer textarea {font-size:14px}
+  .bharatPage .bharatQuizSetup {grid-template-columns:1fr}
+  .bharatPage .bharatRecommendationGrid {grid-template-columns:1fr}
+  .bharatPage .bharatInlineFields {grid-template-columns:1fr}
+}
