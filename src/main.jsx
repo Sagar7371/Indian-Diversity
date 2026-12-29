@@ -605,16 +605,19 @@ function StateDetailPage() {
     );
   }
 
-  const details = [
-    ['Languages', state.languages, Languages, null],
-    ['Traditional dress', state.dress, Crown, 'Traditional dress'],
-    ['Food', state.food, Utensils, 'Food'],
-    ['Festivals', state.festival, CalendarDays, 'Festivals'],
-    ['Music & dance', state.dance, Music, null],
-    ['Art & craft', state.art, Palette, 'Art & craft'],
-    ['Heritage', state.heritage, Landmark, 'Heritage']
-  ];
   const stateFeatureDetails = featureDetailsByState[state.name] || {};
+  const categoryItems = [
+    { title: 'Languages', value: state.languages, description: 'Discover the languages and voices that shape everyday life, literature and community identity.', keyword: `${state.name} people language culture`, icon: Languages },
+    { title: 'Traditional Dress', value: state.dress, description: 'Explore regional textiles, clothing traditions and the craftsmanship behind them.', keyword: `${state.name} traditional dress textile`, icon: Crown, featureKey: 'Traditional dress' },
+    { title: 'Cuisine', value: state.food, description: 'Taste the ingredients, recipes and food traditions associated with the region.', keyword: `${state.name} traditional food cuisine`, icon: Utensils, featureKey: 'Food' },
+    { title: 'Festivals', value: state.festival, description: 'Experience seasonal celebrations, rituals and gatherings across the state.', keyword: `${state.name} traditional festival celebration`, icon: CalendarDays, featureKey: 'Festivals' },
+    { title: 'Music & Dance', value: state.dance, description: 'Meet the performing traditions, rhythms and storytelling that bring communities together.', keyword: `${state.name} folk dance performance`, icon: Music },
+    { title: 'Art & Handicrafts', value: state.art, description: 'See the regional art forms, materials and hand skills passed between generations.', keyword: `${state.name} traditional handicrafts art`, icon: Palette, featureKey: 'Art & craft' },
+    { title: 'Architecture', value: state.heritage, description: 'Explore sacred, historic and vernacular structures that reflect the state’s past.', keyword: `${state.name} heritage architecture monument`, icon: Landmark, featureKey: 'Heritage' },
+    { title: 'Knowledge', value: state.tradition, description: 'Learn about local ecological knowledge, oral histories and living cultural practices.', keyword: `${state.name} traditional community culture`, icon: BookOpen }
+  ];
+  const places = String(state.heritage || '').split(',').map((name) => name.trim()).filter(Boolean);
+  const foods = String(state.food || '').split(',').map((name) => name.trim()).filter(Boolean);
 
   return (
     <div className="app theme-light detailPage">
@@ -626,38 +629,55 @@ function StateDetailPage() {
           <img src={getStateImage(state.name, state.name.length)} alt={`${state.name} cultural landscape`} onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=getStateImagePlaceholder(state.name);}} />
           {stateImageCredits[state.name]&&<a className="stateImageCredit" href={stateImageCredits[state.name].url} target="_blank" rel="noreferrer">Photo: {stateImageCredits[state.name].text}</a>}
           <div className="stateDetailHeroText">
-            <div className="eyebrow">{state.region}</div>
+            <div className="eyebrow">{state.region} · INDIA</div>
             <h1>{state.name}</h1>
             <p>{state.tradition}</p>
+            <button className="stateHeroExplore" type="button" onClick={() => document.getElementById('state-culture')?.scrollIntoView({behavior:'smooth'})}>Explore the culture <ArrowRight size={16}/></button>
           </div>
         </section>
 
-        <section className="detailContent">
-          <div className="sectionHead">
-            <div>
-              <div className="eyebrow dark">A CLOSER LOOK</div>
-              <h2>The cultural character of {state.name}</h2>
-              <p>Explore the living traditions, food, celebrations and heritage that make this state distinctive.</p>
+        <section className="detailContent stateEditorialContent">
+          <section className="stateOverview" aria-labelledby="state-overview-title">
+            <div className="stateSectionKicker">A PLACE OF MANY STORIES</div>
+            <h2 id="state-overview-title">Discover {state.name}</h2>
+            <p className="stateOverviewLead">{state.tradition}. From its regional landscape to its living customs, {state.name} carries a distinctive cultural identity shaped by generations of communities.</p>
+            <div className="stateFactsGrid">
+              <article><span>Region</span><strong>{state.region}</strong></article>
+              <article><span>Languages</span><strong>{state.languages}</strong></article>
+              <article><span>Signature cuisine</span><strong>{state.food}</strong></article>
+              <article><span>Celebrations</span><strong>{state.festival}</strong></article>
             </div>
-          </div>
-          <div className="detailPageGrid">
-            {details.map(([label, value, Icon, featureKey]) => (
-              <article
-                className={featureKey && stateFeatureDetails[featureKey] ? 'detailPageCard isInteractive' : 'detailPageCard'}
-                key={label}
-                onClick={() => featureKey && stateFeatureDetails[featureKey] && setSelectedFeature(stateFeatureDetails[featureKey])}
-                role={featureKey && stateFeatureDetails[featureKey] ? 'button' : undefined}
-                tabIndex={featureKey && stateFeatureDetails[featureKey] ? 0 : undefined}
-                onKeyDown={(event) => {
-                  if ((event.key === 'Enter' || event.key === ' ') && featureKey && stateFeatureDetails[featureKey]) setSelectedFeature(stateFeatureDetails[featureKey]);
-                }}
-              >
-                <Icon size={22} />
-                <div><span>{label}</span><strong>{value}</strong>{featureKey && stateFeatureDetails[featureKey] && <small>View photo and details <ArrowRight size={13} /></small>}</div>
-              </article>
-            ))}
-          </div>
-          {state.name === 'Jharkhand' && <JharkhandCultureSections />}
+          </section>
+
+          <section className="stateCultureSection" id="state-culture" aria-labelledby="state-culture-title">
+            <div className="stateSectionHeading">
+              <div><div className="stateSectionKicker">THE LIVING CULTURE</div><h2 id="state-culture-title">Explore the Culture</h2><p>Eight ways to experience the traditions and creative spirit of {state.name}.</p></div>
+              <span className="stateSectionCount">08 CULTURAL LENSES</span>
+            </div>
+            <div className="stateCultureGrid">
+              {categoryItems.map(({title,value,description,keyword,icon:Icon,featureKey}) => (
+                <button className="stateCultureCard" type="button" key={title} onClick={() => setSelectedFeature(stateFeatureDetails[featureKey] || {title,summary:`${value}. ${description}`,process:description,speciality:`A distinctive part of the cultural identity of ${state.name}.`,image:{searchKeyword:keyword}})}>
+                  <span className="stateCultureImage"><CardImage keyword={keyword} title={title} stateName={state.name} alt={`${title} of ${state.name}`}/><span className="stateCultureIcon"><Icon size={18}/></span></span>
+                  <span className="stateCultureCopy"><strong>{title}</strong><small>{description}</small><span className="stateCultureLink">Explore <ArrowRight size={15}/></span></span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="statePlacesSection" aria-labelledby="state-places-title">
+            <div className="stateSectionHeading"><div><div className="stateSectionKicker">LANDMARKS & HERITAGE</div><h2 id="state-places-title">Explore Famous Places</h2><p>Places connected to the history, faith and identity of {state.name}.</p></div></div>
+            <div className="statePlacesGrid">
+              {places.map((place,index) => <article className="statePlaceCard" key={place}><CardImage keyword={`${place} ${state.name} India landmark`} title={place} stateName={state.name} alt={`${place}, ${state.name}`}/><div><span>DESTINATION 0{index+1}</span><h3>{place}</h3><p>A notable heritage destination in {state.name}, reflecting the region’s distinctive history and cultural landscape.</p></div></article>)}
+            </div>
+          </section>
+
+          <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
+            <div className="stateSectionHeading"><div><div className="stateSectionKicker">TASTE & TRADITION</div><h2 id="state-experiences-title">Food & Local Experiences</h2><p>Discover flavours and everyday traditions that make {state.name} memorable.</p></div></div>
+            <div className="stateExperiencesGrid">
+              {foods.map((food,index) => <article className="stateExperienceCard" key={food}><CardImage keyword={`${food} traditional dish ${state.name} India`} title={food} stateName={state.name} alt={food}/><div><span>LOCAL FLAVOUR 0{index+1}</span><h3>{food}</h3><p>A regional speciality associated with the food culture of {state.name}.</p></div></article>)}
+              <article className="stateExperienceNote"><span className="stateExperienceNoteIcon"><BookOpen size={22}/></span><div className="stateSectionKicker">BEYOND THE PLATE</div><h3>Living traditions</h3><p>{state.tradition}</p><strong>{state.festival}</strong></article>
+            </div>
+          </section>
           {selectedFeature && (
             <article ref={featureDetailRef} className={selectedFeature.items ? 'featureDetailPanel foodFeaturePanel' : 'featureDetailPanel'}>
               {selectedFeature.items ? (
