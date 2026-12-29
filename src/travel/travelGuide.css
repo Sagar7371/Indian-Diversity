@@ -169,3 +169,21 @@
 .travelTransportDisclaimer{padding-top:10px;border-top:1px solid #edf0ed;color:#87918d}
 @media(max-width:760px){.travelTransportGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.travelTransportPanel{padding:15px}.travelTransportHeading{align-items:flex-start}}
 @media(max-width:390px){.travelTransportGrid{grid-template-columns:1fr}.travelTransportCard p{min-height:0}}
+
+/* Destination detail experience */
+.travelPlaceActions button{border:0;background:transparent;padding:0;color:#2d746d;font-size:10px;font-weight:700;cursor:pointer}
+.travelPlaceActions button:hover{text-decoration:underline}
+.travelPlaceModalBackdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:rgba(8,22,34,.62);backdrop-filter:blur(5px)}
+.travelPlaceModal{position:relative;width:min(620px,100%);max-height:min(86vh,760px);overflow:auto;padding:28px;border:1px solid #e1e8e2;border-radius:22px;background:#fff;color:#20394b;box-shadow:0 28px 90px rgba(0,0,0,.28)}
+.travelPlaceModalClose{position:absolute;right:16px;top:12px;width:36px;height:36px;border:1px solid #e1e8e2;border-radius:50%;background:#f7faf8;color:#334b5b;font-size:25px;line-height:1;cursor:pointer}
+.travelPlaceModal h2{font:600 clamp(25px,4vw,34px) 'Playfair Display',serif;margin:9px 42px 8px 0;color:#172d42}
+.travelPlaceModalCategory{display:inline-flex;padding:6px 10px;border-radius:20px;background:#eaf4ef;color:#286e68;font-size:10px;font-weight:800;text-transform:capitalize}
+.travelPlaceModalIntro{font-size:12px;line-height:1.6;color:#75848b;margin:14px 0}
+.travelPlaceModalImage{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin:15px 0}
+.travelPlaceModal dl{display:grid;gap:0;margin:15px 0;border-top:1px solid #edf0ed}
+.travelPlaceModal dl>div{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid #edf0ed}
+.travelPlaceModal dt{font-size:11px;font-weight:800;color:#637a7a}.travelPlaceModal dd{margin:0;font-size:12px;line-height:1.55;color:#314a58;overflow-wrap:anywhere}
+.travelPlaceModalActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.travelPlaceModalActions a{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;background:#eaf3ee;color:#285f59;text-decoration:none;font-size:11px;font-weight:800}
+.travelPlaceModalActions a:hover{background:#dcece4}
+@media(max-width:520px){.travelPlaceModal{padding:22px 18px}.travelPlaceModal dl>div{grid-template-columns:1fr;gap:4px}.travelPlaceModalActions a{flex:1 1 100%;justify-content:center}}
