@@ -1776,7 +1776,7 @@ function App() {
               <div className="knowledgeGrid">
                 {modernCards.map((item) => (
                   <article key={item.title} className="miniCard knowledgeFeatureCard">
-                    <img src={item.image} alt={item.title} />
+                    <CardImage className="featureCardMedia" keyword={item.image?.searchKeyword} title={item.title} stateName={item.state || item.region || 'India'} alt={item.title} />
                     <div className="knowledgeCardBody">
                       <span>Contemporary India</span>
                       <h3>{item.title}</h3>
