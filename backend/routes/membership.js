@@ -1,9 +1,9 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { Membership, MembershipCoupon, MembershipPayment, MembershipPlan, User } from '../models/index.js';
+import { Membership, MembershipCoupon, MembershipPayment, MembershipPlan, SiteSetting, User } from '../models/index.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 export const membershipRouter = Router();
@@ -31,6 +31,68 @@ async function ensureFreeMembership(userId) {
   );
 }
 
+const PREMIUM_PROMO_CODE = 'SAGAR1409';
+const promoMatches = (code) => code?.trim().toUpperCase() === PREMIUM_PROMO_CODE;
+const hasPremiumAccess = (membership, now = new Date()) =>
+  ['premium','elite'].includes(membership?.planSlug) &&
+  membership.status === 'active' &&
+  (!membership.currentPeriodEnd || new Date(membership.currentPeriodEnd) > now);
+
+async function redeemPremiumPromo(req, res, input) {
+  if (!promoMatches(input.code) || input.planSlug !== 'premium') {
+    return res.status(400).json({ success:false, error:'This promotional code is valid for Premium membership only.' });
+  }
+  await ensurePlans();
+  const plan = await MembershipPlan.findOne({ slug:'premium', active:true }).lean();
+  if (!plan) return res.status(404).json({ success:false, error:'Premium membership plan not found.' });
+  const start = new Date();
+  const end = new Date(start);
+  if (input.billingCycle === 'yearly') end.setFullYear(end.getFullYear() + 1);
+  else end.setMonth(end.getMonth() + 1);
+
+  // Keep existing active entitlements intact (including Elite), and prevent
+  // repeated or simultaneous redemptions from resetting their expiry.
+  await ensureFreeMembership(req.user._id);
+  const activated = await Membership.findOneAndUpdate({
+    userId:req.user._id,
+    $or:[
+      { planSlug:'free' },
+      { status:{ $ne:'active' } },
+      { currentPeriodEnd:{ $lte:start } }
+    ]
+  }, { $set:{
+    planSlug:'premium', status:'active', billingCycle:input.billingCycle,
+    currentPeriodStart:start, currentPeriodEnd:end, cancelAtPeriodEnd:false,
+    provider:'promo'
+  }, $unset:{ providerSubscriptionId:1, providerCustomerId:1 } }, { new:true, runValidators:true });
+  const membership = activated || await Membership.findOne({ userId:req.user._id });
+  if (!hasPremiumAccess(membership)) return res.status(409).json({ success:false, error:'Membership changed. Please try again.' });
+
+  // A deterministic record also makes retries safe after activation.
+  if (membership.provider === 'promo') {
+    const subtotal = membership.billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+    const providerOrderId = `PROMO-${req.user._id}-${new Date(membership.currentPeriodStart).getTime()}`;
+    const paymentId = new mongoose.Types.ObjectId(createHash('sha256').update(providerOrderId).digest('hex').slice(0,24));
+    await MembershipPayment.updateOne({ _id:paymentId, providerOrderId, userId:req.user._id }, { $setOnInsert:{
+      userId:req.user._id, planSlug:'premium', billingCycle:membership.billingCycle,
+      amount:0, currency:'INR', status:'captured', provider:'promo',
+      providerOrderId, couponCode:PREMIUM_PROMO_CODE, discountAmount:subtotal
+    } }, { upsert:true }).catch(async (error) => {
+      if (error.code !== 11000 || !(await MembershipPayment.exists({ _id:paymentId, providerOrderId, userId:req.user._id }))) throw error;
+    });
+  }
+  if (!req.user.publicMemberId) {
+    const user = await User.findOneAndUpdate({ _id:req.user._id, $or:[{ publicMemberId:null },{ publicMemberId:'' }] },
+      { $set:{ publicMemberId:`ID-${randomBytes(8).toString('hex').toUpperCase()}` } }, { new:true });
+    req.user.publicMemberId = user?.publicMemberId || (await User.findById(req.user._id).select('publicMemberId'))?.publicMemberId;
+  }
+  res.json({
+    success:true, promo:true, total:0, membership,
+    plan:membership.planSlug === 'premium' ? plan : await MembershipPlan.findOne({ slug:membership.planSlug }).lean(),
+    publicMemberId:req.user.publicMemberId
+  });
+}
+
 membershipRouter.use(optionalAuth);
 
 membershipRouter.get('/plans', async (_req, res, next) => {
@@ -49,13 +111,21 @@ membershipRouter.get('/me', requireAuth, async (req, res, next) => {
     await ensurePlans();
     const membership = await ensureFreeMembership(req.user._id);
     const plan = await MembershipPlan.findOne({ slug:membership.planSlug }).lean();
-    res.json({ success:true, membership, plan, publicMemberId:req.user.publicMemberId || null, user:{ id:req.user.id, name:req.user.name, email:req.user.email, role:req.user.role, avatar:req.user.avatar || '' } });
+    res.json({ success:true, membership, plan, premiumAccess:hasPremiumAccess(membership), publicMemberId:req.user.publicMemberId || null, user:{ id:req.user.id, name:req.user.name, email:req.user.email, role:req.user.role, avatar:req.user.avatar || '' } });
   } catch (error) { next(error); }
 });
 
 membershipRouter.post('/coupon/validate', requireAuth, async (req, res, next) => {
   try {
     const input = z.object({ code:z.string().trim().min(1).max(30), planSlug:z.enum(['premium','elite']), billingCycle:z.enum(['monthly','yearly']) }).parse(req.body);
+    await ensurePlans();
+    if (promoMatches(input.code)) {
+      if (input.planSlug !== 'premium') return res.status(400).json({ success:false, error:'This promotional code is valid for Premium membership only.' });
+      const plan = await MembershipPlan.findOne({ slug:'premium', active:true }).lean();
+      if (!plan) return res.status(404).json({ success:false, error:'Premium membership plan not found.' });
+      const subtotal = input.billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+      return res.json({ success:true, promo:true, coupon:{ code:PREMIUM_PROMO_CODE, discountAmount:subtotal }, subtotal, total:0 });
+    }
     const now = new Date();
     const coupon = await MembershipCoupon.findOne({ code:input.code.toUpperCase(), active:true }).lean();
     if (!coupon) return res.status(404).json({ success:false, error:'Invalid or expired coupon code.' });
@@ -83,49 +153,7 @@ membershipRouter.post('/promo/redeem', requireAuth, async (req, res, next) => {
       planSlug:z.literal('premium'),
       billingCycle:z.enum(['monthly','yearly'])
     }).parse(req.body);
-    if (input.code.toUpperCase() !== 'SAGAR1409') return res.status(400).json({ success:false, error:'Invalid promotional code.' });
-    await ensurePlans();
-    const plan = await MembershipPlan.findOne({ slug:'premium', active:true }).lean();
-    if (!plan) return res.status(404).json({ success:false, error:'Premium membership plan not found.' });
-    const start = new Date();
-    const end = new Date(start);
-    if (input.billingCycle === 'yearly') end.setFullYear(end.getFullYear() + 1);
-    else end.setMonth(end.getMonth() + 1);
-    const subtotal = input.billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
-    await Membership.findOneAndUpdate({ userId:req.user._id }, {
-      $set:{
-        planSlug:'premium',
-        status:'active',
-        billingCycle:input.billingCycle,
-        currentPeriodStart:start,
-        currentPeriodEnd:end,
-        cancelAtPeriodEnd:false,
-        provider:'none'
-      }
-    }, { upsert:true, new:true });
-    await MembershipPayment.create({
-      userId:req.user._id,
-      planSlug:'premium',
-      billingCycle:input.billingCycle,
-      amount:0,
-      currency:'INR',
-      status:'captured',
-      provider:'promo',
-      providerOrderId:`PROMO-${Date.now()}-${String(req.user._id).slice(-8)}`,
-      couponCode:'SAGAR1409',
-      discountAmount:subtotal
-    });
-    if (!req.user.publicMemberId) {
-      req.user.publicMemberId = `ID-${randomBytes(4).toString('hex').toUpperCase()}`;
-      await req.user.save();
-    }
-    res.json({
-      success:true,
-      promo:true,
-      membership:{ planSlug:'premium', status:'active', billingCycle:input.billingCycle, currentPeriodEnd:end },
-      plan,
-      publicMemberId:req.user.publicMemberId
-    });
+    return await redeemPremiumPromo(req, res, input);
   } catch (error) {
     if (error?.name === 'ZodError') return res.status(400).json({ success:false, error:'Enter a valid Premium promotional code.' });
     next(error);
@@ -135,6 +163,8 @@ membershipRouter.post('/promo/redeem', requireAuth, async (req, res, next) => {
 membershipRouter.post('/checkout', requireAuth, async (req, res, next) => {
   try {
     const input = z.object({ planSlug:z.enum(['premium','elite']), billingCycle:z.enum(['monthly','yearly']), couponCode:z.string().trim().max(30).optional() }).parse(req.body);
+    if (promoMatches(input.couponCode)) return await redeemPremiumPromo(req, res, { ...input, code:input.couponCode });
+    await ensurePlans();
     const plan = await MembershipPlan.findOne({ slug:input.planSlug, active:true }).lean();
     if (!plan) return res.status(404).json({ success:false, error:'Membership plan not found.' });
     if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return res.status(503).json({ success:false, error:'Razorpay is not configured. The platform owner must add verified payment credentials.' });
@@ -285,10 +315,34 @@ membershipRouter.post('/content-access', requireAuth, async (req, res, next) => 
     await ensurePlans();
     const membership = await ensureFreeMembership(req.user._id);
     const plan = await MembershipPlan.findOne({ slug:membership.planSlug }).lean();
-    const allowed = plan?.contentAccess?.includes(input.contentKey) || plan?.contentAccess?.includes('public');
+    const effectivePlan = hasPremiumAccess(membership) || membership.planSlug === 'free' ? plan : await MembershipPlan.findOne({ slug:'free' }).lean();
+    const allowed = effectivePlan?.contentAccess?.includes(input.contentKey);
     res.json({ success:true, allowed:Boolean(allowed), membership:{ planSlug:membership.planSlug, status:membership.status } });
   } catch (error) {
     if (error?.name === 'ZodError') return res.status(400).json({ success:false, error:'Invalid content key.' });
     next(error);
   }
+});
+
+const premiumContentSchema = z.array(z.object({
+  title:z.string().trim().min(1).max(160),
+  description:z.string().trim().min(1).max(12000),
+  url:z.string().trim().max(500).refine((value) => /^https:\/\/[^\s]+$/i.test(value) || /^\/(?![\/\\])[^\s\\]*$/.test(value), 'Use an HTTPS link or an internal path.').optional()
+})).max(100);
+
+membershipRouter.get('/premium-content', requireAuth, async (req, res, next) => {
+  try {
+    const membership = await Membership.findOne({ userId:req.user._id }).lean();
+    if (!hasPremiumAccess(membership)) return res.status(403).json({ success:false, error:'An active Premium or Elite membership is required.' });
+    const setting = await SiteSetting.findOne({ key:'premium.content' }).lean();
+    let value = setting?.value || [];
+    if (typeof value === 'string') {
+      try { value = JSON.parse(value); }
+      catch { return res.status(503).json({ success:false, error:'Premium content is temporarily unavailable. Please try again later.' }); }
+    }
+    const parsed = premiumContentSchema.safeParse(value);
+    if (!parsed.success) return res.status(503).json({ success:false, error:'Premium content is temporarily unavailable. Please try again later.' });
+    res.set('Cache-Control','private, no-store');
+    res.json({ success:true, items:parsed.data });
+  } catch (error) { next(error); }
 });

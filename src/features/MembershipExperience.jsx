@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, Crown, CreditCard, Heart, LayoutDashboard, LockKeyhole, LogOut, Settings, ShieldCheck, Sparkles, Trophy, User, WalletCards, X } from 'lucide-react';
 import './membership.css';
@@ -13,7 +13,11 @@ async function request(path, options = {}) {
     headers: { 'Content-Type':'application/json', ...(token ? { Authorization:`Bearer ${token}` } : {}), ...(options.headers || {}) }
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Request failed.');
+  if (!response.ok || data.success !== true) {
+    const error = new Error(data.error || 'Membership API is unavailable. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -25,9 +29,18 @@ const fallbackPlans = [
 
 export function MembershipLanding() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [plans, setPlans] = useState(fallbackPlans);
   const [cycle, setCycle] = useState('monthly');
   const [openFaq, setOpenFaq] = useState(0);
+  useEffect(() => {
+    if (!localStorage.getItem(accountTokenKey) || new URLSearchParams(location.search).get('view') === 'plans') return;
+    let cancelled = false;
+    request('/me').then((data) => {
+      if (!cancelled && data.premiumAccess) navigate('/member?section=premium', { replace:true });
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [navigate, location.search]);
   useEffect(() => { request('/plans').then((data) => data.plans?.length && setPlans(data.plans)).catch(() => {}); }, []);
   const faqs = [
     ['How does membership access work?', 'Your plan controls backend-approved access to public, premium and elite cultural experiences.'],
@@ -169,105 +182,166 @@ export function MembershipCheckout() {
   const [plans,setPlans] = useState(fallbackPlans);
   const [cycle,setCycle] = useState('monthly');
   const [coupon,setCoupon] = useState('');
-  const [discount,setDiscount] = useState(0);
-  const [promoCode,setPromoCode] = useState(false);
+  const [appliedCoupon,setAppliedCoupon] = useState(null);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
-  const [success,setSuccess] = useState(false);
+  const [success,setSuccess] = useState(null);
+  const inFlight = useRef(false);
+  const resumed = useRef(false);
   useEffect(() => { request('/plans').then((data) => data.plans?.length && setPlans(data.plans)).catch(() => {}); }, []);
-  useEffect(() => {
-    try {
-      const pending = JSON.parse(sessionStorage.getItem('sagar-promo-pending') || 'null');
-      if (pending?.code?.toUpperCase() === 'SAGAR1409' && pending.planSlug === 'premium') {
-        setCycle(pending.billingCycle === 'yearly' ? 'yearly' : 'monthly');
-        setCoupon('SAGAR1409');
-        setPromoCode(true);
-        sessionStorage.removeItem('sagar-promo-pending');
-      }
-    } catch (storageError) {
-      setError('Could not restore the promotional code. Apply SAGAR1409 again.');
-      sessionStorage.removeItem('sagar-promo-pending');
-    }
-  }, []);
-  const plan = plans.find((item) => item.slug === planSlug) || plans.find((item) => item.slug === 'premium') || fallbackPlans[1];
+
+  const plan = plans.find((item) => item.slug === planSlug) || fallbackPlans.find((item) => item.slug === planSlug) || fallbackPlans[1];
   const subtotal = cycle === 'yearly' ? plan.yearlyPrice || 0 : plan.monthlyPrice || 0;
+  const discount = appliedCoupon?.billingCycle === cycle && appliedCoupon?.planSlug === plan.slug ? Math.min(subtotal, appliedCoupon.discountAmount) : 0;
   const total = Math.max(0, subtotal - discount);
-  useEffect(() => {
-    if (promoCode) setDiscount(cycle === 'yearly' ? plan.yearlyPrice || 0 : plan.monthlyPrice || 0);
-  }, [cycle, plan.yearlyPrice, plan.monthlyPrice, promoCode]);
-  const validateCoupon = async () => {
-    if (!coupon.trim()) return;
-    if (coupon.trim().toUpperCase() === 'SAGAR1409') {
-      if (plan.slug !== 'premium') {
-        setPromoCode(false);
-        setDiscount(0);
-        setError('SAGAR1409 unlocks Premium membership only.');
-        return;
-      }
-      setPromoCode(true);
-      setDiscount(subtotal);
-      setError('');
+  const isPromo = (code) => code.trim().toUpperCase() === 'SAGAR1409';
+
+  function signIn(action, code, billingCycle) {
+    sessionStorage.setItem('membership-checkout-pending', JSON.stringify({ action, code, planSlug:plan.slug, billingCycle }));
+    navigate('/membership/login', { state:{ from:`/member/checkout/${plan.slug}` } });
+  }
+
+  const loadRazorpay = () => new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
+  async function completeCheckout(action, code = coupon, billingCycle = cycle) {
+    if (inFlight.current) return;
+    const normalized = code.trim().toUpperCase();
+    if (action === 'apply' && !normalized) { setError('Enter a coupon code.'); return; }
+    if (isPromo(normalized) && plan.slug !== 'premium') {
+      setError('This promotional code unlocks Premium membership only.');
       return;
     }
-    setPromoCode(false);
-    try { const data = await request('/coupon/validate', { method:'POST', body:JSON.stringify({ code:coupon, planSlug:plan.slug, billingCycle:cycle }) }); setDiscount(data.discountAmount || 0); setError(''); } catch (requestError) { setDiscount(0); setError(requestError.message); }
-  };
-  const loadRazorpay = () => new Promise((resolve) => { if (window.Razorpay) return resolve(true); const script=document.createElement('script'); script.src='https://checkout.razorpay.com/v1/checkout.js'; script.onload=()=>resolve(true); script.onerror=()=>resolve(false); document.body.appendChild(script); });
-  const pay = async () => {
-    setBusy(true); setError('');
+    setError('');
+    if (!localStorage.getItem(accountTokenKey)) {
+      signIn(action, normalized, billingCycle);
+      return;
+    }
+    inFlight.current = true;
+    setBusy(true);
     try {
-      const token = localStorage.getItem(accountTokenKey);
-      if (!token) {
-        if (promoCode) sessionStorage.setItem('sagar-promo-pending', JSON.stringify({ code:'SAGAR1409', planSlug:'premium', billingCycle:cycle }));
-        navigate('/membership/login', { state:{ from:`/member/checkout/${plan.slug}` } });
+      // The promotional checkout is verified by the backend and never
+      // creates a Razorpay order or charges the user.
+      if (action === 'apply' && !isPromo(normalized)) {
+        const result = await request('/coupon/validate', { method:'POST', body:JSON.stringify({ code:normalized, planSlug:plan.slug, billingCycle }) });
+        if (!result.promo) {
+          setAppliedCoupon({ ...result.coupon, planSlug:plan.slug, billingCycle });
+          return;
+        }
+      }
+      const result = await request('/checkout', { method:'POST', body:JSON.stringify({ planSlug:plan.slug, billingCycle, couponCode:normalized || undefined }) });
+      if (result.promo) {
+        if (!['premium','elite'].includes(result.membership?.planSlug) || result.membership.status !== 'active' || result.total !== 0) throw new Error('Premium activation could not be confirmed. Please try again.');
+        setSuccess({ promo:true, name:result.plan?.name || 'Premium Member' });
         return;
       }
-      if (promoCode) {
-        const redeemed = await request('/promo/redeem', { method:'POST', body:JSON.stringify({ code:'SAGAR1409', planSlug:'premium', billingCycle:cycle }) });
-        if (!redeemed.success) throw new Error('Promotional payment could not be completed.');
-        setSuccess(true);
-        return;
-      }
-      const result = await request('/checkout', { method:'POST', body:JSON.stringify({ planSlug:plan.slug, billingCycle:cycle, couponCode:coupon || undefined }) });
       if (!(await loadRazorpay())) throw new Error('Razorpay Checkout could not load.');
       const checkout = new window.Razorpay({
         key:result.keyId,
         amount:result.order.amount,
         currency:result.order.currency,
         name:'Indian Diversity',
-        description:`${plan.name} · ${cycle}`,
+        description:`${plan.name} · ${billingCycle}`,
         order_id:result.order.id,
         prefill:{},
         theme:{ color:'#d6ac36' },
         handler:async (payment) => {
           try {
             const verified = await request('/verify-payment', { method:'POST', body:JSON.stringify({ razorpay_order_id:payment.razorpay_order_id, razorpay_payment_id:payment.razorpay_payment_id, razorpay_signature:payment.razorpay_signature }) });
-            if (verified.success) setSuccess(true);
+            if (verified.success) setSuccess({ promo:false, name:verified.plan?.name || plan.name });
           } catch (verificationError) { setError(verificationError.message); }
         },
         modal:{ ondismiss:() => setBusy(false) }
       });
       checkout.on('payment.failed', (response) => setError(response.error?.description || 'Payment failed.'));
       checkout.open();
-    } catch (requestError) { setError(requestError.message); }
-    finally { setBusy(false); }
-  };
-  if (success) return <main className="membershipCheckoutSuccess"><div><span><Check /></span><p>{promoCode ? 'PAYMENT SUCCESSFUL' : 'SUBSCRIPTION ACTIVE'}</p><h1>Welcome to {plan.name}</h1><p>{promoCode ? 'SAGAR1409 promotional payment verified. Premium membership is now active on your account.' : 'Your verified membership is now active. Premium access is controlled by the server.'}</p><button type="button" onClick={() => navigate('/member')}>Open member dashboard <ArrowRight size={16} /></button></div></main>;
-  return <main className="membershipCheckout"><header><Link to="/membership"><ArrowLeft size={17} /> Membership plans</Link><span>SECURE CHECKOUT</span></header><section><div className="membershipCheckoutPlan"><span>YOUR SELECTION</span><h1>{plan.name}</h1><p>{plan.description}</p><div className="membershipBillingToggle"><button type="button" className={cycle === 'monthly' ? 'active' : ''} onClick={() => setCycle('monthly')}>Monthly</button><button type="button" className={cycle === 'yearly' ? 'active' : ''} onClick={() => setCycle('yearly')}>Yearly</button></div><ul>{plan.benefits?.slice(0,7).map((benefit) => <li key={benefit}><Check size={14} /> {benefit}</li>)}</ul></div><aside><span>ORDER SUMMARY</span><div><p>{plan.name}<b>{cycle === 'yearly' ? 'Yearly' : 'Monthly'}</b></p><p>Subtotal<b>₹{subtotal.toLocaleString('en-IN')}</b></p>{discount > 0 && <p>Coupon discount<em>-₹{discount.toLocaleString('en-IN')}</em></p>}<hr /><p className="total">Total<b>₹{total.toLocaleString('en-IN')}</b></p></div><label>Coupon code<div><input value={coupon} onChange={(event) => { setCoupon(event.target.value.toUpperCase()); setPromoCode(false); setDiscount(0); }} placeholder="Enter coupon" /><button type="button" onClick={validateCoupon}>Apply</button></div></label>{error && <p className="checkoutError">{error}</p>}<button className="checkoutPay" type="button" disabled={busy || (!promoCode && !total)} onClick={pay}>{busy ? 'Preparing secure payment…' : promoCode ? 'Complete Premium access' : `Pay ₹${total.toLocaleString('en-IN')}`} <LockKeyhole size={15} /></button><small>Taxes, if applicable, are shown before confirmation. Paid renewal is manual until provider subscription automation is configured.</small></aside></section></main>;
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        localStorage.removeItem(accountTokenKey);
+        signIn(action, normalized, billingCycle);
+      } else {
+        setAppliedCoupon(null);
+        setError(requestError.message === 'This API endpoint was not found.' ? 'The membership API is out of date. Please try again after the latest backend deployment.' : requestError.message);
+      }
+    } finally { inFlight.current = false; setBusy(false); }
+  }
+
+  // Restore a pending checkout after login without requiring the code again.
+  useEffect(() => {
+    if (resumed.current || !localStorage.getItem(accountTokenKey)) return;
+    resumed.current = true;
+    try {
+      const legacy = sessionStorage.getItem('sagar-promo-pending');
+      const pending = JSON.parse(sessionStorage.getItem('membership-checkout-pending') || legacy || 'null');
+      if (!pending || pending.planSlug !== plan.slug) return;
+      sessionStorage.removeItem('membership-checkout-pending');
+      sessionStorage.removeItem('sagar-promo-pending');
+      const billingCycle = pending.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+      const code = typeof pending.code === 'string' ? pending.code : '';
+      setCycle(billingCycle);
+      setCoupon(code);
+      completeCheckout(pending.action === 'apply' ? 'apply' : 'pay', code, billingCycle);
+    } catch {
+      sessionStorage.removeItem('membership-checkout-pending');
+      sessionStorage.removeItem('sagar-promo-pending');
+      setError('Could not restore checkout. Please enter your coupon again.');
+    }
+  }, [plan.slug]);
+
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => navigate('/member?section=premium', { replace:true }), 2200);
+    return () => clearTimeout(timer);
+  }, [success, navigate]);
+
+  if (success) return <main className="membershipCheckoutSuccess"><div role="status"><span><Check /></span><p>PAYMENT SUCCESSFUL</p><h1>Welcome to {success.name}</h1><p>{success.promo ? 'Coupon redeemed. Total paid: ₹0. No payment was charged. Your Premium access is now active.' : 'Your verified membership is now active.'}</p><button type="button" onClick={() => navigate('/member?section=premium', { replace:true })}>Enter Premium <ArrowRight size={16} /></button><p>Opening your Premium area…</p></div></main>;
+
+  const changeCycle = (value) => { setCycle(value); setAppliedCoupon(null); setError(''); };
+  return <main className="membershipCheckout"><header><Link to="/membership?view=plans"><ArrowLeft size={17} /> Membership plans</Link><span>SECURE CHECKOUT</span></header><section>
+    <div className="membershipCheckoutPlan"><span>YOUR SELECTION</span><h1>{plan.name}</h1><p>{plan.description}</p><div className="membershipBillingToggle"><button type="button" disabled={busy} className={cycle === 'monthly' ? 'active' : ''} onClick={() => changeCycle('monthly')}>Monthly</button><button type="button" disabled={busy} className={cycle === 'yearly' ? 'active' : ''} onClick={() => changeCycle('yearly')}>Yearly</button></div><ul>{plan.benefits?.slice(0,7).map((benefit) => <li key={benefit}><Check size={14} /> {benefit}</li>)}</ul></div>
+    <aside><span>ORDER SUMMARY</span><div><p>{plan.name}<b>{cycle === 'yearly' ? 'Yearly' : 'Monthly'}</b></p><p>Subtotal<b>₹{subtotal.toLocaleString('en-IN')}</b></p>{discount > 0 && <p>Coupon discount<em>-₹{discount.toLocaleString('en-IN')}</em></p>}<hr /><p className="total">Total<b>₹{total.toLocaleString('en-IN')}</b></p></div>
+      <form onSubmit={(event) => { event.preventDefault(); completeCheckout('apply'); }}><label>Coupon code<div><input maxLength={30} disabled={busy} value={coupon} onChange={(event) => { setCoupon(event.target.value.toUpperCase()); setAppliedCoupon(null); setError(''); }} placeholder="Enter coupon" /><button disabled={busy} type="submit">Apply</button></div></label></form>
+      {appliedCoupon && <p className="checkoutCouponApplied" role="status"><Check size={14} /> Coupon applied successfully.</p>}
+      {error && <p className="checkoutError" role="alert">{error}</p>}
+      <button className="checkoutPay" type="button" disabled={busy || (!total && !isPromo(coupon))} onClick={() => completeCheckout('pay')}>{busy ? 'Verifying checkout…' : isPromo(coupon) ? 'Activate Premium · ₹0' : `Pay ₹${total.toLocaleString('en-IN')}`} <LockKeyhole size={15} /></button>
+      <small>Taxes, if applicable, are shown before confirmation. Paid renewal is manual until provider subscription automation is configured.</small>
+    </aside></section></main>;
 }
 
 export function MemberDashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [data,setData] = useState(null);
   const [error,setError] = useState('');
-  const [active,setActive] = useState('Overview');
+  const [active,setActive] = useState(() => new URLSearchParams(location.search).get('section') === 'premium' ? 'Premium' : 'Overview');
+  const [premiumItems,setPremiumItems] = useState(null);
+  const [premiumError,setPremiumError] = useState('');
+  const [premiumReload,setPremiumReload] = useState(0);
   const [profileForm,setProfileForm] = useState({ name:'', languagePreference:'English', themePreference:'light' });
   const [notice,setNotice] = useState('');
   useEffect(() => {
     const token = localStorage.getItem(accountTokenKey);
-    if (!token) { navigate('/membership/login'); return; }
-    request('/me').then((result) => { setData(result); setProfileForm({ name:result.user.name || '', languagePreference:'English', themePreference:'light' }); }).catch((requestError) => { setError(requestError.message); if (/sign|token|authorization/i.test(requestError.message)) navigate('/membership/login'); });
+    if (!token) { navigate('/membership/login', { state:{ from:'/member?section=premium' } }); return; }
+    request('/me').then((result) => { setData(result); setProfileForm({ name:result.user.name || '', languagePreference:'English', themePreference:'light' }); }).catch((requestError) => { setError(requestError.message); if (requestError.status === 401) navigate('/membership/login', { state:{ from:'/member?section=premium' } }); });
   }, [navigate]);
+  useEffect(() => {
+    if (active !== 'Premium' || !data?.premiumAccess) return;
+    let cancelled = false;
+    setPremiumItems(null);
+    setPremiumError('');
+    request('/premium-content').then((result) => {
+      if (!cancelled) setPremiumItems(result.items || []);
+    }).catch((requestError) => {
+      if (!cancelled) setPremiumError(requestError.message);
+    });
+    return () => { cancelled = true; };
+  }, [active, data?.premiumAccess, premiumReload]);
   const saveProfile = async (event) => {
     event.preventDefault(); setError(''); setNotice('');
     try {
@@ -284,16 +358,23 @@ export function MemberDashboard() {
   if (error && !data) return <main className="memberDashboardError"><LockKeyhole /><h1>Sign in required</h1><p>{error}</p><button type="button" onClick={() => navigate('/membership/login')}>Sign in</button></main>;
   if (!data) return <main className="memberLoading">Loading cultural dashboard…</main>;
   const nav = [
-    ['Overview',LayoutDashboard],['Explore Museum',Trophy],['My Collections',Heart],['Saved Exhibits',BadgeCheck],['Bharat AI',Sparkles],['Cultural Learning',CalendarDays],['My Subscription',CreditCard],['Profile Settings',User],['Security Settings',ShieldCheck]
+    ['Overview',LayoutDashboard],['Premium',Crown],['Explore Museum',Trophy],['My Collections',Heart],['Saved Exhibits',BadgeCheck],['Bharat AI',Sparkles],['Cultural Learning',CalendarDays],['My Subscription',CreditCard],['Profile Settings',User],['Security Settings',ShieldCheck]
   ];
-  const tier = data.membership?.planSlug || 'free';
+  const tier = data.premiumAccess ? data.membership.planSlug : 'free';
   return (
     <main className="memberDashboard">
       <aside className="memberSidebar"><Link to="/" className="memberBrand"><span>✦</span><b>Indian Diversity</b></Link><div className="memberIdentity"><span>{data.user.name?.slice(0,1).toUpperCase()}</span><div><b>{data.user.name}</b><small className={`memberTier ${tier}`}>{tier.toUpperCase()} MEMBER</small></div></div><nav>{nav.map(([label,Icon]) => <button type="button" key={label} className={active === label ? 'active' : ''} onClick={() => setActive(label)}><Icon size={17} />{label}</button>)}</nav><button className="memberLogout" type="button" onClick={logout}><LogOut size={16} /> Sign out</button></aside>
-      <section className="memberMain"><header><div><span>MEMBER DASHBOARD</span><h1>{active === 'Overview' ? 'Welcome Back, Cultural Explorer.' : active}</h1></div><button type="button" onClick={() => navigate('/membership')}>Membership <Crown size={15} /></button></header>
+      <section className="memberMain"><header><div><span>MEMBER DASHBOARD</span><h1>{active === 'Overview' ? 'Welcome Back, Cultural Explorer.' : active}</h1></div><button type="button" onClick={() => navigate('/membership?view=plans')}>Membership <Crown size={15} /></button></header>
         {notice && <div className="memberNotice">{notice}<button type="button" onClick={() => setNotice('')}><X size={14} /></button></div>}
         {error && <div className="memberError">{error}</div>}
         {active === 'Overview' && <><div className="memberStats"><article><span>Membership</span><b className={tier}>{tier.toUpperCase()}</b><small>{data.membership?.status || 'active'}</small></article><article><span>Member ID</span><b>{data.publicMemberId || 'PENDING'}</b><small>Share-safe identity</small></article><article><span>AI Access</span><b>{data.plan?.aiQuota || 5}</b><small>Quota units</small></article><article><span>Renewal</span><b>{data.membership?.currentPeriodEnd ? new Date(data.membership.currentPeriodEnd).toLocaleDateString('en-IN') : 'Free plan'}</b><small>{data.membership?.billingCycle || 'No billing'}</small></article></div><div className="memberDashboardGrid"><article><span>LATEST EXHIBITIONS</span><h2>Explore your heritage</h2><p>{tier === 'free' ? 'Selected museum collections are available. Premium and Elite exhibitions remain protected.' : 'Your current plan includes premium museum access and curated cultural discoveries.'}</p><button type="button" onClick={() => navigate('/museum')}>Open museum <ArrowRight size={14} /></button></article><article><span>YOUR JOURNEY</span><h2>Learning progress</h2><div className="memberProgress"><div><span style={{ width:tier === 'elite' ? '72%' : tier === 'premium' ? '48%' : '24%' }} /></div><b>{tier === 'elite' ? '72%' : tier === 'premium' ? '48%' : '24%'}</b></div></article></div></>}
+        {active === 'Premium' && <section className="memberPanel memberPremiumPanel">
+          <div className="memberPanelHead"><div><span><Crown size={14} /> PREMIUM ACCESS</span><h2>{data.premiumAccess ? 'Your Premium collection' : 'Unlock Premium'}</h2></div></div>
+          {!data.premiumAccess ? <><p>Activate Premium to access exclusive content and future additions.</p><button type="button" onClick={() => navigate('/member/checkout/premium')}>Unlock Premium <ArrowRight size={14} /></button></> : <>
+            {premiumError ? <div className="memberError" role="alert">{premiumError} <button type="button" onClick={() => setPremiumReload((value) => value + 1)}>Retry</button></div> : premiumItems === null ? <p role="status">Loading your Premium content…</p> : premiumItems.length ? <div className="memberPremiumContent">{premiumItems.map((item,index) => <article key={index}><h3>{item.title}</h3><p>{item.description}</p>{item.url && (item.url.startsWith('/') ? <Link to={item.url}>Explore <ArrowRight size={14} /></Link> : <a href={item.url} target="_blank" rel="noreferrer">Explore <ArrowRight size={14} /></a>)}</article>)}</div> : <p>You're in! New Premium content will appear here as soon as it is published.</p>}
+            <div className="memberPremiumLinks"><Link to="/museum"><Trophy size={18} /> Explore museum <ArrowRight size={14} /></Link><Link to="/bharat-ai"><Sparkles size={18} /> Bharat AI <ArrowRight size={14} /></Link></div>
+          </>}
+        </section>}
         {active === 'My Subscription' && <section className="memberPanel"><div className="memberPanelHead"><div><span>SUBSCRIPTION</span><h2>{tier.toUpperCase()} plan</h2></div>{tier !== 'free' && <button type="button" onClick={cancelSubscription}>Cancel renewal</button>}</div><p>Status: <b>{data.membership?.status || 'active'}</b></p><p>Billing: <b>{data.membership?.billingCycle === 'none' ? 'No billing' : data.membership?.billingCycle}</b></p><p>Renewal date: <b>{data.membership?.currentPeriodEnd ? new Date(data.membership.currentPeriodEnd).toLocaleDateString('en-IN') : 'Not applicable'}</b></p><button type="button" onClick={() => navigate('/member/checkout/premium')}>Upgrade or change plan</button></section>}
         {active === 'Profile Settings' && <section className="memberPanel"><div className="memberPanelHead"><div><span>ACCOUNT SETTINGS</span><h2>Profile preferences</h2></div></div><form className="memberProfileForm" onSubmit={saveProfile}><label>Full name<input value={profileForm.name} onChange={(event) => setProfileForm({...profileForm,name:event.target.value})} /></label><label>Language<select value={profileForm.languagePreference} onChange={(event) => setProfileForm({...profileForm,languagePreference:event.target.value})}><option>English</option><option>Hindi</option></select></label><label>Theme<select value={profileForm.themePreference} onChange={(event) => setProfileForm({...profileForm,themePreference:event.target.value})}><option>light</option><option>dark</option></select></label><button type="submit">Save profile</button></form></section>}
         {active === 'Security Settings' && <section className="memberPanel"><div className="memberPanelHead"><div><span>SECURITY</span><h2>Password and account security</h2></div></div><p>Use Forgot Password to receive a secure reset link. Account deletion requests are reviewed by an administrator.</p><button type="button" onClick={() => navigate('/membership/login')}>Change password / reset</button></section>}
