@@ -43,6 +43,7 @@ export default function JharkhandCultureSections() {
                   </div>
                   <h4>{card.title}</h4>
                   <p className="jhCultureShort">{card.shortInfo}</p>
+                  <CardImage className="jhCultureCardImage" keyword={card.image?.searchKeyword} title={card.title} stateName="Jharkhand" alt={card.image?.alt || card.title} />
                   {isOpen && (
                     <div className="jhCultureMore">
                       <p>{card.fullInfo}</p>
@@ -50,8 +51,7 @@ export default function JharkhandCultureSections() {
                         <strong>Key highlights</strong>
                         <ul>{card.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
                       </div>
-                      <CardImage className="jhCultureCardImage" keyword={card.image?.searchKeyword} title={card.title} stateName="Jharkhand" alt={card.image?.alt || card.title} />
-                    </div>
+                        </div>
                   )}
                   <button className="jhCultureToggle" type="button" onClick={() => toggle(key)} aria-expanded={isOpen}>
                     {isOpen ? 'Show less' : 'View more'}
