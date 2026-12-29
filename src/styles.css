@@ -4504,6 +4504,9 @@ body.indiaSplashActive .app:not(.hasBackButton) .nav {
     }
   }
 @media (min-width: 800px) {
+  .mobileSearchPanel {
+    display:none !important;
+  }
   .app .nav .search.expandableSearch.isCollapsed {
     flex:0 0 44px !important;
     width:44px !important;
