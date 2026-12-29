@@ -9,6 +9,7 @@ import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
+import CardImage from './components/CardImage.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
   if (!cmsApiBase) return false;
@@ -672,7 +673,7 @@ function StateDetailPage() {
                         onClick={() => setActiveFoodImage((current) => current === item.title ? null : item.title)}
                         aria-label={`Highlight ${item.title} photo`}
                       >
-                        <img src={item.image} alt={item.title} />
+                        <CardImage className="featureDetailImage" keyword={item.image?.searchKeyword} title={item.title} stateName={state.name} alt={item.title} />
                       </button>
                       <div>
                         <span className="foodSectionNumber">0{index + 1}</span>
@@ -692,7 +693,7 @@ function StateDetailPage() {
                   <div className={selectedFeature.images ? 'featureDetailGallery' : 'featureDetailGallery singleImage'}>
                     {(selectedFeature.images || [[selectedFeature.image, selectedFeature.title]]).map(([image, caption]) => (
                       <figure key={image}>
-                        <img src={image} alt={caption} />
+                        <CardImage className="featureDetailGalleryImage" keyword={caption} title={caption} stateName={state.name} alt={caption} />
                         <figcaption>{caption}</figcaption>
                       </figure>
                     ))}
@@ -1585,7 +1586,7 @@ function App() {
               <div className="cardGrid">
                 {dressCards.map((dress) => (
                   <article key={dress.state} className="featureCard">
-                    <img src={dress.image} alt={dress.name} />
+                    <CardImage className="featureCardMedia" keyword={dress.image?.searchKeyword} title={dress.name} stateName={dress.state} alt={dress.name} />
                     <div className="featureText">
                       <span>{dress.state}</span>
                       <h3>{dress.name}</h3>
@@ -1611,7 +1612,7 @@ function App() {
               <div className="cardGrid">
                 {cuisineCards.map((food) => (
                   <article key={food.name} className="featureCard">
-                    <img src={food.image} alt={food.name} />
+                    <CardImage className="featureCardMedia" keyword={food.image?.searchKeyword} title={food.name} stateName={food.region} alt={food.name} />
                     <div className="featureText">
                       <span>{food.region}</span>
                       <h3>{food.name}</h3>
@@ -1641,7 +1642,7 @@ function App() {
               <div className="cardGrid">
                 {festivalCards.map((festival) => (
                   <article key={festival.name} className="featureCard">
-                    <img src={festival.image} alt={festival.name} />
+                    <CardImage className="featureCardMedia" keyword={festival.image?.searchKeyword} title={festival.name} stateName={festival.region} alt={festival.name} />
                     <div className="featureText">
                       <span>{festival.region}</span>
                       <h3>{festival.name}</h3>
@@ -1669,7 +1670,7 @@ function App() {
               <div className="cardGrid">
                 {musicCards.map((item) => (
                   <article key={item.name} className="featureCard">
-                    <img src={item.image} alt={item.name} />
+                    <CardImage className="featureCardMedia" keyword={item.image?.searchKeyword} title={item.name} stateName={item.state || item.region || item.type || 'India'} alt={item.name} />
                     <div className="featureText">
                       <span>{item.type}</span>
                       <h3>{item.name}</h3>
@@ -1695,7 +1696,7 @@ function App() {
               <div className="cardGrid">
                 {artCards.map((art) => (
                   <article key={art.name} className="featureCard">
-                    <img src={art.image} alt={art.name} />
+                    <CardImage className="featureCardMedia" keyword={art.image?.searchKeyword} title={art.name} stateName={art.state} alt={art.name} />
                     <div className="featureText">
                       <span>{art.state}</span>
                       <h3>{art.name}</h3>
@@ -1722,7 +1723,7 @@ function App() {
               <div className="cardGrid">
                 {heritageCards.map((site) => (
                   <article key={site.name} className="featureCard">
-                    <img src={site.image} alt={site.name} />
+                    <CardImage className="featureCardMedia" keyword={site.image?.searchKeyword} title={site.name} stateName={site.location} alt={site.name} />
                     <div className="featureText">
                       <span>{site.location}</span>
                       <h3>{site.name}</h3>
@@ -1749,7 +1750,7 @@ function App() {
               <div className="knowledgeGrid">
                 {knowledgeCards.map((item) => (
                   <article key={item.title} className="miniCard knowledgeFeatureCard">
-                    <img src={item.image} alt={item.title} />
+                    <CardImage className="featureCardMedia" keyword={item.image?.searchKeyword} title={item.title} stateName={item.state || item.region || 'India'} alt={item.title} />
                     <div className="knowledgeCardBody">
                       <span>Living knowledge</span>
                       <h3>{item.title}</h3>
@@ -1962,7 +1963,7 @@ function App() {
               <div className="sportsPlayerGrid">
                 {(cricketOpen ? cricketPlayers : sportsPlayers).map((player) => (
                   <article key={player.name} className="sportsPlayerCard">
-                    <img src={player.image} alt={player.name} />
+                    <CardImage className="sportsCardMedia" keyword={player.image?.searchKeyword} title={player.name} stateName={player.state || player.sport || 'India'} alt={player.name} />
                     <div className="sportsPlayerBody">
                       <span>{player.sport}</span>
                       <h4>{player.name}</h4>
@@ -1985,7 +1986,7 @@ function App() {
               <div className="winningMomentGrid">
                 {winningMoments.map((moment) => (
                   <article key={moment.year + moment.title} className="winningMomentCard">
-                    <img src={moment.image} alt={moment.title} />
+                    <CardImage className="sportsCardMedia" keyword={moment.image?.searchKeyword} title={moment.title} stateName="India" alt={moment.title} />
                     <div>
                       <strong>{moment.year}</strong>
                       <h4>{moment.title}</h4>
@@ -2219,7 +2220,7 @@ function App() {
               <div className="galleryGrid">
                 {galleryItems.map((item) => (
                   <figure className="galleryItem" key={item.name}>
-                    <img src={item.image} alt={item.name} />
+                    <CardImage className="galleryCardMedia" keyword={item.image?.searchKeyword} title={item.name} stateName={item.category || 'India'} alt={item.name} />
                     <figcaption><span>{item.category}</span><strong>{item.name}</strong></figcaption>
                   </figure>
                 ))}
@@ -2375,7 +2376,7 @@ function App() {
             <button className="close" onClick={() => setSelectedKnowledgeItem(null)} aria-label="Close knowledge details">
               <X />
             </button>
-            <img src={selectedKnowledgeItem.image} alt={selectedKnowledgeItem.title} />
+            <CardImage className="detailModalMedia" keyword={selectedKnowledgeItem.image?.searchKeyword} title={selectedKnowledgeItem.title} stateName={selectedKnowledgeItem.region || 'India'} alt={selectedKnowledgeItem.title} />
             <div className="modalContent">
               <div className="eyebrow dark">LIVING KNOWLEDGE</div>
               <h2>{selectedKnowledgeItem.title}</h2>
@@ -2403,7 +2404,7 @@ function App() {
             <button className="close" onClick={() => setSelectedDetailItem(null)} aria-label="Close details">
               <X />
             </button>
-            {selectedDetailItem.image && <img src={selectedDetailItem.image} alt={selectedDetailItem.title} />}
+            {selectedDetailItem.image && <CardImage className="detailModalMedia" keyword={selectedDetailItem.image?.searchKeyword} title={selectedDetailItem.title} stateName={selectedDetailItem.state || selectedDetailItem.region || selectedDetailItem.location || 'India'} alt={selectedDetailItem.title} />}
             <div className="modalContent">
               <div className="eyebrow dark">{selectedDetailItem.focus}</div>
               <h2>{selectedDetailItem.title}</h2>
@@ -2431,7 +2432,7 @@ function App() {
             <button className="close" onClick={() => setSelectedCricketer(null)} aria-label="Close player details">
               <X />
             </button>
-            <img src={selectedCricketer.image} alt={selectedCricketer.name} />
+            <CardImage className="detailModalMedia" keyword={selectedCricketer.image?.searchKeyword} title={selectedCricketer.name} stateName={selectedCricketer.sport || 'India'} alt={selectedCricketer.name} />
             <div className="modalContent">
               <div className="eyebrow dark">{selectedCricketer.sport}</div>
               <h2>{selectedCricketer.name}</h2>
