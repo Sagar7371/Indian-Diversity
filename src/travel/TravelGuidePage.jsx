@@ -59,7 +59,7 @@ export default function TravelGuidePage() {
   const [savedPlaces,setSavedPlaces]=useState(()=>{try{return JSON.parse(localStorage.getItem('indian-diversity-saved-travel-places')||'[]');}catch{return [];}});
   const [weather,setWeather]=useState(null); const [weatherLoading,setWeatherLoading]=useState(false); const [weatherError,setWeatherError]=useState('');
   const [tripDays,setTripDays]=useState('3'); const [budget,setBudget]=useState({transport:'3000',stay:'5000',food:'2000',activities:'1500',other:'1000'}); const [placeFilter,setPlaceFilter]=useState('all'); const [roadTripStops,setRoadTripStops]=useState([]);
-  const mapNode=useRef(null); const mapRef=useRef(null); const routeLayers=useRef([]);
+  const mapNode=useRef(null); const mapRef=useRef(null); const routeLayers=useRef([]); const placeLayers=useRef([]);
   const selected=routeData?.routes?.[selectedRoute];
   useEffect(()=>{
     if(!selectedPlace){setPlacePhotos([]);setPhotosError('');setActivePhotoIndex(0);return undefined;}
@@ -85,8 +85,9 @@ export default function TravelGuidePage() {
   },[]);
   useEffect(() => {
     const L=window.L; const map=mapRef.current;
-    if(!L || !map || !routeData) return;
+    if(!L || !map || !mapReady) return;
     routeLayers.current.forEach((layer)=>map.removeLayer(layer)); routeLayers.current=[];
+    if(!routeData || !from || !to) return;
     const bounds=[];
     routeData.routes.forEach((route,index)=>{
       const coordinates=route.geometry.coordinates.map(([lon,lat])=>[lat,lon]);
@@ -99,6 +100,21 @@ export default function TravelGuidePage() {
     routeLayers.current.push(start,end);
     if(bounds.length) map.fitBounds(L.latLngBounds(bounds),{padding:[35,35]});
   },[routeData,selectedRoute,from,to,mapReady]);
+  useEffect(()=>{
+    const L=window.L;const map=mapRef.current;
+    if(!L||!map||!mapReady)return;
+    placeLayers.current.forEach((layer)=>map.removeLayer(layer));placeLayers.current=[];
+    const bounds=[];
+    places.forEach((place)=>{
+      const isSelected=selectedPlace?.id===place.id;
+      const marker=L.circleMarker([place.lat,place.lon],{radius:isSelected?9:6,color:isSelected?'#9b3f75':'#176e73',weight:2,fillColor:isSelected?'#e5a4ca':'#58b8ad',fillOpacity:.9});
+      marker.bindPopup(`<strong>${String(place.name).replace(/[&<>"]/g,'')}</strong><br/>${String(place.category).replace(/[&<>"]/g,'')}`);
+      marker.on('click',()=>setSelectedPlace(place));
+      marker.addTo(map);placeLayers.current.push(marker);bounds.push([place.lat,place.lon]);
+    });
+    if(bounds.length&&!routeData)map.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:13});
+    return ()=>{placeLayers.current.forEach((layer)=>map.removeLayer(layer));placeLayers.current=[];};
+  },[places,selectedPlace,routeData,mapReady]);
   const searchRoute=async(event)=>{
     event.preventDefault(); setStatus('');
     if(!from || !to){setStatus('Choose both locations from the autocomplete suggestions so their coordinates can be verified.');return;}
@@ -177,7 +193,7 @@ export default function TravelGuidePage() {
       <section aria-labelledby="route-heading"><div className="travelSectionHeading"><div><div className="eyebrow">YOUR JOURNEY, MAPPED</div><h2 id="route-heading">Route finder</h2></div><p>Explore the road network with a live map, route alternatives and turn-by-turn instructions returned by the routing service.</p></div>
         {status&&<div className={status.toLowerCase().includes('not connected')||status.toLowerCase().includes('choose')?'travelStatus':'travelStatus error'} role="status">{status}</div>}
         {mode!=='car'&&<div className="travelProviderPanel"><strong>Continue with a mode-specific provider</strong><p>Live timetables and ticket availability are not available inside this page. Open the relevant provider to check current options.</p>{providerLinks().map((provider)=><a key={provider.label} href={provider.url} target="_blank" rel="noreferrer">{provider.label} <ArrowRight size={13}/></a>)}</div>}
-        <div className="travelRouteLayout"><div className="travelMapCard"><div ref={mapNode} className="travelMap" aria-label="Interactive route map"/>{!routeData&&<div className="travelMapLoading">Search a route to display its map and directions.</div>}</div>
+        <div className="travelRouteLayout"><div className="travelMapCard"><div ref={mapNode} className="travelMap" aria-label="Interactive route map"/>{!routeData&&places.length===0&&<div className="travelMapLoading">Choose a state to display nearby places, or search a route to map your journey.</div>}</div>
           <aside className="travelRouteCard"><h3>{selected?'Your road journey':'Journey details'}</h3><p>{selected?`${from?.display_name?.split(',')[0]} to ${to?.display_name?.split(',')[0]}`:'Choose two locations above to calculate a real route.'}</p>
             {selected?<><div className="travelRouteMetrics"><div className="travelMetric"><strong>{formatDistance(selected.distance)}</strong><span>Road distance</span></div><div className="travelMetric"><strong>{formatDuration(selected.duration)}</strong><span>Estimated drive</span></div></div><h4>Available routes ({routeData.routes.length})</h4><div className="travelAlternatives">{routeData.routes.map((route,index)=><button key={index} className={selectedRoute===index?'travelAlternative active':'travelAlternative'} type="button" onClick={()=>setSelectedRoute(index)}><span><strong>Route {index+1}</strong><small>{route.summary||'Road route'}</small></span><span><strong>{formatDistance(route.distance)}</strong><small>{formatDuration(route.duration)}</small></span></button>)}</div><div className="travelDirections"><h4>Turn-by-turn directions</h4><ol>{directions.map((step,index)=><li key={index}>{step.instruction} · {formatDistance(step.distance)}</li>)}</ol></div></>:<div className="travelModeNote">Distances and durations appear only after the routing provider returns a valid route. Traffic, closures and real-time conditions are not included in this estimate.</div>}
           </aside>
