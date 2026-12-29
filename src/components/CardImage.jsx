@@ -29,8 +29,8 @@ async function searchCommons(keyword) {
   if (requestCache.has(normalized)) return requestCache.get(normalized);
 
   const stored = readStored(normalized);
-  if (stored) {
-    const cached = Promise.resolve(stored);
+  if (stored?.cached) {
+    const cached = Promise.resolve(stored.data);
     requestCache.set(normalized, cached);
     return cached;
   }
