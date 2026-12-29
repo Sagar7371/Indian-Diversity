@@ -8,6 +8,10 @@
       }
     },
     {
+      "source": "/travel-guide",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(museum|timeline|account|membership|member|search|festivals)",
       "destination": "/index.html"
     },
