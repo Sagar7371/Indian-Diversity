@@ -187,3 +187,15 @@
 .travelPlaceModalActions a{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;background:#eaf3ee;color:#285f59;text-decoration:none;font-size:11px;font-weight:800}
 .travelPlaceModalActions a:hover{background:#dcece4}
 @media(max-width:520px){.travelPlaceModal{padding:22px 18px}.travelPlaceModal dl>div{grid-template-columns:1fr;gap:4px}.travelPlaceModalActions a{flex:1 1 100%;justify-content:center}}
+
+/* Nearby attraction discovery inside destination details */
+.travelNearbyModal{margin:18px 0 20px;padding:15px;border:1px solid #e1eae4;border-radius:14px;background:#f8fbf8}
+.travelNearbyModal h3{font:600 19px 'Playfair Display',serif;color:#1b3447;margin:5px 0}
+.travelNearbyModal>p{font-size:10px;line-height:1.5;color:#788791;margin:0 0 10px}
+.travelNearbyModalList{display:grid;gap:6px}
+.travelNearbyModalList button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px;border:1px solid #e5ece6;border-radius:10px;background:#fff;color:#2c4654;cursor:pointer}
+.travelNearbyModalList button:hover{border-color:#8db7a8;background:#f0f7f2}
+.travelNearbyModalList strong,.travelNearbyModalList small{display:block}
+.travelNearbyModalList strong{font-size:11px}
+.travelNearbyModalList small{font-size:9px;color:#7d8b8d;margin-top:3px;text-transform:capitalize}
+.travelNearbyModalList b{font-size:10px;color:#34756c;white-space:nowrap}
