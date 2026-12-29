@@ -50,3 +50,7 @@ Guest chat history is kept in the browser. Sign-in and account persistence requi
 - Deploy both the current frontend and backend, using the same configured membership database and JWT secret. The frontend's `VITE_API_BASE_URL` must point to the current backend origin (or remain unset for same-origin production routing). `GET /api/health` should report a connected database. If the checkout API is missing, redeploy the backend rather than trusting a frontend-only success state.
 
 Run the membership API regression test with `node --test tests/membership-promo.test.js`.
+
+### Local checkout troubleshooting
+
+`npm run dev` now starts the Express API in watch mode and Vite together. It always uses the local backend origin for development and refuses to start against an outdated API. Stop a previously detached backend once, if the startup script reports one. On Windows PowerShell use `netstat -ano | findstr :5000`, verify the listening PID belongs to this project's Node backend, then run `Stop-Process -Id <PID>`. Restart with `npm run dev`. Check `http://localhost:5000/api/health` for `membershipApiVersion: 2` and a connected database. Production builds are unaffected.
