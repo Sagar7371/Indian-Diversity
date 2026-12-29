@@ -30,8 +30,11 @@ travelRouter.get('/route', async (req, res) => {
   const fromLat=numberParam(req.query.fromLat), fromLon=numberParam(req.query.fromLon), toLat=numberParam(req.query.toLat), toLon=numberParam(req.query.toLon);
   if (![validCoordinate(fromLat,-90,90),validCoordinate(toLat,-90,90),validCoordinate(fromLon,-180,180),validCoordinate(toLon,-180,180)].every(Boolean)) return res.status(400).json({ success:false, error:'Valid start and destination coordinates are required.' });
   if (req.query.mode !== 'car') return res.status(400).json({ success:false, error:'The connected road provider supports car routing only.' });
+  let stops=[];
+  try { stops=req.query.stops?JSON.parse(String(req.query.stops)):[]; } catch { return res.status(400).json({success:false,error:'Road-trip stops must be valid JSON.'}); }
+  if(!Array.isArray(stops)||stops.length>5||stops.some((stop)=>!validCoordinate(numberParam(stop?.lat),-90,90)||!validCoordinate(numberParam(stop?.lon),-180,180))) return res.status(400).json({success:false,error:'Add no more than five valid road-trip stops.'});
   try {
-    const coordinates=`${fromLon},${fromLat};${toLon},${toLat}`;
+    const coordinates=[[fromLon,fromLat],...stops.map((stop)=>[Number(stop.lon),Number(stop.lat)]),[toLon,toLat]].map(([lon,lat])=>`${lon},${lat}`).join(';');
     const url=`https://router.project-osrm.org/route/v1/driving/${coordinates}`;
     const response=await fetch(`${url}?${new URLSearchParams({ alternatives:'true', steps:'true', overview:'full', geometries:'geojson' })}`,{headers:{'User-Agent':'IndianDiversityTravelGuide/1.0'},signal:AbortSignal.timeout(20000)});
     if(!response.ok) return res.status(502).json({success:false,error:'The road-routing provider is temporarily unavailable.'});
