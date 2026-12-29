@@ -73,3 +73,41 @@
 @media(max-width:1050px){.travelSearchGrid{grid-template-columns:1fr 1fr 46px 1fr 1fr}.travelSearchButton{grid-column:1/-1;width:100%}}
 @media(max-width:760px){.travelGuideNav{height:66px;padding:0 18px}.travelGuideNavLinks{gap:12px}.travelGuideNavLinks a:not(.travelGuideNavCta){display:none}.travelGuideHero{min-height:480px;padding:64px 22px 100px}.travelGuideHero h1{font-size:clamp(40px,11vw,60px)}.travelSearchWrap{margin-top:-72px;width:calc(100% - 24px)}.travelSearchPanel{padding:18px;border-radius:18px}.travelSearchGrid{grid-template-columns:1fr 46px 1fr;gap:10px}.travelSearchGrid .travelDateField,.travelSearchGrid .travelModeField{grid-column:span 1}.travelSearchButton{grid-column:1/-1}.travelRouteLayout{grid-template-columns:1fr}.travelMapCard,.travelMap{min-height:340px;height:340px}.travelRouteCard{min-height:390px}.travelContent{padding-top:38px}.travelSectionHeading{display:block}.travelSectionHeading p{margin-top:10px}.travelPhaseNote{margin-top:16px}}
 @media(max-width:430px){.travelSearchGrid{grid-template-columns:1fr 42px 1fr}.travelField input,.travelField select{font-size:12px;padding:0 9px}.travelSwapButton{width:40px}.travelSearchPanelTop h2{font-size:19px}.travelSearchPanelTop span{display:none}}
+
+.travelDestinationGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.travelDestinationCard{min-height:122px;text-align:left;border:1px solid #e1e7e2;border-radius:14px;background:#fff;padding:15px;color:#20394b;display:flex;flex-direction:column;gap:7px;transition:.2s}
+.travelDestinationCard:hover,.travelDestinationCard.active{border-color:#4b8b85;background:#edf6f3;transform:translateY(-2px)}
+.travelDestinationCard span,.travelDestinationCard small{font-size:10px;color:#71818c;line-height:1.4}
+.travelDestinationCard strong{font:600 18px 'Playfair Display',serif}
+.travelStateDetail{display:grid;grid-template-columns:1fr 1.2fr .9fr;gap:14px;margin-top:18px}
+.travelStateCulture,.travelLivePanel,.travelWeatherPanel,.travelItineraryCard,.travelBudgetCard{border:1px solid #e3e8e3;background:#fff;border-radius:17px;padding:20px;min-width:0}
+.travelStateDetail h3,.travelPlannerGrid h3{font:600 21px 'Playfair Display',serif;color:#1b3447;margin:7px 0 12px}
+.travelStateCulture p{font-size:12px;line-height:1.55;color:#657985;margin:8px 0}
+.travelLiveHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.travelLiveHeading h3{margin:0}
+.travelLiveHeading button{border:1px solid #dbe5e0;background:#f2f6f3;border-radius:8px;padding:7px 10px;color:#315b58;font-size:11px}
+.travelPlaceList{display:grid;gap:8px;max-height:280px;overflow:auto;margin-top:12px}
+.travelPlaceList article{border-bottom:1px solid #edf0ec;padding:7px 0;display:grid;gap:3px}
+.travelPlaceList strong{font-size:12px;color:#263f50}
+.travelPlaceList span,.travelPlaceList small{font-size:10px;color:#778791;text-transform:capitalize}
+.travelMuted,.travelError{font-size:12px;color:#788791;line-height:1.5}.travelError{color:#a64b42}
+.travelTemperature{font-size:36px;color:#286e72;display:block;margin-top:10px}
+.travelWeatherPanel p{font-size:12px;color:#617582;margin:4px 0}
+.travelWeatherPanel>small{font-size:10px;color:#788791}
+.travelForecast{display:grid;gap:7px;margin-top:16px}
+.travelForecast span{display:flex;justify-content:space-between;font-size:10px;color:#687b85}
+.travelPlannerSection{margin-top:58px}
+.travelPlannerGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}
+.travelItineraryCard>label,.travelBudgetFields label{display:grid;gap:6px;font-size:11px;font-weight:800;color:#526779}
+.travelItineraryCard>select,.travelBudgetFields input{height:40px;border:1px solid #dbe2e4;border-radius:9px;padding:0 10px;background:#fbfcfa;color:#1b3447}
+.travelItineraryCard>select{max-width:160px}
+.travelItineraryCard ol{padding-left:19px;display:grid;gap:12px;color:#42635f;font-size:12px}
+.travelItineraryCard li span{display:block;color:#71818c;margin-top:3px;font-size:11px}
+.travelItineraryCard>small{font-size:10px;color:#85918e;line-height:1.5}
+.travelBudgetCard>p{font-size:12px;color:#788791}
+.travelBudgetFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.travelBudgetFields input{width:100%;margin-top:2px}
+.travelBudgetTotal{margin-top:20px;padding:15px;border-radius:12px;background:#edf5f1;display:flex;justify-content:space-between;align-items:center;color:#47665f;font-size:12px}
+.travelBudgetTotal strong{font-size:23px;color:#245e5a}
+@media(max-width:1000px){.travelDestinationGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.travelStateDetail{grid-template-columns:1fr 1fr}.travelWeatherPanel{grid-column:1/-1}.travelForecast{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.travelDestinationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.travelStateDetail,.travelPlannerGrid{grid-template-columns:1fr}.travelWeatherPanel{grid-column:auto}.travelDestinationCard{min-height:112px;padding:12px}.travelDestinationCard strong{font-size:16px}.travelStateCulture,.travelLivePanel,.travelWeatherPanel,.travelItineraryCard,.travelBudgetCard{padding:16px}}
