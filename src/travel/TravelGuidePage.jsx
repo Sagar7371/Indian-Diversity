@@ -69,7 +69,7 @@ export default function TravelGuidePage() {
     const bounds=[];
     routeData.routes.forEach((route,index)=>{
       const coordinates=route.geometry.coordinates.map(([lon,lat])=>[lat,lon]);
-      const line=L.polyline(coordinates,{color:index===selectedRoute?'#286e72':'#8d9a9d',weight:index===selectedRoute?6:4,opacity:index===selectedRoute?.95:.48,dashArray:index===selectedRoute?null:'7 8'}).addTo(map);
+      const line=L.polyline(coordinates,{color:index===selectedRoute?'#286e72':'#8d9a9d',weight:index===selectedRoute?6:4,opacity:index===selectedRoute ? .95 : .48,dashArray:index===selectedRoute?null:'7 8'}).addTo(map);
       routeLayers.current.push(line);
       if(index===selectedRoute) bounds.push(...coordinates);
     });
