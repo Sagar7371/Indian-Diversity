@@ -3656,7 +3656,7 @@ body {
 .indiaSplashTagline i { display: block; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #f2cf9a); }
 .indiaSplashTagline i:last-child { transform: rotate(180deg); }
 .indiaSplashProgress { position: absolute; z-index: 3; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); width: min(280px, 58vw); height: 3px; overflow: hidden; border-radius: 999px; transform: translateX(-50%); background: rgba(255,255,255,.13); }
-.indiaSplashProgress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef9a61, #f3d18e, #75b8ad); transform-origin: left; animation: splashProgress 5s .2s linear both; }
+.indiaSplashProgress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef9a61, #f3d18e, #75b8ad); transform-origin: left; animation: splashProgress 3s .1s linear both; }
 
 @keyframes splashBrand { 0% { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes splashMark { 0%,100% { transform: rotate(-5deg) scale(1); box-shadow: 0 0 0 8px rgba(255,255,255,.05), 0 16px 35px rgba(5,18,33,.32); } 50% { transform: rotate(5deg) scale(1.07); box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 18px 42px rgba(5,18,33,.38); } }
@@ -4151,3 +4151,118 @@ body.indiaSplashActive .app:not(.hasBackButton) .nav {
 }
 .mobileSearchForm {min-height:48px !important}
 .mobileSearchForm input {height:44px !important}
+
+
+/* Animated expandable desktop navbar search */
+@media (min-width: 800px) {
+  .app .nav .search.expandableSearch {
+    isolation:isolate;
+    overflow:hidden;
+    transition:width .32s cubic-bezier(.22,.75,.24,1),max-width .32s cubic-bezier(.22,.75,.24,1),flex-basis .32s cubic-bezier(.22,.75,.24,1),padding .32s ease,gap .32s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  .app .nav .search.expandableSearch.isCollapsed {
+    flex:0 0 44px !important;
+    width:44px !important;
+    max-width:44px !important;
+    min-width:44px !important;
+    padding:0 !important;
+    gap:0 !important;
+  }
+  .app .nav .search.expandableSearch.isExpanded {
+    flex:0 1 clamp(210px,22vw,270px) !important;
+    width:clamp(210px,22vw,270px) !important;
+    max-width:270px !important;
+    min-width:210px !important;
+    padding:0 10px 0 14px !important;
+    gap:7px !important;
+  }
+  .app:not(.hasBackButton) .nav:not(.isScrolled) .search.expandableSearch.isCollapsed {
+    flex:0 0 44px !important;
+    width:44px !important;
+    max-width:44px !important;
+    min-width:44px !important;
+  }
+  .app:not(.hasBackButton) .nav:not(.isScrolled) .search.expandableSearch.isExpanded {
+    flex:0 1 clamp(210px,22vw,270px) !important;
+    width:clamp(210px,22vw,270px) !important;
+    max-width:270px !important;
+  }
+  .searchIconButton {
+    display:grid;
+    flex:0 0 44px;
+    width:44px;
+    height:44px;
+    place-items:center;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:#52647b;
+    cursor:pointer;
+    transition:background .2s ease,color .2s ease,transform .2s ease;
+  }
+  .searchIconButton:hover,
+  .searchIconButton:focus-visible {
+    background:rgba(141,119,205,.12);
+    color:#8c5d9e;
+    transform:scale(1.06);
+    outline:none;
+  }
+  .app.theme-dark .searchIconButton { color:#f2edf4; }
+  .app.theme-dark .searchIconButton:hover,
+  .app.theme-dark .searchIconButton:focus-visible { background:rgba(255,255,255,.09); color:#fff; }
+  .app .nav .search.expandableSearch.isCollapsed .searchIconButton {
+    flex-basis:44px;
+    width:44px;
+    height:44px;
+  }
+  .app .nav .search.expandableSearch.isExpanded .searchIconButton {
+    flex:0 0 30px;
+    width:30px;
+    height:30px;
+  }
+  .app .nav .search.expandableSearch.isCollapsed input,
+  .app .nav .search.expandableSearch.isCollapsed .searchVoiceButton,
+  .app .nav .search.expandableSearch.isCollapsed .searchCloseButton,
+  .app .nav .search.expandableSearch.isCollapsed .globalSearchResults {
+    display:none !important;
+  }
+  .app .nav .search.expandableSearch.isCollapsed input {
+    width:0 !important;
+    min-width:0 !important;
+    padding:0 !important;
+    opacity:0;
+    pointer-events:none;
+  }
+  .app .nav .search.expandableSearch.isExpanded input {
+    flex:1;
+    width:auto !important;
+    min-width:0 !important;
+    opacity:1;
+    transition:opacity .18s ease .12s;
+  }
+  .searchCloseButton {
+    display:grid;
+    flex:0 0 30px;
+    width:30px;
+    height:30px;
+    place-items:center;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:#6e607e;
+    cursor:pointer;
+    transition:background .2s ease,color .2s ease,transform .2s ease;
+  }
+  .searchCloseButton:hover,
+  .searchCloseButton:focus-visible {
+    background:rgba(141,119,205,.12);
+    color:#8c5d9e;
+    transform:rotate(90deg);
+    outline:none;
+  }
+  .app.theme-dark .searchCloseButton { color:#f3edf4; }
+  .app.theme-dark .searchCloseButton:hover,
+  .app.theme-dark .searchCloseButton:focus-visible { background:rgba(255,255,255,.09); color:#fff; }
+}

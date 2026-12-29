@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import indiaMap from '@svg-maps/india';
-import oneIndiaHero from '../one_india_hero_hd.jpg';
-import indianDiversityHero from '../Indian_Diversity_Hero.jpg';
-import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send } from 'lucide-react';
+const oneIndiaHero = '/splash-one-india.webp';
+const indianDiversityHero = '/splash-indian-diversity.webp';
+import { Search, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send } from 'lucide-react';
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
@@ -903,6 +903,13 @@ function App() {
   const [navSearch, setNavSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const desktopSearchRef = useRef(null);
+  useEffect(() => {
+    if (!desktopSearchOpen) return;
+    const frame = requestAnimationFrame(() => desktopSearchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [desktopSearchOpen]);
   const startVoiceSearch = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) { window.alert('Voice search is not supported in this browser.'); return; }
@@ -1181,17 +1188,43 @@ function App() {
               {label}
             </button>
           ))}
-          <div className="search">
-            <Search size={17} />
+          <div className={`search expandableSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
+            <button
+              className="searchIconButton searchLeadingIcon"
+              type="button"
+              onClick={() => desktopSearchOpen ? openSearchPage() : setDesktopSearchOpen(true)}
+              aria-label={desktopSearchOpen ? 'Search' : 'Open search'}
+              title={desktopSearchOpen ? 'Search' : 'Open search'}
+            >
+              <Search size={17} />
+            </button>
             <input
+              ref={desktopSearchRef}
               value={navSearch}
               onChange={(e) => setNavSearch(e.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') openSearchPage();
+                if (event.key === 'Escape') {
+                  setDesktopSearchOpen(false);
+                  setNavSearch('');
+                }
               }}
-              placeholder="Ask something you want to know" onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+              placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+              aria-label="Search Indian culture"
             />
             <button className="searchVoiceButton" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={21}/></button>
+            <button
+              className="searchCloseButton"
+              type="button"
+              onClick={() => {
+                setDesktopSearchOpen(false);
+                setNavSearch('');
+              }}
+              aria-label="Close search"
+              title="Close search"
+            >
+              <X size={17} />
+            </button>
             {navSearch.trim() && (
               <div className="globalSearchResults">
                 {globalResults.length > 0 ? globalResults.map((result) => (
@@ -1241,7 +1274,7 @@ function App() {
         <div className="mobileSearchPanel">
           <form className="mobileSearchForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
             <Search size={19} aria-hidden="true"/>
-            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Ask something you want to know" onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
+            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
             <button type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); }} aria-label="Close search"><X size={18}/></button>
           </form>
           {navSearch.trim() && <div className="mobileSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span>{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="globalSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="mobileSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
@@ -2411,7 +2444,7 @@ function BharatAIPopup() {
     try {
       const savedPosition = JSON.parse(localStorage.getItem('bharat-ai-orb-position') || 'null');
       if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
-        const orbSize = window.matchMedia('(max-width: 600px)').matches ? 82 : 94;
+        const orbSize = window.matchMedia('(max-width: 600px)').matches ? 112 : 150;
         setOrbPosition({
           left: Math.max(8, Math.min(savedPosition.left, window.innerWidth - orbSize - 8)),
           top: Math.max(8, Math.min(savedPosition.top, window.innerHeight - orbSize - 8))
@@ -2473,6 +2506,13 @@ function BharatAIPopup() {
     if (suppressClickRef.current) window.setTimeout(() => { suppressClickRef.current = false; }, 0);
   };
 
+  const openMascotHome = () => {
+    setAssistantPrompt('');
+    setModalInitialTool('home');
+    if (location.pathname.startsWith('/bharat-ai')) navigate('/');
+    setExpanded(true);
+  };
+
   useEffect(() => {
     if (!expanded) return undefined;
     const previousOverflow = document.body.style.overflow;
@@ -2490,10 +2530,8 @@ function BharatAIPopup() {
   if (location.pathname.startsWith('/bharat-ai')) return null;
 
   if (!expanded) {
-    return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } setAssistantPrompt(''); setModalInitialTool('chat'); setExpanded(true); }} aria-label="Open Bharat AI assistant">
-      <span className="bharatAILauncherIcon" aria-hidden="true"><Bot size={29} strokeWidth={1.8} /></span>
-      <span className="bharatAILauncherLabel">Bharat AI</span>
-      <span className="bharatAILauncherTooltip">Ask Bharat AI</span>
+    return <button ref={orbElementRef} className={`bharatAIPopupLauncher${orbPosition ? ' isPositioned' : ''}`} type="button" style={orbPosition ? { left: orbPosition.left, top: orbPosition.top, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startOrbDrag} onPointerMove={moveOrb} onPointerUp={finishOrbDrag} onPointerCancel={finishOrbDrag} onClick={(event) => { if (suppressClickRef.current) { event.preventDefault(); return; } openMascotHome(); }} aria-label="Drag or open Bharat AI assistant">
+      <img className="bharatAIReferenceImage" src="/ask-bharat-ai-mascot.png" alt="Ask Bharat AI cute robot mascot" draggable="false" />
     </button>;
   }
 
@@ -2582,8 +2620,8 @@ function Root() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reducedMotion ? 1200 : 5500;
-    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 700);
+    const duration = reducedMotion ? 900 : 3200;
+    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 500);
     const finishTimer = window.setTimeout(() => setSplashVisible(false), duration);
     return () => {
       window.clearTimeout(leavingTimer);

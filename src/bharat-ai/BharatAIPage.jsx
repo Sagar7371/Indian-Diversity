@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bot, Camera, Check, Compass, Copy, ExternalLink, House, Languages, LoaderCircle, LogIn, MessageCircle, Mic, Send, Sparkles, Trophy, Trash2, X, Volume2, Pause, Play, Bookmark, BookmarkCheck, Pencil } from 'lucide-react';
 import './bharatAI.css';
