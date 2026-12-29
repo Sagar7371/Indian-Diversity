@@ -41,3 +41,31 @@ travelRouter.get('/route', async (req, res) => {
     res.json({success:true,provider:'OpenStreetMap / OSRM',profile:'driving',routes});
   } catch { res.status(503).json({success:false,error:'Could not reach the road-routing service. Please try again.'}); }
 });
+
+
+const weatherCodes = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Depositing rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Slight rain',63:'Rain',65:'Heavy rain',71:'Slight snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Violent rain showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
+
+travelRouter.get('/weather', async (req,res) => {
+  const lat=numberParam(req.query.lat), lon=numberParam(req.query.lon);
+  if(!validCoordinate(lat,-90,90)||!validCoordinate(lon,-180,180)) return res.status(400).json({success:false,error:'Valid coordinates are required.'});
+  try {
+    const url='https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',daily:'temperature_2m_max,temperature_2m_min,weather_code',forecast_days:'3',timezone:'auto'});
+    const response=await fetch(url,{signal:AbortSignal.timeout(12000)});
+    if(!response.ok) return res.status(502).json({success:false,error:'Weather provider is temporarily unavailable.'});
+    const data=await response.json();
+    res.json({success:true,provider:'Open-Meteo',current:{temperature:data.current.temperature_2m,apparent_temperature:data.current.apparent_temperature,wind_speed:data.current.wind_speed_10m,description:weatherCodes[data.current.weather_code]||'Weather conditions'},daily:(data.daily.time||[]).map((date,index)=>({date,max:data.daily.temperature_2m_max[index],min:data.daily.temperature_2m_min[index],description:weatherCodes[data.daily.weather_code[index]]||'Weather'}))});
+  } catch {res.status(503).json({success:false,error:'Could not reach the weather service. Please try again.'});}
+});
+
+travelRouter.get('/places', async (req,res) => {
+  const lat=numberParam(req.query.lat), lon=numberParam(req.query.lon), radius=Math.min(50000,Math.max(1000,numberParam(req.query.radius)||20000));
+  if(!validCoordinate(lat,-90,90)||!validCoordinate(lon,-180,180)) return res.status(400).json({success:false,error:'Valid coordinates are required.'});
+  try {
+    const query=`[out:json][timeout:20];(node["tourism"~"attraction|museum|viewpoint|hotel"](around:${radius},${lat},${lon});way["tourism"~"attraction|museum|viewpoint|hotel"](around:${radius},${lat},${lon});node["amenity"~"restaurant|cafe|hotel"](around:${radius},${lat},${lon});way["amenity"~"restaurant|cafe|hotel"](around:${radius},${lat},${lon}););out center tags 40;`;
+    const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'IndianDiversityTravelGuide/1.0'},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(25000)});
+    if(!response.ok) return res.status(502).json({success:false,error:'Nearby places provider is temporarily unavailable.'});
+    const data=await response.json();
+    const results=(data.elements||[]).map((item)=>{const tags=item.tags||{};const category=tags.tourism||tags.amenity||'place';return{id:`${item.type}-${item.id}`,name:tags.name||tags['name:en']||'',category:category.replaceAll('_',' '),address:[tags['addr:street'],tags['addr:city']].filter(Boolean).join(', '),lat:item.lat??item.center?.lat,lon:item.lon??item.center?.lon};}).filter((item)=>item.name&&Number.isFinite(item.lat)&&Number.isFinite(item.lon));
+    res.json({success:true,provider:'OpenStreetMap / Overpass API',results:results.slice(0,40)});
+  } catch {res.status(503).json({success:false,error:'Could not reach the nearby places service. Please try again.'});}
+});
