@@ -2499,8 +2499,8 @@ function BharatAIPopup() {
 
   return <div className="bharatAIModalOverlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpanded(false); }}>
     <section className="bharatAIModal" role="dialog" aria-modal="true" aria-label="Bharat AI assistant">
-      <header className="bharatAIModalHead"><span className="bharatAIModalMark" aria-hidden="true">🤖</span><span><strong>Bharat AI</strong><small>Your Cultural Guide to India</small></span><button type="button" onClick={() => setExpanded(false)} aria-label="Close Bharat AI"><X size={21} /></button></header>
-      <div className="bharatAIModalContent"><React.Suspense fallback={<div className="bharatModalLoading">Opening Bharat AI…</div>}><BharatAIPage embedded initialTool={modalInitialTool} initialPrompt={assistantPrompt} onInitialPromptSent={() => setAssistantPrompt('')} onClose={() => { setExpanded(false); navigate('/'); }} /></React.Suspense></div>
+      <header className="bharatAIModalHead"><span className="bharatAIModalMark" aria-hidden="true"><Bot size={22}/></span><span className="bharatAIModalTitle"><strong>Bharat AI</strong><small>Your Cultural Guide to India</small><em><i/> Online</em></span><button className="bharatModalMinimize" type="button" onClick={() => setExpanded(false)} aria-label="Minimize Bharat AI">—</button><button type="button" onClick={() => setExpanded(false)} aria-label="Close Bharat AI"><X size={19} /></button></header>
+      <div className="bharatAIModalContent"><React.Suspense fallback={<div className="bharatModalLoading">Opening Bharat AI…</div>}><BharatAIPage embedded compact initialTool={modalInitialTool === 'chat' ? 'home' : modalInitialTool} initialPrompt={assistantPrompt} onInitialPromptSent={() => setAssistantPrompt('')} onClose={() => { setExpanded(false); navigate('/'); }} /></React.Suspense></div>
     </section>
   </div>;
 }
