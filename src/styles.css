@@ -3840,8 +3840,8 @@ body {
 .indiaSplashGlow { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(70px); opacity: .22; animation: splashGlow 4s ease-in-out infinite alternate; }
 .glowOne { left: -120px; top: -100px; background: #ef8e62; }
 .glowTwo { right: -130px; bottom: -120px; background: #65b4b1; animation-delay: -2s; }
-.indiaSplashFrame { position: absolute; width: clamp(180px, 26vw, 330px); aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgba(255,255,255,.24); box-shadow: 0 24px 60px rgba(5,18,33,.36); opacity: .23; }
-.indiaSplashFrame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.78) contrast(.92); }
+.indiaSplashFrame { position: absolute; width: clamp(180px, 26vw, 330px); aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgba(255,255,255,.24); box-shadow: 0 24px 60px rgba(5,18,33,.36); opacity: .48; }
+.indiaSplashFrame img { display:block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.92) contrast(1.05); }
 .frameOne { left: clamp(-90px, 5vw, 80px); top: clamp(-60px, 8vh, 100px); border-radius: 50% 50% 22px 22px; transform: rotate(-8deg) scale(.9); animation: splashFrameLeft 3.2s ease-out both; }
 .frameTwo { right: clamp(-100px, 4vw, 70px); bottom: clamp(-90px, 4vh, 50px); border-radius: 22px 22px 50% 50%; transform: rotate(8deg) scale(.9); animation: splashFrameRight 3.2s ease-out both; }
 .indiaSplashMap { position: absolute; width: clamp(230px, 36vw, 480px); opacity: .09; transform: scale(.86); filter: invert(1) sepia(.15) saturate(.7); animation: splashMap 4s ease-out both, splashMapFloat 3s ease-in-out 1s infinite alternate; }
@@ -3867,7 +3867,7 @@ body {
 @keyframes splashGlow { to { transform: translate(40px,25px) scale(1.18); } }
 
 @media (max-width: 640px) {
-  .indiaSplashFrame { width: 190px; opacity: .18; }
+  .indiaSplashFrame { width: 190px; opacity: .38; }
   .frameOne { left: -105px; top: -20px; }
   .frameTwo { right: -115px; bottom: 30px; }
   .indiaSplashMap { width: 300px; }
