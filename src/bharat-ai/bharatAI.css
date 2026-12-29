@@ -1482,3 +1482,13 @@
 .bharatPage.bharatCompact .bharatStateSuggestions button svg{flex:0 0 12px}
 .bharatPage.bharatCompact .bharatCompactHome+.bharatCompactHome{display:none}
 @media(max-width:420px){.bharatPage.bharatCompact .bharatCompactHome{padding:12px 10px}.bharatPage.bharatCompact .bharatCompactFeatureGrid{gap:7px}.bharatPage.bharatCompact .bharatCompactFeatureGrid button{min-height:59px;padding:7px 6px;gap:6px}.bharatPage.bharatCompact .bharatCompactFeatureGrid button>svg{width:17px;height:17px;flex-basis:17px}.bharatPage.bharatCompact .bharatCompactFeatureGrid button b{font-size:9px}.bharatPage.bharatCompact .bharatCompactFeatureGrid button small{font-size:7px}}
+
+.bharatPage.bharatCompact .bharatCompactSubnav{display:flex;flex:0 0 auto;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:#0d1733;color:#d9d5ee;font-size:10px}
+.bharatPage.bharatCompact .bharatCompactSubnav button{display:flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid rgba(255,199,110,.2);border-radius:7px;background:#242344;color:#ffc978;font-size:9px}
+.bharatPage.bharatCompact .bharatPanel{width:100%;max-width:none;min-height:0!important;height:100%;margin:0;padding:13px!important;overflow-y:auto;background:transparent!important;color:#f4f1ff!important}
+.bharatPage.bharatCompact .bharatPanel h2,.bharatPage.bharatCompact .bharatPanel h3{color:#fff!important}
+.bharatPage.bharatCompact .bharatPanel p,.bharatPage.bharatCompact .bharatIntro,.bharatPage.bharatCompact .bharatPanel label{color:#c4cce2!important}
+.bharatPage.bharatCompact .bharatPanel input,.bharatPage.bharatCompact .bharatPanel select,.bharatPage.bharatCompact .bharatPanel textarea{border:1px solid rgba(223,199,255,.22)!important;border-radius:9px!important;background:#1a2446!important;color:#fff!important}
+.bharatPage.bharatCompact .bharatPanel .bharatSecondary{border-color:rgba(255,199,110,.25);background:#252343;color:#ffc978}
+.bharatPage.bharatCompact .bharatPanel .bharatResult{border:1px solid rgba(255,199,110,.2);border-radius:12px;background:#1b2546;color:#f4f1ff}
+.bharatPage.bharatCompact .bharatPanel .bharatForm>button,.bharatPage.bharatCompact .bharatPanel .bharatPrimary{background:linear-gradient(120deg,#e7a94e,#d65d3d);color:#fff}
