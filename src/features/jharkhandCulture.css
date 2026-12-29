@@ -34,3 +34,8 @@
 .jhCultureToggle:hover{border-color:#d5a56e;background:linear-gradient(100deg,#fff0dc,#f0eaff);color:#8f552f}
 @media(max-width:680px){.jhCulture{margin:28px 0;padding:19px 14px;border-radius:21px}.jhCultureHeader{margin-bottom:28px}.jhCultureFacts{gap:7px}.jhCultureFacts span{font-size:11px}.jhCultureSection{margin-top:29px}.jhCultureSectionHead h3{font-size:24px}.jhCultureGrid{grid-template-columns:1fr;gap:12px}.jhCultureCard{padding:17px}.jhCultureCard h4{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.jhCultureCard,.jhCultureToggle{transition:none}}
+
+
+.jhCultureCardImage{height:190px;min-height:190px;margin-top:16px;border-radius:13px}
+.jhCultureCardImage .cardImagePlaceholder{height:190px;min-height:190px;aspect-ratio:auto}
+@media(max-width:680px){.jhCultureCardImage{height:180px;min-height:180px}.jhCultureCardImage .cardImagePlaceholder{height:180px;min-height:180px}}
