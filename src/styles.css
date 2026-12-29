@@ -4842,3 +4842,60 @@ body.indiaSplashActive .app:not(.hasBackButton) .nav {
   .cardImageFrame.detailModalMedia { height:220px; min-height:220px; }
   .cardImageFrame.detailModalMedia .cardImagePlaceholder { height:220px; min-height:220px; }
 }
+
+
+/* Premium editorial state profile */
+.detailPage { background:#f7f5f0; color:#1c2b3d; min-height:100vh; }
+.stateDetailMain { max-width:1440px; margin:0 auto; padding:24px clamp(18px,4vw,64px) 88px; }
+.detailBackLink { display:inline-flex; align-items:center; gap:9px; border:1px solid #dedbd4; background:#fffdf9; color:#20334a; border-radius:999px; padding:11px 17px; font-weight:650; margin:0 0 18px; transition:transform .2s,box-shadow .2s; }
+.detailBackLink:hover { transform:translateY(-2px); box-shadow:0 8px 22px #182b4217; }
+.stateDetailHero { position:relative; isolation:isolate; height:clamp(390px,48vw,610px); min-height:390px; overflow:hidden; border-radius:28px; background:#26384b; box-shadow:0 22px 55px #17283a20; }
+.stateDetailHero::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,rgba(8,19,32,.78),rgba(8,19,32,.36) 52%,rgba(8,19,32,.08)),linear-gradient(0deg,rgba(8,19,32,.35),transparent 55%); pointer-events:none; }
+.stateDetailHero>img { width:100%; height:100%; object-fit:cover; display:block; }
+.stateDetailHeroText { position:absolute; z-index:2; left:clamp(24px,7vw,94px); bottom:clamp(35px,7vw,86px); max-width:760px; color:#fff; }
+.stateDetailHeroText .eyebrow { color:#e9d6b8; letter-spacing:.19em; font-size:12px; font-weight:750; }
+.stateDetailHeroText h1 { font-family:Georgia,'Times New Roman',serif; font-size:clamp(48px,7vw,88px); line-height:.98; letter-spacing:-.045em; margin:14px 0 16px; color:#fff; }
+.stateDetailHeroText p { max-width:650px; color:#f1eee9; font-size:clamp(15px,1.5vw,19px); line-height:1.7; }
+.stateHeroExplore { display:inline-flex; align-items:center; gap:10px; margin-top:15px; border:1px solid #ffffff80; background:#ffffff18; color:#fff; border-radius:999px; padding:12px 18px; font-weight:650; backdrop-filter:blur(8px); cursor:pointer; }
+.stateHeroExplore:hover { background:#fff; color:#17283a; }
+.stateImageCredit { z-index:3; }
+.detailContent.stateEditorialContent { padding:clamp(42px,6vw,78px) clamp(0px,2vw,24px) 0; }
+.stateSectionKicker { color:#8a6e8e; font-size:11px; font-weight:800; letter-spacing:.2em; margin-bottom:13px; }
+.stateOverview { max-width:1050px; margin:0 auto 88px; text-align:center; }
+.stateOverview h2,.stateSectionHeading h2 { font-family:Georgia,'Times New Roman',serif; color:#1d3045; font-size:clamp(34px,4.2vw,52px); letter-spacing:-.035em; margin:0 0 16px; }
+.stateOverviewLead { max-width:850px; margin:0 auto; color:#647080; font-size:17px; line-height:1.85; }
+.stateFactsGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:34px; text-align:left; }
+.stateFactsGrid article { padding:20px 19px; background:#fffefa; border:1px solid #e9e4dc; border-radius:16px; box-shadow:0 7px 22px #26374a08; min-width:0; }
+.stateFactsGrid span,.statePlaceCard span,.stateExperienceCard span { display:block; color:#8a6e8e; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:9px; }
+.stateFactsGrid strong { color:#293c50; font-size:14px; line-height:1.55; }
+.stateCultureSection,.statePlacesSection,.stateExperiencesSection { margin:0 auto 88px; }
+.stateSectionHeading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:27px; }
+.stateSectionHeading h2 { margin-bottom:9px; }
+.stateSectionHeading p { color:#718091; margin:0; line-height:1.65; }
+.stateSectionCount { color:#7d7181; font-size:10px; letter-spacing:.16em; font-weight:800; white-space:nowrap; padding-bottom:12px; }
+.stateCultureGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:19px; }
+.stateCultureCard { display:flex; flex-direction:column; text-align:left; overflow:hidden; padding:0; border:1px solid #e8e2d9; border-radius:19px; background:#fffefa; color:#1d3045; box-shadow:0 8px 25px #1d30450b; cursor:pointer; transition:transform .25s,box-shadow .25s,border-color .25s; min-width:0; }
+.stateCultureCard:hover { transform:translateY(-5px); box-shadow:0 17px 34px #1d30451b; border-color:#c9b8cc; }
+.stateCultureImage { height:190px; display:block; position:relative; overflow:hidden; background:#e6e1d8; }
+.stateCultureImage .cardImage,.stateCultureImage img { width:100%; height:100%; object-fit:cover; transition:transform .55s; }
+.stateCultureCard:hover .stateCultureImage img { transform:scale(1.06); }
+.stateCultureIcon { position:absolute; left:14px; bottom:13px; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:#fff; background:#152a40d9; backdrop-filter:blur(8px); }
+.stateCultureCopy { display:flex; flex-direction:column; padding:17px 17px 16px; flex:1; }
+.stateCultureCopy>strong { font-family:Georgia,'Times New Roman',serif; font-size:20px; color:#20354b; margin-bottom:8px; }
+.stateCultureCopy>small { color:#74808c; line-height:1.55; font-size:12px; min-height:56px; }
+.stateCultureLink { display:flex; align-items:center; gap:7px; margin-top:15px; color:#806887; font-size:12px; font-weight:800; }
+.statePlacesGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:19px; }
+.statePlaceCard,.stateExperienceCard { overflow:hidden; border-radius:19px; background:#fffefa; border:1px solid #e8e2d9; box-shadow:0 8px 24px #1d30450a; min-width:0; }
+.statePlaceCard>img,.stateExperienceCard>img { display:block; width:100%; height:220px; object-fit:cover; }
+.statePlaceCard>div,.stateExperienceCard>div { padding:19px; }
+.statePlaceCard h3,.stateExperienceCard h3,.stateExperienceNote h3 { color:#20354b; font-family:Georgia,'Times New Roman',serif; font-size:23px; margin:0 0 8px; }
+.statePlaceCard p,.stateExperienceCard p,.stateExperienceNote p { color:#74808c; line-height:1.65; font-size:13px; margin:0; }
+.stateExperiencesGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:19px; }
+.stateExperienceCard>img { height:190px; }
+.stateExperienceNote { border-radius:19px; padding:25px; background:#eae5ed; border:1px solid #ddd3e2; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:300px; }
+.stateExperienceNoteIcon { display:grid; place-items:center; width:46px; height:46px; border-radius:15px; background:#fffefa; color:#806887; margin-bottom:22px; }
+.stateExperienceNote h3 { font-size:28px; }
+.stateExperienceNote strong { color:#5f5269; font-size:13px; margin-top:15px; }
+@media(max-width:1050px) { .stateCultureGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stateFactsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .stateDetailMain { padding:14px 14px 55px; } .stateDetailHero { min-height:420px; height:68vh; max-height:570px; border-radius:20px; } .stateDetailHeroText { left:23px; right:22px; bottom:32px; } .stateDetailHeroText h1 { font-size:clamp(43px,12vw,64px); } .stateDetailHeroText p { font-size:14px; } .detailContent.stateEditorialContent { padding-top:43px; } .stateOverview { margin-bottom:62px; } .stateOverviewLead { font-size:15px; } .stateSectionHeading { align-items:flex-start; flex-direction:column; gap:7px; } .stateSectionCount { padding:0; } .stateCultureGrid,.statePlacesGrid,.stateExperiencesGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .stateCultureImage { height:145px; } .stateCultureCopy { padding:13px; } .stateCultureCopy>strong { font-size:17px; } .stateCultureCopy>small { font-size:11px; min-height:76px; } .statePlaceCard>img,.stateExperienceCard>img { height:135px; } .statePlaceCard>div,.stateExperienceCard>div { padding:13px; } .statePlaceCard h3,.stateExperienceCard h3 { font-size:18px; } .statePlaceCard p,.stateExperienceCard p { font-size:11px; } .stateExperienceNote { padding:16px; min-height:240px; } }
+@media(max-width:390px) { .stateCultureGrid,.statePlacesGrid,.stateExperiencesGrid { grid-template-columns:1fr; } .stateCultureImage { height:190px; } .stateCultureCopy>small { min-height:0; } }
