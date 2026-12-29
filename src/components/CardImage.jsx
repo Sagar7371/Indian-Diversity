@@ -10,7 +10,7 @@ function readStored(keyword) {
   try {
     const all = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
     const entry = all[keyword];
-    if (entry && Date.now() - entry.savedAt < CACHE_TTL) return entry.data;
+    if (entry && Date.now() - entry.savedAt < CACHE_TTL) return { cached: true, data: entry.data };
   } catch { /* Storage may be unavailable; in-memory cache still works. */ }
   return null;
 }
@@ -24,7 +24,7 @@ function storeResult(keyword, data) {
 }
 
 async function searchCommons(keyword) {
-  const normalized = keyword.trim().replace(/\\s+/g, ' ');
+  const normalized = keyword.trim().replace(/\s+/g, ' ');
   if (!normalized) return null;
   if (requestCache.has(normalized)) return requestCache.get(normalized);
 
