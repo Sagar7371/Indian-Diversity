@@ -3,6 +3,8 @@ import { Router } from 'express';
 export const travelRouter = Router();
 const numberParam = (value) => Number.isFinite(Number(value)) ? Number(value) : null;
 const validCoordinate = (value, min, max) => value !== null && value >= min && value <= max;
+let lastNominatimRequestAt = 0;
+let nominatimQueue = Promise.resolve();
 
 travelRouter.get('/geocode', async (req, res) => {
   const query = String(req.query.q || '').trim();
@@ -10,7 +12,14 @@ travelRouter.get('/geocode', async (req, res) => {
   try {
     const url = new URL('https://nominatim.openstreetmap.org/search');
     url.search = new URLSearchParams({ q:query, format:'jsonv2', addressdetails:'1', limit:'6', countrycodes:'in' }).toString();
-    const response = await fetch(url, { headers:{ 'User-Agent':'IndianDiversityTravelGuide/1.0 (public travel guide)', 'Accept-Language':'en-IN,en;q=0.8' }, signal:AbortSignal.timeout(10000) });
+    const lookup = nominatimQueue.then(async () => {
+      const wait = Math.max(0, 1100 - (Date.now() - lastNominatimRequestAt));
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      lastNominatimRequestAt = Date.now();
+      return fetch(url, { headers:{ 'User-Agent':'IndianDiversityTravelGuide/1.0 (public travel guide)', 'Accept-Language':'en-IN,en;q=0.8' }, signal:AbortSignal.timeout(10000) });
+    });
+    nominatimQueue = lookup.then(() => undefined, () => undefined);
+    const response = await lookup;
     if (!response.ok) return res.status(502).json({ success:false, error:'The location search provider is temporarily unavailable.' });
     const rows = await response.json();
     res.json({ success:true, results:rows.map((item)=>({ place_id:item.place_id, name:item.name || item.display_name.split(',')[0], display_name:item.display_name, lat:Number(item.lat), lon:Number(item.lon), type:item.type })).filter((item)=>Number.isFinite(item.lat)&&Number.isFinite(item.lon)) });
