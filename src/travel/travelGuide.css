@@ -149,3 +149,23 @@
 .travelShareActions a:hover,.travelShareActions button:hover{background:#e7f2ec}
 .travelShareHint{flex-basis:100%;margin-left:56px}
 @media(max-width:650px){.travelSharePanel{align-items:flex-start;flex-wrap:wrap;padding:15px}.travelShareCopy{flex:1 1 calc(100% - 60px)}.travelShareActions{width:100%;margin-left:56px}.travelShareActions a,.travelShareActions button{flex:1}.travelShareHint{margin-left:0}}
+
+
+.travelTransportPanel{margin-top:18px;padding:20px;border:1px solid #e1e8e2;border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(20,40,59,.045)}
+.travelTransportHeading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.travelTransportHeading h3{font:600 23px 'Playfair Display',serif;color:#1b3447;margin:5px 0}
+.travelTransportHeading p{font-size:11px;color:#71818c;margin:0}
+.travelTransportHeading>span{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#438078;background:#edf6f1;padding:7px 10px;border-radius:20px}
+.travelTransportGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.travelTransportCard{min-width:0;border:1px solid #e5ebe6;border-radius:13px;padding:13px;background:#fbfcfa;display:flex;flex-direction:column;align-items:flex-start}
+.travelTransportCardTop{display:flex;align-items:center;gap:9px;color:#1d384a;font-size:13px;font-weight:800}
+.travelTransportIcon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e8f1ed;color:#326d66}
+.travelTransportCard p{font-size:10px;line-height:1.5;color:#70808a;margin:10px 0 6px;min-height:30px}
+.travelTransportCard small{font-size:9px;color:#87938f;margin-bottom:12px}
+.travelTransportCard a{display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding:8px 10px;border-radius:8px;background:#e9f2ed;color:#285f59;text-decoration:none;font-size:10px;font-weight:800}
+.travelTransportCard a:hover{background:#dcece4}
+.travelTransportCard a[aria-disabled=true]{opacity:.42;pointer-events:none}
+.travelTransportHint,.travelTransportDisclaimer{font-size:10px;line-height:1.55;color:#788791;margin:12px 0 0}
+.travelTransportDisclaimer{padding-top:10px;border-top:1px solid #edf0ed;color:#87918d}
+@media(max-width:760px){.travelTransportGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.travelTransportPanel{padding:15px}.travelTransportHeading{align-items:flex-start}}
+@media(max-width:390px){.travelTransportGrid{grid-template-columns:1fr}.travelTransportCard p{min-height:0}}
