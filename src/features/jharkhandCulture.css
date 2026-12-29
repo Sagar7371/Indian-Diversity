@@ -1,0 +1,36 @@
+.jhCulture{margin:44px 0 34px;padding:clamp(20px,4vw,42px);border:1px solid rgba(26,53,85,.1);border-radius:28px;background:linear-gradient(145deg,#fff 0%,#f7f9ff 58%,#fff8ef 100%);color:#172b46;box-shadow:0 18px 55px rgba(17,38,67,.07)}
+.jhCultureHeader{max-width:780px;margin:0 auto 38px;text-align:center}
+.jhCultureEyebrow{display:inline-block;color:#b66a35;font-size:11px;font-weight:800;letter-spacing:.19em}
+.jhCultureHeader h2{margin:10px 0 9px;font-family:Georgia,serif;font-size:clamp(27px,4vw,43px);line-height:1.12;color:#142a48}
+.jhCultureHeader>p{margin:0;color:#64748b;font-size:15px;line-height:1.7}
+.jhCultureFacts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.jhCultureFacts span{padding:9px 14px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#52647a;font-size:12px}
+.jhCultureFacts b{margin-right:5px;color:#1d3656}
+.jhCultureSection{margin-top:36px}
+.jhCultureSectionHead{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.jhCultureSectionIcon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#fff0dc,#f1eaff);color:#a95f36}
+.jhCultureSectionHead span{color:#b66a35;font-size:10px;font-weight:800;letter-spacing:.16em}
+.jhCultureSectionHead h3{margin:3px 0 4px;color:#172b46;font-family:Georgia,serif;font-size:27px}
+.jhCultureSectionHead p{margin:0;color:#68788d;font-size:13px;line-height:1.6}
+.jhCultureGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.jhCultureCard{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #e5eaf2;border-radius:19px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(25,48,78,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.jhCultureCard:hover{transform:translateY(-3px);border-color:#d5b58e;box-shadow:0 14px 32px rgba(25,48,78,.09)}
+.jhCultureCardTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.jhCultureCardNumber{color:#d8e1ed;font-family:Georgia,serif;font-size:28px;font-weight:700}
+.jhCultureTag{padding:5px 9px;border-radius:999px;background:#f7f1e9;color:#a66a3f;font-size:10px;font-weight:700;letter-spacing:.05em}
+.jhCultureCard h4{margin:0 0 9px;color:#1b3555;font-size:18px;line-height:1.35}
+.jhCultureShort{margin:0;color:#627187;font-size:13px;line-height:1.75}
+.jhCultureMore{margin-top:17px;padding-top:16px;border-top:1px solid #edf0f5}
+.jhCultureMore>p{margin:0;color:#4c5e73;font-size:13px;line-height:1.85}
+.jhCultureHighlights{margin-top:16px;padding:14px 15px;border-radius:13px;background:#f7f9fc}
+.jhCultureHighlights strong{color:#263f5f;font-size:12px}
+.jhCultureHighlights ul{display:grid;gap:7px;margin:9px 0 0;padding-left:18px;color:#5d6e82;font-size:12px;line-height:1.55}
+.jhCultureImageSearch{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid #e8e1d6;border-radius:12px;background:#fffaf3;color:#a45e32;text-decoration:none}
+.jhCultureImageSearch>span{display:grid;flex:1;min-width:0;gap:3px}
+.jhCultureImageSearch b{font-size:11px}
+.jhCultureImageSearch small{overflow-wrap:anywhere;color:#7c8795;font-size:10px;line-height:1.4}
+.jhCultureImageAlt{display:block;margin-top:7px;color:#8994a3;font-size:10px;line-height:1.5}
+.jhCultureToggle{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:17px;padding:9px 13px;border:1px solid #dce5f0;border-radius:999px;background:#f8fbff;color:#315d91;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.jhCultureToggle:hover{border-color:#d5a56e;background:linear-gradient(100deg,#fff0dc,#f0eaff);color:#8f552f}
+@media(max-width:680px){.jhCulture{margin:28px 0;padding:19px 14px;border-radius:21px}.jhCultureHeader{margin-bottom:28px}.jhCultureFacts{gap:7px}.jhCultureFacts span{font-size:11px}.jhCultureSection{margin-top:29px}.jhCultureSectionHead h3{font-size:24px}.jhCultureGrid{grid-template-columns:1fr;gap:12px}.jhCultureCard{padding:17px}.jhCultureCard h4{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.jhCultureCard,.jhCultureToggle{transition:none}}
