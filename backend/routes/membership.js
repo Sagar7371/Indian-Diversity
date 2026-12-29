@@ -33,7 +33,7 @@ async function ensureFreeMembership(userId) {
 
 const PREMIUM_PROMO_CODE = 'SAGAR1409';
 const promoMatches = (code) => code?.trim().toUpperCase() === PREMIUM_PROMO_CODE;
-const hasPremiumAccess = (membership, now = new Date()) =>
+export const hasPremiumAccess = (membership, now = new Date()) =>
   ['premium','elite'].includes(membership?.planSlug) &&
   membership.status === 'active' &&
   (!membership.currentPeriodEnd || new Date(membership.currentPeriodEnd) > now);
@@ -346,3 +346,4 @@ membershipRouter.get('/premium-content', requireAuth, async (req, res, next) => 
     res.json({ success:true, items:parsed.data });
   } catch (error) { next(error); }
 });
+

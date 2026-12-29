@@ -13,6 +13,7 @@ import { aiRouter } from './routes/ai.js';
 import { adminRouter } from './routes/admin.js';
 import { publicContentRouter } from './routes/content.js';
 import { membershipRouter } from './routes/membership.js';
+import { premiumRouter } from './routes/premium.js';
 import { travelRouter } from './routes/travel.js';
 
 // Always load the project-root .env, regardless of the shell's current directory.
@@ -71,6 +72,7 @@ app.use('/api/travel', rateLimit({ windowMs: 15 * 60 * 1000, limit: 45, standard
 app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), adminRouter);
 app.use('/api/ai', rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT || 40), standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, error: 'You have reached the current AI usage limit. Please try again later.' } }), aiRouter);
 app.use('/api/membership', membershipRouter);
+app.use('/api/premium', rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:'draft-8',legacyHeaders:false,message:{success:false,error:'Too many Premium requests. Please try again later.'}}),premiumRouter);
 app.use((req, res) => res.status(404).json({ success: false, error: 'This API endpoint was not found.' }));
 app.use((error, _req, res, _next) => {
   const status = error.status || 500;
@@ -119,3 +121,4 @@ app.listen(port, () => {
   console.info(`Bharat AI API listening on http://localhost:${port}`);
   console.info('AI API key configured:', Boolean(process.env.AI_API_KEY?.trim()));
 });
+

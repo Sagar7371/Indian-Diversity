@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, Crown, CreditCard, Heart, LayoutDashboard, LockKeyhole, LogOut, Settings, ShieldCheck, Sparkles, Trophy, User, WalletCards, X } from 'lucide-react';
 import './membership.css';
+const PremiumDashboard = React.lazy(() => import('../premium/PremiumDashboard.jsx'));
 
 const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 const accountTokenKey = 'indian-diversity-account-token';
@@ -323,6 +324,7 @@ export function MemberDashboard() {
   const [premiumItems,setPremiumItems] = useState(null);
   const [premiumError,setPremiumError] = useState('');
   const [premiumReload,setPremiumReload] = useState(0);
+  useEffect(() => { setActive(new URLSearchParams(location.search).get('section') === 'premium' ? 'Premium' : 'Overview'); }, [location.search]);
   const [profileForm,setProfileForm] = useState({ name:'', languagePreference:'English', themePreference:'light' });
   const [notice,setNotice] = useState('');
   useEffect(() => {
@@ -361,9 +363,10 @@ export function MemberDashboard() {
     ['Overview',LayoutDashboard],['Premium',Crown],['Explore Museum',Trophy],['My Collections',Heart],['Saved Exhibits',BadgeCheck],['Bharat AI',Sparkles],['Cultural Learning',CalendarDays],['My Subscription',CreditCard],['Profile Settings',User],['Security Settings',ShieldCheck]
   ];
   const tier = data.premiumAccess ? data.membership.planSlug : 'free';
+  if (active === 'Premium' && data.premiumAccess) return <React.Suspense fallback={<main className="memberLoading">Opening Premium experiences…</main>}><PremiumDashboard user={data.user} tier={tier} customItems={premiumItems || []} customError={premiumError} customLoading={premiumItems === null && !premiumError} /></React.Suspense>;
   return (
     <main className="memberDashboard">
-      <aside className="memberSidebar"><Link to="/" className="memberBrand"><span>✦</span><b>Indian Diversity</b></Link><div className="memberIdentity"><span>{data.user.name?.slice(0,1).toUpperCase()}</span><div><b>{data.user.name}</b><small className={`memberTier ${tier}`}>{tier.toUpperCase()} MEMBER</small></div></div><nav>{nav.map(([label,Icon]) => <button type="button" key={label} className={active === label ? 'active' : ''} onClick={() => setActive(label)}><Icon size={17} />{label}</button>)}</nav><button className="memberLogout" type="button" onClick={logout}><LogOut size={16} /> Sign out</button></aside>
+      <aside className="memberSidebar"><Link to="/" className="memberBrand"><span>✦</span><b>Indian Diversity</b></Link><div className="memberIdentity"><span>{data.user.name?.slice(0,1).toUpperCase()}</span><div><b>{data.user.name}</b><small className={`memberTier ${tier}`}>{tier.toUpperCase()} MEMBER</small></div></div><nav>{nav.map(([label,Icon]) => <button type="button" key={label} className={active === label ? 'active' : ''} onClick={() => label === 'Premium' ? navigate('/member?section=premium') : setActive(label)}><Icon size={17} />{label}</button>)}</nav><button className="memberLogout" type="button" onClick={logout}><LogOut size={16} /> Sign out</button></aside>
       <section className="memberMain"><header><div><span>MEMBER DASHBOARD</span><h1>{active === 'Overview' ? 'Welcome Back, Cultural Explorer.' : active}</h1></div><button type="button" onClick={() => navigate('/membership?view=plans')}>Membership <Crown size={15} /></button></header>
         {notice && <div className="memberNotice">{notice}<button type="button" onClick={() => setNotice('')}><X size={14} /></button></div>}
         {error && <div className="memberError">{error}</div>}
@@ -383,3 +386,4 @@ export function MemberDashboard() {
     </main>
   );
 }
+

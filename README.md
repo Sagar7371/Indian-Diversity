@@ -54,3 +54,20 @@ Run the membership API regression test with `node --test tests/membership-promo.
 ### Local checkout troubleshooting
 
 `npm run dev` now starts the Express API in watch mode and Vite together. It always uses the local backend origin for development and refuses to start against an outdated API. Stop a previously detached backend once, if the startup script reports one. On Windows PowerShell use `netstat -ano | findstr :5000`, verify the listening PID belongs to this project's Node backend, then run `Stop-Process -Id <PID>`. Restart with `npm run dev`. Check `http://localhost:5000/api/health` for `membershipApiVersion: 2` and a connected database. Production builds are unaffected.
+
+
+## Premium India Experience Dashboard (Crown)
+
+Active Premium and Elite members enter the protected dashboard through the existing Crown membership page. All ten dedicated experience views use `/member?section=premium&experience=…`; existing checkout, membership access checks, public pages and administrator-published premium content remain in place. The dashboard is lazy-loaded and the catalogue is delivered by an authenticated API, not included as a public frontend data file.
+
+- **AR Heritage Explorer:** interactive original architectural schematics; optional camera screen-space overlay on supported secure browsers. This is not world-tracked WebXR or a measured 3D scan.
+- **Audio Heritage Guide:** short and detailed Hindi/English transcripts and device speech synthesis with play/pause/resume/stop. Only installed matching voices are offered; duration is an estimate, and text is always available.
+- **Village Tourism / Hidden Gems / Textile Finder / Journeys / Artisans:** curated reference-linked starter catalogue with search and applicable filters, saved entries, maps, photographic discovery and details. Textile comparison, random filtered gem recommendation and selectable journey stops are implemented. Prices, availability, named artisan profiles and bookings are not fabricated; travel and workshop arrangements must be verified.
+- **Then vs Now:** two dated, credited Wikimedia Commons photograph pairs with reveal slider and source links.
+- **Safety Center:** official emergency information, explicit location permission, Overpass/OpenStreetMap nearby hospital and police queries, map directions, and account-backed checklist. Live weather and road-warning feeds are not integrated; direct links to official services are provided. Map records are not emergency availability checks.
+- **India Travel Community:** account-backed public profiles, posts, optional photographs (JPEG/PNG/WebP, up to 1 MB), comments, likes, saved posts, owner edit/delete and reports; administrator report queue, hide/restore. No sample community activity is seeded. Uploaded photos may contain embedded metadata; share only photos you have permission to publish.
+- **Saved Experiences / My Activity:** private MongoDB account state; the catalogue, activity, saved items, community and images require server-verified active membership. Moderator endpoints additionally enforce the admin role.
+
+No new secret or paid provider is required beyond the existing database and JWT configuration. External Commons images, OpenStreetMap/Overpass and device speech/camera support may be unavailable on some networks or browsers; the UI shows relevant limitations and source links. For production-scale use, verify all catalogue coverage and imagery, add additional reviewed records and an image storage/moderation strategy, and integrate validated live providers where required.
+
+Development: after pulling the updated branch, stop the old frontend/backend processes and run the normal project development command. An outdated running backend does not have the new `/api/premium` routes. Integration tests with mocked persistence: `node --test --test-force-exit tests/membership-promo.test.js tests/premium-experiences.test.js` (Node 22+).
