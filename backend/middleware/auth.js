@@ -6,7 +6,7 @@ export async function optionalAuth(req, _res, next) {
   if (!token) return next();
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(payload.sub).select('_id email name role');
+    req.user = await User.findById(payload.sub).select('_id email name role publicMemberId');
   } catch { /* Expired/invalid tokens remain guest requests; protected routes reject separately. */ }
   next();
 }

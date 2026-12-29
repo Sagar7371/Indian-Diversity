@@ -76,6 +76,62 @@ membershipRouter.post('/coupon/validate', requireAuth, async (req, res, next) =>
   }
 });
 
+membershipRouter.post('/promo/redeem', requireAuth, async (req, res, next) => {
+  try {
+    const input = z.object({
+      code:z.string().trim().min(1).max(30),
+      planSlug:z.literal('premium'),
+      billingCycle:z.enum(['monthly','yearly'])
+    }).parse(req.body);
+    if (input.code.toUpperCase() !== 'SAGAR1409') return res.status(400).json({ success:false, error:'Invalid promotional code.' });
+    await ensurePlans();
+    const plan = await MembershipPlan.findOne({ slug:'premium', active:true }).lean();
+    if (!plan) return res.status(404).json({ success:false, error:'Premium membership plan not found.' });
+    const start = new Date();
+    const end = new Date(start);
+    if (input.billingCycle === 'yearly') end.setFullYear(end.getFullYear() + 1);
+    else end.setMonth(end.getMonth() + 1);
+    const subtotal = input.billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+    await Membership.findOneAndUpdate({ userId:req.user._id }, {
+      $set:{
+        planSlug:'premium',
+        status:'active',
+        billingCycle:input.billingCycle,
+        currentPeriodStart:start,
+        currentPeriodEnd:end,
+        cancelAtPeriodEnd:false,
+        provider:'none'
+      }
+    }, { upsert:true, new:true });
+    await MembershipPayment.create({
+      userId:req.user._id,
+      planSlug:'premium',
+      billingCycle:input.billingCycle,
+      amount:0,
+      currency:'INR',
+      status:'captured',
+      provider:'promo',
+      providerOrderId:`PROMO-${Date.now()}-${String(req.user._id).slice(-8)}`,
+      couponCode:'SAGAR1409',
+      discountAmount:subtotal
+    });
+    if (!req.user.publicMemberId) {
+      req.user.publicMemberId = `ID-${randomBytes(4).toString('hex').toUpperCase()}`;
+      await req.user.save();
+    }
+    res.json({
+      success:true,
+      promo:true,
+      membership:{ planSlug:'premium', status:'active', billingCycle:input.billingCycle, currentPeriodEnd:end },
+      plan,
+      publicMemberId:req.user.publicMemberId
+    });
+  } catch (error) {
+    if (error?.name === 'ZodError') return res.status(400).json({ success:false, error:'Enter a valid Premium promotional code.' });
+    next(error);
+  }
+});
+
 membershipRouter.post('/checkout', requireAuth, async (req, res, next) => {
   try {
     const input = z.object({ planSlug:z.enum(['premium','elite']), billingCycle:z.enum(['monthly','yearly']), couponCode:z.string().trim().max(30).optional() }).parse(req.body);
