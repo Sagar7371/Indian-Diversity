@@ -60,6 +60,29 @@ travelRouter.get('/weather', async (req,res) => {
   } catch {res.status(503).json({success:false,error:'Could not reach the weather service. Please try again.'});}
 });
 
+travelRouter.get('/place-photos', async (req,res) => {
+  const query=String(req.query.q||'').trim().replace(/[<>]/g,'').slice(0,140);
+  if(query.length<3) return res.status(400).json({success:false,error:'A destination name is required to search for photos.'});
+  try{
+    const url=new URL('https://commons.wikimedia.org/w/api.php');
+    url.search=new URLSearchParams({action:'query',format:'json',generator:'search',gsrsearch:`filetype:bitmap ${query}`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1200'}).toString();
+    const response=await fetch(url,{headers:{'User-Agent':'IndianDiversityTravelGuide/1.0 (destination photo gallery)','Accept':'application/json'},signal:AbortSignal.timeout(15000)});
+    if(!response.ok) return res.status(502).json({success:false,error:'The photo provider is temporarily unavailable.'});
+    const payload=await response.json();
+    const pages=Object.values(payload.query?.pages||{});
+    const results=pages.map((page)=>{
+      const info=page.imageinfo?.[0];if(!info?.url)return null;
+      const metadata=info.extmetadata||{};
+      const artist=String(metadata.Artist?.value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+      const license=String(metadata.LicenseShortName?.value||metadata.License?.value||'See source').replace(/<[^>]*>/g,' ').trim().slice(0,100);
+      const imageUrl=info.thumburl||info.url;
+      if(!/^https:\/\/upload\.wikimedia\.org\//i.test(imageUrl))return null;
+      return{title:String(page.title||'Destination photo'),url:info.url,thumbUrl:imageUrl,sourceUrl:info.descriptionurl||info.url,artist,license};
+    }).filter(Boolean);
+    res.json({success:true,provider:'Wikimedia Commons',results});
+  }catch{return res.status(503).json({success:false,error:'Could not reach the destination photo service. Please try again.'});}
+});
+
 travelRouter.get('/places', async (req,res) => {
   const lat=numberParam(req.query.lat), lon=numberParam(req.query.lon), radius=Math.min(50000,Math.max(1000,numberParam(req.query.radius)||20000));
   if(!validCoordinate(lat,-90,90)||!validCoordinate(lon,-180,180)) return res.status(400).json({success:false,error:'Valid coordinates are required.'});
