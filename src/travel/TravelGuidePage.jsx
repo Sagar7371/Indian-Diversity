@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpDown, CarFront, MapPin, Navigation, Route as RouteIcon, Clock3, Ruler, LoaderCircle } from 'lucide-react';
 import './travelGuide.css';
+import { states as culturalStates } from '../stateData.js';
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 let leafletPromise;
@@ -50,6 +51,9 @@ export default function TravelGuidePage() {
   const [travelDate,setTravelDate]=useState(''); const [mode,setMode]=useState('car');
   const [routeData,setRouteData]=useState(null); const [selectedRoute,setSelectedRoute]=useState(0);
   const [loading,setLoading]=useState(false); const [status,setStatus]=useState('');
+  const [activeState,setActiveState]=useState('Uttar Pradesh'); const [places,setPlaces]=useState([]); const [placesLoading,setPlacesLoading]=useState(false); const [placesError,setPlacesError]=useState('');
+  const [weather,setWeather]=useState(null); const [weatherLoading,setWeatherLoading]=useState(false); const [weatherError,setWeatherError]=useState('');
+  const [tripDays,setTripDays]=useState('3'); const [budget,setBudget]=useState({transport:'3000',stay:'5000',food:'2000',activities:'1500',other:'1000'});
   const mapNode=useRef(null); const mapRef=useRef(null); const routeLayers=useRef([]);
   const selected=routeData?.routes?.[selectedRoute];
   useEffect(() => {
@@ -98,6 +102,22 @@ export default function TravelGuidePage() {
   const formatDistance=(meters)=>(meters/1000).toLocaleString('en-IN',{maximumFractionDigits:1})+' km';
   const formatDuration=(seconds)=>{const hours=Math.floor(seconds/3600);const minutes=Math.round((seconds%3600)/60);return hours? `${hours} hr ${minutes} min`:`${minutes} min`;};
   const directions=useMemo(()=>selected?.legs?.flatMap((leg)=>leg.steps||[])||[],[selected]);
+  const chosenState=culturalStates.find((item)=>item.name===activeState)||culturalStates[0];
+  const budgetTotal=Object.values(budget).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+  const loadStateTravel=async(name)=>{
+    setActiveState(name); setPlaces([]); setWeather(null); setPlacesError(''); setWeatherError(''); setPlacesLoading(true); setWeatherLoading(true);
+    try{
+      const geoResponse=await fetch(`${apiBase}/api/travel/geocode?q=${encodeURIComponent(name+', India')}`); const geo=await geoResponse.json();
+      if(!geoResponse.ok||!geo.results?.length) throw new Error('Could not locate this state right now.');
+      const point=geo.results[0];
+      const [placeResponse,weatherResponse]=await Promise.all([fetch(`${apiBase}/api/travel/places?lat=${point.lat}&lon=${point.lon}&radius=25000`),fetch(`${apiBase}/api/travel/weather?lat=${point.lat}&lon=${point.lon}`)]);
+      const [placeData,weatherData]=await Promise.all([placeResponse.json(),weatherResponse.json()]);
+      if(!placeResponse.ok) throw new Error(placeData.error||'Nearby places are unavailable.');
+      setPlaces(placeData.results||[]);
+      if(!weatherResponse.ok) setWeatherError(weatherData.error||'Weather is unavailable.'); else setWeather(weatherData);
+    }catch(error){setPlacesError(error.message||'Could not load destination details.');}
+    finally{setPlacesLoading(false);setWeatherLoading(false);}
+  };
   return <div className="travelGuidePage">
     <header className="travelGuideNav">
       <Link className="travelGuideBrand" to="/"><span className="travelGuideBrandMark">✦</span>Indian Culture</Link>
@@ -125,7 +145,20 @@ export default function TravelGuidePage() {
           </aside>
         </div>
       </section>
-      <section className="travelDiscoveryIntro"><div className="travelSectionHeading"><div><div className="eyebrow">MORE TO COME</div><h2>Travel, beyond the route.</h2></div><p>Destination discovery, stays, local dining, road-trip stops, weather and itinerary planning will connect to verified data sources in the next phases.</p></div><div className="travelPhaseNote">Transport coverage: car routes are available through the current road-routing provider. Bike, bus, train, flight and walking routing are deliberately marked unavailable until suitable mode-specific providers are connected. No timetable, ticket price, attraction rating or live availability is fabricated.</div></section>
+      <section className="travelDiscoveryIntro">
+        <div className="travelSectionHeading"><div><div className="eyebrow">DISCOVER INDIA</div><h2>Choose a state to explore.</h2></div><p>Destination ideas are connected to the same cultural state records used by Indian Diversity.</p></div>
+        <div className="travelDestinationGrid">{culturalStates.map((item)=><button type="button" key={item.name} className={activeState===item.name?'travelDestinationCard active':'travelDestinationCard'} onClick={()=>loadStateTravel(item.name)}><span>{item.region}</span><strong>{item.name}</strong><small>{item.heritage}</small></button>)}</div>
+        <div className="travelStateDetail"><div className="travelStateCulture"><div className="eyebrow">CULTURE CONNECTION</div><h3>{chosenState.name}</h3><p><b>Heritage:</b> {chosenState.heritage}</p><p><b>Food:</b> {chosenState.food}</p><p><b>Festival:</b> {chosenState.festival}</p><p><b>Dance:</b> {chosenState.dance}</p><p><b>Languages:</b> {chosenState.languages}</p></div>
+          <div className="travelLivePanel"><div className="travelLiveHeading"><h3>Nearby places</h3><button type="button" onClick={()=>loadStateTravel(activeState)} disabled={placesLoading}>Refresh</button></div>{placesLoading?<p className="travelMuted">Finding mapped places…</p>:placesError?<p className="travelError">{placesError}</p>:places.length?<div className="travelPlaceList">{places.slice(0,12).map((place)=><article key={place.id}><strong>{place.name}</strong><span>{place.category}</span>{place.address&&<small>{place.address}</small>}</article>)}</div>:<p className="travelMuted">Select a state to load mapped attractions, hotels and restaurants from OpenStreetMap.</p>}</div>
+          <div className="travelWeatherPanel"><div className="eyebrow">WEATHER SNAPSHOT</div><h3>{weather?.location||activeState}</h3>{weatherLoading?<p className="travelMuted">Loading forecast…</p>:weatherError?<p className="travelError">{weatherError}</p>:weather?<><strong className="travelTemperature">{Math.round(weather.current.temperature)}°C</strong><p>{weather.current.description}</p><small>Feels like {Math.round(weather.current.apparent_temperature)}°C · Wind {Math.round(weather.current.wind_speed)} km/h</small><div className="travelForecast">{weather.daily.slice(0,3).map((day)=><span key={day.date}>{day.date}<b>{Math.round(day.max)}° / {Math.round(day.min)}°</b></span>)}</div></>:<p className="travelMuted">Choose a state to view its weather.</p>}</div>
+        </div>
+      </section>
+      <section className="travelPlannerSection"><div className="travelSectionHeading"><div><div className="eyebrow">BUILD YOUR TRIP</div><h2>Simple itinerary & budget planner.</h2></div><p>Use cultural highlights to sketch a trip. Cost fields are editable estimates, not live quotes.</p></div>
+        <div className="travelPlannerGrid"><div className="travelItineraryCard"><label htmlFor="travel-days">Trip duration</label><select id="travel-days" value={tripDays} onChange={(event)=>setTripDays(event.target.value)}>{['1','2','3','5','7'].map((day)=><option key={day} value={day}>{day} {day==='1'?'day':'days'}</option>)}</select><h3>{tripDays}-day {chosenState.name} inspiration</h3><ol>{Array.from({length:Number(tripDays)},(_,index)=>{const themes=[['Explore heritage','Visit '+chosenState.heritage],['Taste local cuisine','Try '+chosenState.food],['Experience local culture','Discover '+chosenState.festival+' and '+chosenState.dance],['Meet the traditions','Learn about '+chosenState.languages],['Explore regional crafts','Explore '+chosenState.art]];const item=themes[index%themes.length];return <li key={index}><b>Day {index+1}: {item[0]}</b><span>{item[1]}</span></li>})}</ol><small>Suggested themes only. Confirm opening hours, local transport and travel times before departure.</small></div>
+          <div className="travelBudgetCard"><h3>Trip budget estimator</h3><p>Enter your expected total spend in INR.</p><div className="travelBudgetFields">{Object.entries({transport:'Transport',stay:'Stay',food:'Food',activities:'Activities',other:'Other'}).map(([key,label])=><label key={key}>{label}<input type="number" min="0" value={budget[key]} onChange={(event)=>setBudget((current)=>({...current,[key]:event.target.value}))}/></label>)}</div><div className="travelBudgetTotal"><span>Estimated total</span><strong>₹{budgetTotal.toLocaleString('en-IN')}</strong></div></div>
+        </div>
+      </section>
+      <div className="travelPhaseNote">Data transparency: nearby places are OpenStreetMap mapped features; weather is an Open-Meteo forecast; state culture comes from Indian Diversity's existing state data. Budget values are user-entered estimates. No hotel room availability, restaurant ratings, ticket prices, train/flight schedules or traffic data are invented. Dedicated bus, train, flight, bike and walking providers are not connected yet.</div>
     </main>
     <footer className="travelGuideFooter">Indian Diversity · Travel Guide · Plan thoughtfully, travel responsibly.</footer>
   </div>;
