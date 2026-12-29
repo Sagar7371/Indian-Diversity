@@ -50,15 +50,15 @@ test('Premium routes enforce membership and persist private account data through
   member.currentPeriodEnd=new Date(Date.now()+100000);
   const catalogue=await call('/catalog');
   assert.equal(catalogue.status,200);
-  assert.equal(catalogue.data.features.length,10);
+  assert.equal(catalogue.data.features.length,11);
   const {features,catalog,safety}=catalogue.data;
-  for(const f of features)if(!['safety','community'].includes(f.id))assert.ok(catalog[f.id].length>0,f.id);
+  for(const f of features)if(!['safety','community','passport'].includes(f.id))assert.ok(catalog[f.id].length>0,f.id);
   for(const f of features)assert.equal((await call('/activity','POST',{experience:f.id})).status,200,f.id);
   assert.equal((await call('/saved','PUT',{experience:'gems',itemId:'nonexistent',saved:true})).status,404);
   const gem=catalog.gems[0];
   assert.equal((await call('/saved','PUT',{experience:'gems',itemId:gem.id,saved:true})).status,200);
   assert.equal((await call('/state')).data.saved[0].title,gem.title);
-  assert.equal((await call('/state')).data.activity.length,10);
+  assert.equal((await call('/state')).data.activity.length,11);
   assert.equal((await call('/saved','PUT',{experience:'gems',itemId:gem.id,saved:false})).status,200);
   assert.equal((await call('/state')).data.saved.length,0);
   assert.equal((await call('/checklist','PUT',{items:['invalid']})).status,400);

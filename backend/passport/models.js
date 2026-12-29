@@ -1,0 +1,10 @@
+import mongoose from 'mongoose';
+const {Schema,model,models}=mongoose;
+const owner={type:Schema.Types.ObjectId,ref:'User',required:true,index:true};
+export const Passport=models.TravelPassport||model('TravelPassport',new Schema({userId:{...owner,unique:true},createdAt:{type:Date,default:Date.now}},{timestamps:true}));
+const visitSchema=new Schema({userId:owner,region:{type:String,required:true},date:{type:String,required:true},approximate:{type:Boolean,default:false},cities:[String],destinations:[String],placeIds:[String],notes:String,duration:Number,companions:String,favourite:String,checkedAt:Date,photoMime:String,photoData:{type:Buffer,select:false}},{timestamps:true});
+visitSchema.index({userId:1,date:-1});
+export const PassportVisit=models.PassportVisit||model('PassportVisit',visitSchema);
+const wishSchema=new Schema({userId:owner,region:{type:String,required:true},destination:{type:String,default:''},destinationKey:{type:String,default:''},priority:{type:String,default:'Normal'},date:String,notes:String},{timestamps:true});
+wishSchema.index({userId:1,region:1,destinationKey:1},{unique:true});
+export const PassportWish=models.PassportWish||model('PassportWish',wishSchema);

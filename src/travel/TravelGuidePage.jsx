@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link,useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpDown, CarFront, MapPin, Navigation, Route as RouteIcon, Clock3, Ruler, LoaderCircle } from 'lucide-react';
 import './travelGuide.css';
 import TripSharePanel from './TripSharePanel.jsx';
@@ -48,7 +48,8 @@ function LocationField({ label, value, onChange, selected, onSelect, placeholder
 }
 
 export default function TravelGuidePage() {
-  const [fromText,setFromText]=useState(''); const [toText,setToText]=useState('');
+  const location=useLocation();
+  const [fromText,setFromText]=useState(''); const [toText,setToText]=useState(()=>new URLSearchParams(location.search).get('destination')?.slice(0,120)||'');
   const [from,setFrom]=useState(null); const [to,setTo]=useState(null);
   const [travelDate,setTravelDate]=useState(''); const [mode,setMode]=useState('car');
   const [routeData,setRouteData]=useState(null); const [selectedRoute,setSelectedRoute]=useState(0);
@@ -220,3 +221,4 @@ export default function TravelGuidePage() {
     <footer className="travelGuideFooter">Indian Diversity · Travel Guide · Plan thoughtfully, travel responsibly.</footer>
   </div>;
 }
+

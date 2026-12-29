@@ -84,9 +84,10 @@ export const features = [
   {id:'community',title:'India Travel Community',description:'Share your stories, photographs and insights with other members.',imageQuery:'People travelling India cultural street travel',tag:'Connect',icon:'users'},
   {id:'then-now',title:'Then vs Now India',description:'Reveal historical photographs beside dated modern views.',imageQuery:'Qutb Minar Delhi historic architecture',tag:'Compare',icon:'history'},
   {id:'journeys',title:'Indian Journey Experiences',description:'Discover scenic routes and cultural circuits, one stop at a time.',imageQuery:'Darjeeling Himalayan Railway toy train scenery',tag:'Travel',icon:'route'},
-  {id:'artisans',title:'Meet the Local Artisans',description:'Discover authentic craft clusters and the skill behind every object.',imageQuery:'Raghurajpur Pattachitra traditional painting artisan',tag:'Learn',icon:'palette'}
+  {id:'artisans',title:'Meet the Local Artisans',description:'Discover authentic craft clusters and the skill behind every object.',imageQuery:'Raghurajpur Pattachitra traditional painting artisan',tag:'Learn',icon:'palette'},
+  {id:'passport',title:'Personal Travel Passport',description:'Collect unique digital stamps, track your journeys, unlock achievements, and complete your exploration of India.',imageQuery:'India landscape travel railway mountains',tag:'Collect',icon:'passport'}
 ];
-export const catalog = {heritage:monuments,audio:monuments,villages,gems,textiles,'then-now':comparisons,journeys,artisans,safety:[],community:[]};
+export const catalog = {heritage:monuments,audio:monuments,villages,gems,textiles,'then-now':comparisons,journeys,artisans,safety:[],community:[],passport:[]};
 export const checklist = [
   {id:'contacts',label:'Keep emergency contacts and offline copies of important documents'},
   {id:'weather',label:'Check official weather and disaster warnings before leaving'},

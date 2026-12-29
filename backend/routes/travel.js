@@ -5,6 +5,16 @@ const numberParam = (value) => Number.isFinite(Number(value)) ? Number(value) : 
 const validCoordinate = (value, min, max) => value !== null && value >= min && value <= max;
 let lastNominatimRequestAt = 0;
 let nominatimQueue = Promise.resolve();
+export function nominatimFetch(url) {
+  const lookup = nominatimQueue.then(async () => {
+    const wait = Math.max(0, 1100 - (Date.now() - lastNominatimRequestAt));
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    lastNominatimRequestAt = Date.now();
+    return fetch(url, { headers:{ 'User-Agent':'IndianDiversityTravelGuide/1.0 (public travel guide)', 'Accept-Language':'en-IN,en;q=0.8' }, signal:AbortSignal.timeout(10000) });
+  });
+  nominatimQueue = lookup.then(() => undefined, () => undefined);
+  return lookup;
+}
 
 travelRouter.get('/geocode', async (req, res) => {
   const query = String(req.query.q || '').trim();
@@ -12,14 +22,7 @@ travelRouter.get('/geocode', async (req, res) => {
   try {
     const url = new URL('https://nominatim.openstreetmap.org/search');
     url.search = new URLSearchParams({ q:query, format:'jsonv2', addressdetails:'1', limit:'6', countrycodes:'in' }).toString();
-    const lookup = nominatimQueue.then(async () => {
-      const wait = Math.max(0, 1100 - (Date.now() - lastNominatimRequestAt));
-      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-      lastNominatimRequestAt = Date.now();
-      return fetch(url, { headers:{ 'User-Agent':'IndianDiversityTravelGuide/1.0 (public travel guide)', 'Accept-Language':'en-IN,en;q=0.8' }, signal:AbortSignal.timeout(10000) });
-    });
-    nominatimQueue = lookup.then(() => undefined, () => undefined);
-    const response = await lookup;
+    const response = await nominatimFetch(url);
     if (!response.ok) return res.status(502).json({ success:false, error:'The location search provider is temporarily unavailable.' });
     const rows = await response.json();
     res.json({ success:true, results:rows.map((item)=>({ place_id:item.place_id, name:item.name || item.display_name.split(',')[0], display_name:item.display_name, lat:Number(item.lat), lon:Number(item.lon), type:item.type })).filter((item)=>Number.isFinite(item.lat)&&Number.isFinite(item.lon)) });
@@ -95,3 +98,4 @@ travelRouter.get('/places', async (req,res) => {
     res.json({success:true,provider:'OpenStreetMap / Overpass API',results:results.slice(0,40)});
   } catch {res.status(503).json({success:false,error:'Could not reach the nearby places service. Please try again.'});}
 });
+

@@ -6,7 +6,7 @@ export async function optionalAuth(req, _res, next) {
   if (!token) return next();
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(payload.sub).select('_id email name role publicMemberId');
+    req.user = await User.findById(payload.sub).select('_id email name role publicMemberId avatar');
   } catch { /* Expired/invalid tokens remain guest requests; protected routes reject separately. */ }
   next();
 }
@@ -28,3 +28,4 @@ export async function requireAdmin(req, res, next) {
     return res.status(401).json({ success: false, error: 'Admin session expired. Please sign in again.' });
   }
 }
+

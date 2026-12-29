@@ -66,7 +66,7 @@ app.post('/api/membership/webhook/razorpay', express.raw({ type:'application/jso
   }
 });
 app.use(express.json({ limit: '128kb' }));
-app.get('/api/health', (_req, res) => res.json({ success: true, service:'indian-diversity', membershipApiVersion:2, database: mongoose.connection.readyState === 1 ? 'connected' : 'not-configured' }));
+app.get('/api/health', (_req, res) => res.json({ success: true, service:'indian-diversity', membershipApiVersion:2, passportApiVersion:1, database: mongoose.connection.readyState === 1 ? 'connected' : 'not-configured' }));
 app.use('/api', publicContentRouter);
 app.use('/api/travel', rateLimit({ windowMs: 15 * 60 * 1000, limit: 45, standardHeaders: 'draft-8', legacyHeaders: false }), travelRouter);
 app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), adminRouter);

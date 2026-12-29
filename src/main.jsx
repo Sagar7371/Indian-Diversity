@@ -8,6 +8,7 @@ import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Cro
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
+import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
@@ -634,6 +635,7 @@ function StateDetailPage() {
             <h1>{state.name}</h1>
             <p>{state.tradition}</p>
             <button className="stateHeroExplore" type="button" onClick={() => document.getElementById('state-culture')?.scrollIntoView({behavior:'smooth'})}>Explore the culture <ArrowRight size={16}/></button>
+            {passportRegionId(state.name)&&<button className="stateHeroExplore" type="button" onClick={()=>navigate('/member?section=premium&experience=passport&record='+passportRegionId(state.name))}>Mark as visited · Premium <ArrowRight size={16}/></button>}
           </div>
         </section>
 
@@ -1475,6 +1477,7 @@ function App() {
                   <button className="primary" onClick={() => openState(activeMapState)}>
                     Open full details
                   </button>
+                  {passportRegionId(activeMapState.name)&&<button type="button" className="primary" onClick={()=>navigate('/member?section=premium&experience=passport&record='+passportRegionId(activeMapState.name))}>Mark as visited · Premium</button>}
                 </aside>
               </div>
             </section>

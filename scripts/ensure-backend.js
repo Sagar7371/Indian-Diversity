@@ -29,7 +29,7 @@ async function health() {
   } catch { return null; }
 }
 
-const isCurrent = (data) => data?.service === 'indian-diversity' && data.membershipApiVersion === 2;
+const isCurrent = (data) => data?.service === 'indian-diversity' && data.membershipApiVersion === 2 && data.passportApiVersion === 1;
 
 function launch(args, env = process.env) {
   const child = spawn(process.execPath, args, { cwd:projectRoot, stdio:'inherit', env });
@@ -38,7 +38,7 @@ function launch(args, env = process.env) {
   child.on('exit', (code, signal) => {
     if (!stopping) {
       console.error(`Development process stopped (${code ?? signal}).`);
-      stop(code ?? 1);
+      stop(code || 1);
     }
   });
   return child;

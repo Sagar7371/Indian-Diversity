@@ -318,6 +318,7 @@ export function MembershipCheckout() {
 export function MemberDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
+  const initialMemberUrl=React.useRef(location.pathname+location.search);
   const [data,setData] = useState(null);
   const [error,setError] = useState('');
   const [active,setActive] = useState(() => new URLSearchParams(location.search).get('section') === 'premium' ? 'Premium' : 'Overview');
@@ -329,8 +330,8 @@ export function MemberDashboard() {
   const [notice,setNotice] = useState('');
   useEffect(() => {
     const token = localStorage.getItem(accountTokenKey);
-    if (!token) { navigate('/membership/login', { state:{ from:'/member?section=premium' } }); return; }
-    request('/me').then((result) => { setData(result); setProfileForm({ name:result.user.name || '', languagePreference:'English', themePreference:'light' }); }).catch((requestError) => { setError(requestError.message); if (requestError.status === 401) navigate('/membership/login', { state:{ from:'/member?section=premium' } }); });
+    if (!token) { navigate('/membership/login', { state:{ from:initialMemberUrl.current } }); return; }
+    request('/me').then((result) => { setData(result); setProfileForm({ name:result.user.name || '', languagePreference:'English', themePreference:'light' }); }).catch((requestError) => { setError(requestError.message); if (requestError.status === 401) navigate('/membership/login', { state:{ from:initialMemberUrl.current } }); });
   }, [navigate]);
   useEffect(() => {
     if (active !== 'Premium' || !data?.premiumAccess) return;

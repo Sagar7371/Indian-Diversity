@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { passportRouter } from '../passport/router.js';
 import mongoose from 'mongoose';
 import multer from 'multer';
 import { z } from 'zod';
@@ -72,6 +73,7 @@ premiumRouter.use(async(req,res,next)=>{
   }catch(error){next(error);}
 });
 
+premiumRouter.use('/passport',passportRouter);
 premiumRouter.get('/catalog',(_req,res)=>ok(res,{features,catalog,safety,communityCategories}));
 premiumRouter.get('/state',run(async(req,res)=>{
   const s=await stateFor(req);
