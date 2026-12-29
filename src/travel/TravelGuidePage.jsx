@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpDown, CarFront, MapPin, Navigation, Route as RouteIcon, Clock3, Ruler, LoaderCircle } from 'lucide-react';
 import './travelGuide.css';
 import TripSharePanel from './TripSharePanel.jsx';
+import TransportOptionsPanel from './TransportOptionsPanel.jsx';
 import { states as culturalStates } from '../stateData.js';
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
@@ -160,6 +161,7 @@ export default function TravelGuidePage() {
             {selected?<><div className="travelRouteMetrics"><div className="travelMetric"><strong>{formatDistance(selected.distance)}</strong><span>Road distance</span></div><div className="travelMetric"><strong>{formatDuration(selected.duration)}</strong><span>Estimated drive</span></div></div><h4>Available routes ({routeData.routes.length})</h4><div className="travelAlternatives">{routeData.routes.map((route,index)=><button key={index} className={selectedRoute===index?'travelAlternative active':'travelAlternative'} type="button" onClick={()=>setSelectedRoute(index)}><span><strong>Route {index+1}</strong><small>{route.summary||'Road route'}</small></span><span><strong>{formatDistance(route.distance)}</strong><small>{formatDuration(route.duration)}</small></span></button>)}</div><div className="travelDirections"><h4>Turn-by-turn directions</h4><ol>{directions.map((step,index)=><li key={index}>{step.instruction} · {formatDistance(step.distance)}</li>)}</ol></div></>:<div className="travelModeNote">Distances and durations appear only after the routing provider returns a valid route. Traffic, closures and real-time conditions are not included in this estimate.</div>}
           </aside>
         </div>
+        <TransportOptionsPanel from={from} to={to} />
       </section>
       <section className="travelDiscoveryIntro">
         <div className="travelSectionHeading"><div><div className="eyebrow">DISCOVER INDIA</div><h2>Choose a state to explore.</h2></div><p>Destination ideas are connected to the same cultural state records used by Indian Diversity.</p></div>
