@@ -199,3 +199,16 @@
 .travelNearbyModalList strong{font-size:11px}
 .travelNearbyModalList small{font-size:9px;color:#7d8b8d;margin-top:3px;text-transform:capitalize}
 .travelNearbyModalList b{font-size:10px;color:#34756c;white-space:nowrap}
+
+/* Destination photo gallery */
+.travelPhotoGallery{margin:16px 0 18px}
+.travelPhotoGalleryMain{height:270px;overflow:hidden;border-radius:15px;background:#edf1ed}
+.travelPhotoGalleryMain img{display:block;width:100%;height:100%;object-fit:cover}
+.travelPhotoThumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 1px 3px}
+.travelPhotoThumbs button{flex:0 0 76px;width:76px;height:58px;padding:2px;border:2px solid transparent;border-radius:9px;background:#fff;overflow:hidden;cursor:pointer}
+.travelPhotoThumbs button.active{border-color:#347a70}
+.travelPhotoThumbs img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}
+.travelPhotoCredit,.travelPhotoState{font-size:10px;line-height:1.55;color:#788791;margin:7px 0}
+.travelPhotoCredit a{color:#2d746d;font-weight:800;text-decoration:none}
+.travelPhotoCredit a:hover{text-decoration:underline}
+@media(max-width:520px){.travelPhotoGalleryMain{height:210px}.travelPhotoThumbs button{flex-basis:68px;width:68px;height:52px}}
