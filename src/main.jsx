@@ -905,12 +905,19 @@ function App() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
   const [desktopPlaceholder, setDesktopPlaceholder] = useState('');
+  const [showAllIntroCards, setShowAllIntroCards] = useState(false);
   const desktopSearchRef = useRef(null);
+  const mobileSearchRef = useRef(null);
   useEffect(() => {
     if (!desktopSearchOpen) return;
     const frame = requestAnimationFrame(() => desktopSearchRef.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [desktopSearchOpen]);
+  useEffect(() => {
+    if (!mobileSearchOpen) return undefined;
+    const frame = requestAnimationFrame(() => mobileSearchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [mobileSearchOpen]);
   useEffect(() => {
     if (!desktopSearchOpen) {
       setDesktopPlaceholder('');
@@ -1286,16 +1293,14 @@ function App() {
         </div>
       </header>
 
-      {mobileSearchOpen && (
-        <div className="mobileSearchPanel">
+        <div className={`mobileSearchPanel ${mobileSearchOpen ? 'isOpen' : 'isClosed'}`} aria-hidden={!mobileSearchOpen}>
           <form className="mobileSearchForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
             <Search size={19} aria-hidden="true"/>
-            <input autoFocus value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
+            <input ref={mobileSearchRef} value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
             <button type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); }} aria-label="Close search"><X size={18}/></button>
           </form>
           {navSearch.trim() && <div className="mobileSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span>{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="globalSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="mobileSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
         </div>
-      )}
 
       {cultureMenuOpen && (
         <div className="cultureDrawerLayer" onClick={() => setCultureMenuOpen(false)}>
@@ -1456,7 +1461,7 @@ function App() {
                 </div>
               </div>
               <div className="homeIntroGrid">
-                {homeIntroSections.map(({ title, label, description, target, Icon }, index) => (
+                {homeIntroSections.slice(0, showAllIntroCards ? homeIntroSections.length : 4).map(({ title, label, description, target, Icon }, index) => (
                   <article className="homeIntroCard" key={title} role="button" tabIndex={0} onClick={() => navScroll(target)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') navScroll(target); }}>
                     <span className="homeIntroNumber" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                     <div className="homeIntroIcon"><Icon size={23} /></div>
@@ -1475,6 +1480,17 @@ function App() {
                     </button>
                   </article>
                 ))}
+              </div>
+              <div className="homeIntroMoreWrap">
+                <button
+                  className="homeIntroMore"
+                  type="button"
+                  onClick={() => setShowAllIntroCards((current) => !current)}
+                  aria-expanded={showAllIntroCards}
+                >
+                  {showAllIntroCards ? 'Show less' : 'View more'}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
               </div>
             </section>
 
