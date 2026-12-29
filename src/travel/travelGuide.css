@@ -125,3 +125,13 @@
 .travelRoadTripCard li button,.travelClearStops{border:1px solid #dbe5e0;border-radius:8px;background:#fff;color:#52746d;padding:5px 9px;font-size:10px}
 .travelClearStops{justify-self:start}
 @media(max-width:700px){.travelRoadTripCard{padding:15px}.travelPlaceFilters{gap:5px}.travelPlaceFilters button{padding:6px 8px}}
+
+.travelPlaceActions{display:flex;gap:12px;flex-wrap:wrap;margin:3px 0}
+.travelPlaceActions a{font-size:10px;font-weight:700;color:#2d746d;text-decoration:none}
+.travelPlaceActions a:hover{text-decoration:underline}
+.travelProviderPanel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px;border:1px solid #dfe7e2;border-radius:13px;background:#f7faf7;color:#31504e}
+.travelProviderPanel strong{font-size:12px}
+.travelProviderPanel p{flex-basis:100%;font-size:11px;color:#73828a;margin:0}
+.travelProviderPanel a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;background:#e8f2ee;color:#245e5a;font-size:11px;font-weight:800;text-decoration:none}
+.travelProviderPanel a:hover{background:#dcece5}
+@media(max-width:700px){.travelProviderPanel{align-items:stretch}.travelProviderPanel a{justify-content:center;flex:1 1 100%}}
