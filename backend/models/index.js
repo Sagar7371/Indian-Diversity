@@ -77,7 +77,7 @@ export const Membership = models.Membership || model('Membership', new Schema({
   currentPeriodStart: Date,
   currentPeriodEnd: Date,
   cancelAtPeriodEnd: { type: Boolean, default: false },
-  provider: { type: String, enum: ['none','razorpay'], default: 'none' },
+  provider: { type: String, enum: ['none','razorpay','promo'], default: 'none' },
   providerSubscriptionId: String,
   providerCustomerId: String
 }, { timestamps: true }));

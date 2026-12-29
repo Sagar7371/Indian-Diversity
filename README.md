@@ -28,3 +28,25 @@ The Bharat AI workspace is available from the main navigation or at `/bharat-ai`
 4. Start the API with `npm run server` in one terminal, and the frontend with `npm run dev` in a second terminal.
 
 Guest chat history is kept in the browser. Sign-in and account persistence require MongoDB and `JWT_SECRET`. AI tools require a configured provider key. The API exposes `POST /api/ai/chat`, `POST /api/ai/search`, `GET /api/ai/recommendations`, `POST /api/ai/analyze-image`, `POST /api/ai/generate-quiz`, `POST /api/ai/quiz/submit`, `POST /api/ai/explain`, `POST /api/ai/journey/start`, `POST /api/ai/journey/next`, `POST /api/ai/journey/explore`, `GET /api/ai/journey`, `POST /api/ai/compare`, and `POST /api/ai/story`. Authenticated conversation history is available at `/api/ai/conversations`. Image uploads are limited to 5 MB and JPG/PNG/WEBP. AI routes are rate-limited. In production, set `VITE_API_BASE_URL` to the deployed backend origin.
+
+## Premium promotional checkout and content
+
+- Select Premium and a monthly or yearly billing cycle. Enter `SAGAR1409` and click **Apply** (or **Activate Premium · ₹0**). Sign in if prompted; the pending checkout resumes automatically.
+- The Express membership checkout validates the code, records a ₹0 promotional redemption, and activates the signed-in user's membership in MongoDB. No Razorpay credentials are needed for this promotional checkout. Regular paid checkout still uses Razorpay.
+- Premium access lasts for the selected billing period. Redeeming again while Premium or Elite is already active does not shorten, extend, or downgrade the existing membership.
+- For future content, sign into the existing admin portal (`/admin`), open **Website Settings**, add the key `premium.content`, and enter a JSON array such as:
+
+```json
+[
+  {
+    "title": "Exclusive Heritage Guide",
+    "description": "Add the full premium content here.",
+    "url": "/museum"
+  }
+]
+```
+
+  The optional `url` must be an internal path or HTTPS link. Save website settings. Active Premium and Elite members will see the updated content in the **Premium** tab of their member dashboard. The content API requires a verified, active membership; use `[]` to clear the collection.
+- Deploy both the current frontend and backend, using the same configured membership database and JWT secret. The frontend's `VITE_API_BASE_URL` must point to the current backend origin (or remain unset for same-origin production routing). `GET /api/health` should report a connected database. If the checkout API is missing, redeploy the backend rather than trusting a frontend-only success state.
+
+Run the membership API regression test with `node --test tests/membership-promo.test.js`.
