@@ -171,6 +171,7 @@ export function MembershipCheckout() {
   const [coupon,setCoupon] = useState('');
   const [discount,setDiscount] = useState(0);
   const [promoCode,setPromoCode] = useState(false);
+  const [promoNotice,setPromoNotice] = useState('');
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [success,setSuccess] = useState(false);
@@ -207,9 +208,11 @@ export function MembershipCheckout() {
       setPromoCode(true);
       setDiscount(subtotal);
       setError('');
+      setPromoNotice('SAGAR1409 applied successfully. Premium access is free with this promotion.');
       return;
     }
     setPromoCode(false);
+    setPromoNotice('');
     try { const data = await request('/coupon/validate', { method:'POST', body:JSON.stringify({ code:coupon, planSlug:plan.slug, billingCycle:cycle }) }); setDiscount(data.discountAmount || 0); setError(''); } catch (requestError) { setDiscount(0); setError(requestError.message); }
   };
   const loadRazorpay = () => new Promise((resolve) => { if (window.Razorpay) return resolve(true); const script=document.createElement('script'); script.src='https://checkout.razorpay.com/v1/checkout.js'; script.onload=()=>resolve(true); script.onerror=()=>resolve(false); document.body.appendChild(script); });
@@ -252,8 +255,8 @@ export function MembershipCheckout() {
     } catch (requestError) { setError(requestError.message); }
     finally { setBusy(false); }
   };
-  if (success) return <main className="membershipCheckoutSuccess"><div><span><Check /></span><p>{promoCode ? 'PROMO CODE ACTIVATED' : 'PAYMENT SUCCESSFUL'}</p><h1>Welcome to {plan.name}</h1><p>{promoCode ? 'Code SAGAR1409 applied successfully. Your Premium membership is active at no charge (₹0 paid); no payment was collected.' : 'Your verified payment is complete and your membership is now active.'}</p><button type="button" onClick={() => navigate('/member')}>Open member dashboard <ArrowRight size={16} /></button></div></main>;
-  return <main className="membershipCheckout"><header><Link to="/membership"><ArrowLeft size={17} /> Membership plans</Link><span>SECURE CHECKOUT</span></header><section><div className="membershipCheckoutPlan"><span>YOUR SELECTION</span><h1>{plan.name}</h1><p>{plan.description}</p><div className="membershipBillingToggle"><button type="button" className={cycle === 'monthly' ? 'active' : ''} onClick={() => setCycle('monthly')}>Monthly</button><button type="button" className={cycle === 'yearly' ? 'active' : ''} onClick={() => setCycle('yearly')}>Yearly</button></div><ul>{plan.benefits?.slice(0,7).map((benefit) => <li key={benefit}><Check size={14} /> {benefit}</li>)}</ul></div><aside><span>ORDER SUMMARY</span><div><p>{plan.name}<b>{cycle === 'yearly' ? 'Yearly' : 'Monthly'}</b></p><p>Subtotal<b>₹{subtotal.toLocaleString('en-IN')}</b></p>{discount > 0 && <p>Coupon discount<em>-₹{discount.toLocaleString('en-IN')}</em></p>}<hr /><p className="total">Total<b>₹{total.toLocaleString('en-IN')}</b></p></div><label>Coupon code<div><input value={coupon} onChange={(event) => { setCoupon(event.target.value.toUpperCase()); setPromoCode(false); setDiscount(0); }} placeholder="Enter coupon" /><button type="button" onClick={validateCoupon}>Apply</button></div></label>{error && <p className="checkoutError">{error}</p>}<button className="checkoutPay" type="button" disabled={busy || (!promoCode && !total)} onClick={pay}>{busy ? 'Preparing secure payment…' : promoCode ? 'Complete Premium access' : `Pay ₹${total.toLocaleString('en-IN')}`} <LockKeyhole size={15} /></button><small>Taxes, if applicable, are shown before confirmation. Paid renewal is manual until provider subscription automation is configured.</small></aside></section></main>;
+  if (success) return <main className="membershipCheckoutSuccess"><div><span><Check /></span><p>{promoCode ? 'PREMIUM ACTIVATED SUCCESSFULLY' : 'PAYMENT SUCCESSFUL'}</p><h1>{promoCode ? 'Your Premium access is ready.' : `Welcome to ${plan.name}`}</h1><p>{promoCode ? 'SAGAR1409 has unlocked your Premium membership. ₹0 charged — no payment was collected.' : 'Your verified payment is complete and your membership is now active.'}</p><button type="button" onClick={() => navigate('/member')}>Enter Premium dashboard <ArrowRight size={16} /></button></div></main>;
+  return <main className="membershipCheckout"><header><Link to="/membership"><ArrowLeft size={17} /> Membership plans</Link><span>SECURE CHECKOUT</span></header><section><div className="membershipCheckoutPlan"><span>YOUR SELECTION</span><h1>{plan.name}</h1><p>{plan.description}</p><div className="membershipBillingToggle"><button type="button" className={cycle === 'monthly' ? 'active' : ''} onClick={() => setCycle('monthly')}>Monthly</button><button type="button" className={cycle === 'yearly' ? 'active' : ''} onClick={() => setCycle('yearly')}>Yearly</button></div><ul>{plan.benefits?.slice(0,7).map((benefit) => <li key={benefit}><Check size={14} /> {benefit}</li>)}</ul></div><aside><span>ORDER SUMMARY</span><div><p>{plan.name}<b>{cycle === 'yearly' ? 'Yearly' : 'Monthly'}</b></p><p>Subtotal<b>₹{subtotal.toLocaleString('en-IN')}</b></p>{discount > 0 && <p>Coupon discount<em>-₹{discount.toLocaleString('en-IN')}</em></p>}<hr /><p className="total">Total<b>₹{total.toLocaleString('en-IN')}</b></p></div><label>Coupon code<div><input value={coupon} onChange={(event) => { setCoupon(event.target.value.toUpperCase()); setPromoCode(false); setDiscount(0); }} placeholder="Enter coupon" /><button type="button" onClick={validateCoupon}>Apply</button></div></label>{promoNotice && <p className="checkoutPromoSuccess" role="status">{promoNotice}</p>}{error && <p className="checkoutError">{error}</p>}<button className="checkoutPay" type="button" disabled={busy || (!promoCode && !total)} onClick={pay}>{busy ? 'Activating Premium…' : promoCode ? 'Activate Premium · ₹0' : `Pay ₹${total.toLocaleString('en-IN')}`} <LockKeyhole size={15} /></button><small>Taxes, if applicable, are shown before confirmation. Paid renewal is manual until provider subscription automation is configured.</small></aside></section></main>;
 }
 
 export function MemberDashboard() {
