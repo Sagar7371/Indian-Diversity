@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 import './cardImage.css';
 
@@ -79,8 +79,25 @@ export default function CardImage({ keyword, title, stateName, alt, className = 
   const query = String(keyword || [title, stateName].filter(Boolean).join(' ')).trim();
   const [status, setStatus] = useState('loading');
   const [image, setImage] = useState(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const frameRef = useRef(null);
 
   useEffect(() => {
+    const node = frameRef.current;
+    if (!node) { setShouldLoad(true); return undefined; }
+    if (typeof IntersectionObserver === 'undefined') { setShouldLoad(true); return undefined; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '240px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoad) return undefined;
     let current = true;
     setStatus('loading');
     setImage(null);
@@ -92,10 +109,10 @@ export default function CardImage({ keyword, title, stateName, alt, className = 
       if (current) setStatus('empty');
     });
     return () => { current = false; };
-  }, [query]);
+  }, [query, shouldLoad]);
 
   return (
-    <div className={`cardImageFrame ${className}`} data-image-status={status}>
+    <div ref={frameRef} className={`cardImageFrame ${className}`} data-image-status={status}>
       {status === 'loading' && (
         <div className="cardImagePlaceholder isLoading" role="status" aria-label="Loading image">
           <span className="cardImageShimmer" />
