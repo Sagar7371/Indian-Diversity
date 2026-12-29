@@ -904,11 +904,27 @@ function App() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const [desktopPlaceholder, setDesktopPlaceholder] = useState('');
   const desktopSearchRef = useRef(null);
   useEffect(() => {
     if (!desktopSearchOpen) return;
     const frame = requestAnimationFrame(() => desktopSearchRef.current?.focus());
     return () => cancelAnimationFrame(frame);
+  }, [desktopSearchOpen]);
+  useEffect(() => {
+    if (!desktopSearchOpen) {
+      setDesktopPlaceholder('');
+      return undefined;
+    }
+    const text = 'Search anything...';
+    let index = 0;
+    setDesktopPlaceholder('');
+    const timer = window.setInterval(() => {
+      index += 1;
+      setDesktopPlaceholder(text.slice(0, index));
+      if (index >= text.length) window.clearInterval(timer);
+    }, 55);
+    return () => window.clearInterval(timer);
   }, [desktopSearchOpen]);
   const startVoiceSearch = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1209,7 +1225,7 @@ function App() {
                   setNavSearch('');
                 }
               }}
-              placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+              placeholder={desktopPlaceholder} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
               aria-label="Search Indian culture"
             />
             <button className="searchVoiceButton" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={21}/></button>
