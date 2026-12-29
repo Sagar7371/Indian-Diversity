@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, ExternalLink, Landmark, MapPinned } from 'lucide-react';
+import { ChevronDown, ChevronUp, Landmark, MapPinned } from 'lucide-react';
 import { jharkhandProfile } from '../jharkhandData.js';
 import './jharkhandCulture.css';
+import CardImage from '../components/CardImage.jsx';
 
 export default function JharkhandCultureSections() {
   const [expanded, setExpanded] = useState({});
@@ -34,7 +35,6 @@ export default function JharkhandCultureSections() {
             {section.cards.map((card, cardIndex) => {
               const key = `${section.name}-${cardIndex}`;
               const isOpen = Boolean(expanded[key]);
-              const commonsUrl = `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(card.image.searchKeyword)}&title=Special:MediaSearch&type=image`;
               return (
                 <article className={`jhCultureCard${isOpen ? ' isExpanded' : ''}`} key={card.title}>
                   <div className="jhCultureCardTop">
@@ -50,12 +50,7 @@ export default function JharkhandCultureSections() {
                         <strong>Key highlights</strong>
                         <ul>{card.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
                       </div>
-                      <a className="jhCultureImageSearch" href={commonsUrl} target="_blank" rel="noreferrer">
-                        <BookOpen size={15} />
-                        <span><b>Find an image on Wikimedia Commons</b><small>{card.image.searchKeyword}</small></span>
-                        <ExternalLink size={15} />
-                      </a>
-                      <span className="jhCultureImageAlt">Image description: {card.image.alt}</span>
+                      <CardImage className="jhCultureCardImage" keyword={card.image?.searchKeyword} title={card.title} stateName="Jharkhand" alt={card.image?.alt || card.title} />
                     </div>
                   )}
                   <button className="jhCultureToggle" type="button" onClick={() => toggle(key)} aria-expanded={isOpen}>
