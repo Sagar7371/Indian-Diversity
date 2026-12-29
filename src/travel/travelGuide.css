@@ -111,3 +111,17 @@
 .travelBudgetTotal strong{font-size:23px;color:#245e5a}
 @media(max-width:1000px){.travelDestinationGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.travelStateDetail{grid-template-columns:1fr 1fr}.travelWeatherPanel{grid-column:1/-1}.travelForecast{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.travelDestinationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.travelStateDetail,.travelPlannerGrid{grid-template-columns:1fr}.travelWeatherPanel{grid-column:auto}.travelDestinationCard{min-height:112px;padding:12px}.travelDestinationCard strong{font-size:16px}.travelStateCulture,.travelLivePanel,.travelWeatherPanel,.travelItineraryCard,.travelBudgetCard{padding:16px}}
+
+.travelPlaceFilters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.travelPlaceFilters button{border:1px solid #e0e8e3;background:#f7faf8;border-radius:20px;padding:6px 10px;font-size:10px;color:#657985}
+.travelPlaceFilters button.active{background:#e2f0eb;border-color:#75a99a;color:#245e5a}
+.travelPlaceList article button{justify-self:start;border:0;background:transparent;color:#28716c;padding:4px 0;font-size:10px;font-weight:700;cursor:pointer}
+.travelPlaceList article button:disabled{color:#9aa7a1;cursor:default}
+.travelRoadTripCard{display:grid;grid-template-columns:1fr;gap:10px;padding:20px;border:1px solid #dfe8e2;background:#f9fcfa;border-radius:16px;margin-bottom:16px}
+.travelRoadTripCard h3{font:600 20px 'Playfair Display',serif;color:#1b3447;margin:0}
+.travelRoadTripCard p{font-size:11px;color:#788791;margin:4px 0}
+.travelRoadTripCard ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.travelRoadTripCard li{font-size:12px;color:#45615e;display:flex;justify-content:space-between;gap:12px}
+.travelRoadTripCard li button,.travelClearStops{border:1px solid #dbe5e0;border-radius:8px;background:#fff;color:#52746d;padding:5px 9px;font-size:10px}
+.travelClearStops{justify-self:start}
+@media(max-width:700px){.travelRoadTripCard{padding:15px}.travelPlaceFilters{gap:5px}.travelPlaceFilters button{padding:6px 8px}}
