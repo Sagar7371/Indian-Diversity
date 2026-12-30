@@ -1018,13 +1018,10 @@ function App() {
       setShowPremiumPromo(false);
       return undefined;
     }
-    try {
-      if (sessionStorage.getItem('indian-diversity-premium-promo-dismissed') === '1') return undefined;
-      if (localStorage.getItem('indian-diversity-account-token') || sessionStorage.getItem('indian-diversity-account-token')) return undefined;
-    } catch {
-      // Storage may be unavailable; keep the timed invitation functional for this visit.
-    }
-    const timer = window.setTimeout(() => setShowPremiumPromo(true), 4500);
+    // Show the Premium invitation automatically on every fresh website load,
+    // just after the 3.2s branded splash screen. Do not require a click and
+    // do not suppress it because it was dismissed in an earlier visit.
+    const timer = window.setTimeout(() => setShowPremiumPromo(true), 3400);
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 
