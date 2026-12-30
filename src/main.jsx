@@ -997,6 +997,31 @@ function App() {
   const sectionHistoryRef = useRef([]);
   const activeSectionRef = useRef(location.state?.target || 'home');
   const navigate = useNavigate();
+  const [showPremiumPromo, setShowPremiumPromo] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setShowPremiumPromo(false);
+      return undefined;
+    }
+    try {
+      if (sessionStorage.getItem('indian-diversity-premium-promo-dismissed') === '1') return undefined;
+      if (localStorage.getItem('indian-diversity-account-token') || sessionStorage.getItem('indian-diversity-account-token')) return undefined;
+    } catch {
+      // Storage may be unavailable; keep the timed invitation functional for this visit.
+    }
+    const timer = window.setTimeout(() => setShowPremiumPromo(true), 4500);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
+
+  const dismissPremiumPromo = () => {
+    try {
+      sessionStorage.setItem('indian-diversity-premium-promo-dismissed', '1');
+    } catch {
+      // Dismissal still applies for the current render.
+    }
+    setShowPremiumPromo(false);
+  };
 
   useEffect(() => {
     const updateNavbar = () => setNavScrolled(window.scrollY > 32);
@@ -1225,6 +1250,28 @@ function App() {
 
   return (
     <div className={`${theme === 'dark' ? 'app theme-dark' : 'app theme-light'} ${activeView !== 'home' ? 'hasBackButton' : ''}`}>
+      {showPremiumPromo && (
+        <div className="premiumPromoBackdrop" role="presentation" onClick={dismissPremiumPromo}>
+          <section className="premiumPromoDialog" role="dialog" aria-modal="true" aria-labelledby="premiumPromoTitle" onClick={(event) => event.stopPropagation()}>
+            <button className="premiumPromoClose" type="button" onClick={dismissPremiumPromo} aria-label="Close premium offer"><X size={19} /></button>
+            <div className="premiumPromoGlow" aria-hidden="true" />
+            <div className="premiumPromoCrown"><Crown size={27} strokeWidth={1.8} /></div>
+            <span className="premiumPromoEyebrow"><Sparkles size={13} /> UNLOCK THE EXTRAORDINARY</span>
+            <h2 id="premiumPromoTitle">Experience India <em>Beyond the Ordinary.</em></h2>
+            <p>Go deeper with exclusive cultural journeys, premium experiences and your own member space.</p>
+            <div className="premiumPromoPerks">
+              <span><ShieldCheck size={15} /> Exclusive experiences</span>
+              <span><Trophy size={15} /> Premium member benefits</span>
+              <span><Sparkles size={15} /> More ways to explore</span>
+            </div>
+            <button className="premiumPromoCTA" type="button" onClick={() => { dismissPremiumPromo(); navigate('/membership'); }}>
+              Explore Premium <ArrowRight size={17} />
+            </button>
+            <button className="premiumPromoLater" type="button" onClick={dismissPremiumPromo}>Maybe later</button>
+            <small>Already a member? Sign in from the Premium page.</small>
+          </section>
+        </div>
+      )}
       <header className={`nav${navScrolled ? ' isScrolled' : ''}`}>
         <div className="brand" onClick={() => navScroll('home')}>
           <span className="brandMark">✦</span>
