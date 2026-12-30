@@ -21,6 +21,8 @@ import { travelRouter } from './routes/travel.js';
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
 
 const app = express();
+// Vercel forwards client IPs through proxy headers; trust the platform proxy so rate limiting can identify requests safely.
+app.set('trust proxy', 1);
 const port = Number(process.env.PORT || 5000);
 const database = createDatabaseConnector({ client: mongoose });
 const accountDatabase = requireDatabase(database);
