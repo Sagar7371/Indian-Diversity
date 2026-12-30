@@ -1359,7 +1359,7 @@ function App() {
               setMobileMenu(false);
               setCultureMenuOpen(false);
               setShowPremiumPromo(false);
-              navigate('/membership');
+              window.location.assign('/membership');
             }}
             aria-label="Open premium membership"
             title="Premium membership"
