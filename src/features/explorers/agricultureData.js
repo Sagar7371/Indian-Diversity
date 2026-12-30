@@ -1,4 +1,6 @@
 import {REGIONS,REGION} from './regions.js';
+import {RBI_CROPS,RBI_LAND,CROP_YEARS,RBI_SOURCES} from './rbiAgriculture.js';
+export {CROP_YEARS};
 // DES Agricultural Statistics at a Glance 2024, table 2.3(b) and 2.30.
 // Units: million hectares, million tonnes, kg/hectare, percent irrigated in 2022–23.
 const statsRows=`
@@ -19,10 +21,12 @@ const yieldExtra={
  an:[1938,1848],ap:[3301,3134],ar:[1656,1653],as:[2351,2374],ch:[4579,4966],ct:[2319,2281],dl:[3854,3860],ga:[2607,2710],gj:[2309,2320],hp:[2138,2392],jk:[2007,2074],jh:[1548,1436],kl:[3090,2731],mn:[1799,1923],ml:[2439,2334],mz:[1279,1618],nl:[1700,1692],or:[1777,1798],py:[3124,3001],sk:[1610,1577],tn:[3021,2839],tr:[3023,3023],ut:[2367,2532],
 };
 export function agStats(id,year='2023-24'){
- const row=stats[id],i=year==='2022-23'?0:3;return {area:row?.[i]??null,production:row?.[i+1]??null,yield:row?.[i+2]??yieldExtra[id]?.[i?1:0]??null,irrigation:year==='2022-23'?row?.[6]??null:null};
+ const idx=CROP_YEARS.indexOf(year),i=idx*3,row=RBI_CROPS[id],land=RBI_LAND[id],landIndex=idx*2;
+ const netSown=idx<2?land?.[landIndex]??null:null,netIrrigated=idx<2?land?.[landIndex+1]??null:null;
+ return {area:row?.[i]??null,production:row?.[i+1]??null,yield:row?.[i+2]??(idx<2?yieldExtra[id]?.[idx]:null)??null,irrigation:year==='2022-23'?stats[id]?.[6]??null:null,netSown,netIrrigated,landCoverage:netSown>0&&netIrrigated!=null?netIrrigated/netSown*100:null};
 }
 export const LAND={year:'2023-24',sown:138.992,irrigated:82.417};
-export const TRENDS=[['2015-16',251.54],['2016-17',275.11],['2017-18',285.01],['2018-19',285.21],['2019-20',297.50],['2020-21',310.74],['2021-22',315.62],['2022-23',329.69],['2023-24',332.29]];
+export const TRENDS=[['2015-16',251.54],['2016-17',275.11],['2017-18',285.01],['2018-19',285.21],['2019-20',297.50],['2020-21',310.74],['2021-22',315.62],['2022-23',329.69],['2023-24',332.2983],['2024-25',357.7322]];
 export const SOILS=[
  ['alluvial','Alluvial soil','Indo-Gangetic and river/delta plains','Rice, wheat, sugarcane, maize and jute','#e0b764'],
  ['black','Black soil','Deccan basaltic plateau','Cotton, soybean, pulses and sorghum','#9e87a6'],
@@ -104,6 +108,7 @@ export const STATE_SCHEMES={
 };
 const des='https://desagri.gov.in/wp-content/uploads/2025/11/Agricultural-Statistics-at-a-Glance-2024_%E0%A4%95%E0%A5%83%E0%A4%B7%E0%A4%BF-%E0%A4%B8%E0%A4%BE%E0%A4%82%E0%A4%96%E0%A5%8D%E0%A4%AF%E0%A4%BF%E0%A4%95%E0%A5%80-%E0%A4%8F%E0%A4%95-%E0%A4%9D%E0%A4%B2%E0%A4%95-2024.pdf';
 export const AG_SOURCES=[
+ ...RBI_SOURCES,
  ['DES — Agricultural Statistics at a Glance 2024, foodgrains table 2.3(b)',des+'#page=46'],
  ['DES — state-wise yield, table 2.30',des+'#page=110'],
  ['DES — Land Use Statistics 2024–25, net sown/irrigated area','https://desagri.gov.in/wp-content/uploads/2026/06/LUS-2024-25.pdf#page=98'],
