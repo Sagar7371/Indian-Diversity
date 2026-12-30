@@ -3824,67 +3824,77 @@ body {
 }
 
 .indiaSplash {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(255, 188, 95, .16), transparent 22%),
-    linear-gradient(145deg, #17283b 0%, #263d56 48%, #8b5d52 100%);
-  color: #fff;
-  transition: opacity .5s ease, visibility .5s ease, transform .5s ease;
+  --splash-gold:#e8c47c;
+  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:hidden;
+  isolation:isolate;background:#071321;color:#f8f1e4;
+  transition:opacity .65s cubic-bezier(.2,.7,.2,1),visibility .65s,transform .8s cubic-bezier(.2,.7,.2,1);
 }
-.indiaSplash.isLeaving { opacity: 0; visibility: hidden; transform: scale(1.025); pointer-events: none; }
-.indiaSplashGlow { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(70px); opacity: .22; animation: splashGlow 4s ease-in-out infinite alternate; }
-.glowOne { left: -120px; top: -100px; background: #ef8e62; }
-.glowTwo { right: -130px; bottom: -120px; background: #65b4b1; animation-delay: -2s; }
-.indiaSplashFrame { position: absolute; width: clamp(180px, 26vw, 330px); aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgba(255,255,255,.24); box-shadow: 0 24px 60px rgba(5,18,33,.36); opacity: .48; }
-.indiaSplashFrame img { display:block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.92) contrast(1.05); }
-.frameOne { left: clamp(-90px, 5vw, 80px); top: clamp(-60px, 8vh, 100px); border-radius: 50% 50% 22px 22px; transform: rotate(-8deg) scale(.9); animation: splashFrameLeft 3.2s ease-out both; }
-.frameTwo { right: clamp(-100px, 4vw, 70px); bottom: clamp(-90px, 4vh, 50px); border-radius: 22px 22px 50% 50%; transform: rotate(8deg) scale(.9); animation: splashFrameRight 3.2s ease-out both; }
-.indiaSplashMap { position: absolute; width: clamp(230px, 36vw, 480px); opacity: .09; transform: scale(.86); filter: invert(1) sepia(.15) saturate(.7); animation: splashMap 4s ease-out both, splashMapFloat 3s ease-in-out 1s infinite alternate; }
-.indiaSplashMap img { width: 100%; height: auto; }
-.indiaSplashBrand { position: relative; z-index: 2; width: min(720px, 88vw); text-align: center; animation: splashBrand 1.25s cubic-bezier(.2,.75,.2,1) both; }
-.indiaSplashMark { display: grid; width: 64px; height: 64px; margin: 0 auto 18px; place-items: center; border: 1px solid rgba(255,232,179,.55); border-radius: 50%; background: linear-gradient(135deg, rgba(248,190,91,.92), rgba(230,116,74,.82)); box-shadow: 0 0 0 9px rgba(255,255,255,.05), 0 16px 35px rgba(5,18,33,.32); color: #fff; font-size: 28px; animation: splashMark 2.4s ease-in-out infinite; }
-.indiaSplashBrand p { margin: 0 0 8px; color: #f2cf9a; font-size: 11px; font-weight: 800; letter-spacing: .42em; }
-.indiaSplashBrand h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(46px, 9vw, 92px); line-height: .96; letter-spacing: -.055em; text-shadow: 0 14px 34px rgba(7,23,40,.28); }
-.indiaSplashBrand h1 span { display: block; color: #f1c67c; font-size: .54em; font-family: 'DM Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-.indiaSplashTagline { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; color: rgba(255,247,226,.78); font-size: clamp(9px, 1.8vw, 12px); font-weight: 800; letter-spacing: .18em; }
-.indiaSplashTagline i { display: block; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #f2cf9a); }
-.indiaSplashTagline i:last-child { transform: rotate(180deg); }
-.indiaSplashProgress { position: absolute; z-index: 3; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); width: min(280px, 58vw); height: 3px; overflow: hidden; border-radius: 999px; transform: translateX(-50%); background: rgba(255,255,255,.13); }
-.indiaSplashProgress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ef9a61, #f3d18e, #75b8ad); transform-origin: left; animation: splashProgress 3s .1s linear both; }
-
-@keyframes splashBrand { 0% { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
-@keyframes splashMark { 0%,100% { transform: rotate(-5deg) scale(1); box-shadow: 0 0 0 8px rgba(255,255,255,.05), 0 16px 35px rgba(5,18,33,.32); } 50% { transform: rotate(5deg) scale(1.07); box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 18px 42px rgba(5,18,33,.38); } }
-@keyframes splashProgress { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-@keyframes splashMap { 0% { opacity: 0; transform: scale(.72) rotate(-4deg); } 100% { opacity: .09; transform: scale(.86) rotate(0); } }
-@keyframes splashMapFloat { to { transform: scale(.86) translateY(-8px); } }
-@keyframes splashFrameLeft { 0% { opacity: 0; transform: rotate(-14deg) translate(-35px,-20px) scale(.82); } 100% { opacity: .23; transform: rotate(-8deg) translate(0,0) scale(.9); } }
-@keyframes splashFrameRight { 0% { opacity: 0; transform: rotate(14deg) translate(35px,20px) scale(.82); } 100% { opacity: .23; transform: rotate(8deg) translate(0,0) scale(.9); } }
-@keyframes splashGlow { to { transform: translate(40px,25px) scale(1.18); } }
-
-@media (max-width: 640px) {
-  .indiaSplashFrame { width: 190px; opacity: .38; }
-  .frameOne { left: -105px; top: -20px; }
-  .frameTwo { right: -115px; bottom: 30px; }
-  .indiaSplashMap { width: 300px; }
-  .indiaSplashMark { width: 56px; height: 56px; margin-bottom: 16px; font-size: 24px; }
-  .indiaSplashBrand h1 { font-size: clamp(42px, 14vw, 64px); }
-  .indiaSplashTagline { letter-spacing: .12em; }
-  .indiaSplashTagline i { width: 18px; }
+.indiaSplash::before,.indiaSplash::after{content:"";position:absolute;inset:-25%;pointer-events:none}
+.indiaSplash::before{z-index:-3;background:radial-gradient(ellipse at 50% 46%,rgba(202,151,75,.2),transparent 28%),radial-gradient(ellipse at 18% 80%,rgba(22,112,119,.16),transparent 34%),radial-gradient(ellipse at 88% 16%,rgba(212,165,93,.12),transparent 30%);animation:splashAmbient 14s ease-in-out infinite alternate}
+.indiaSplash::after{z-index:-2;opacity:.22;background:repeating-linear-gradient(112deg,transparent 0 9%,rgba(230,193,125,.08) 9.1%,transparent 9.25% 20%);mask-image:radial-gradient(ellipse at center,#000,transparent 72%);animation:splashRays 18s linear infinite}
+.indiaSplash.isLeaving{opacity:0;visibility:hidden;transform:scale(1.035);pointer-events:none}
+.indiaSplashAtmosphere{position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,rgba(4,13,25,.2),transparent 48%,rgba(5,25,35,.28));}
+.indiaSplashGlow{position:absolute;width:clamp(250px,35vw,500px);aspect-ratio:1;border-radius:50%;filter:blur(85px);opacity:.2;animation:splashGlow 9s ease-in-out infinite alternate;pointer-events:none}
+.glowOne{left:-14%;top:-24%;background:#c99b58}.glowTwo{right:-15%;bottom:-28%;background:#167e83;animation-delay:-4s}
+.indiaSplashParticles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.indiaSplashParticles i{position:absolute;left:calc((var(--particle-index)*37 + 8)% 100);top:calc((var(--particle-index)*53 + 5)% 100);width:calc(2px + (var(--particle-index)% 3)*1px);height:calc(2px + (var(--particle-index)% 3)*1px);border-radius:50%;background:#f1d18e;box-shadow:0 0 9px 2px rgba(236,192,111,.48);opacity:.25;animation:splashDust calc(7s + (var(--particle-index)% 5)*2s) ease-in-out infinite alternate;animation-delay:calc(var(--particle-index)*-.43s)}
+.indiaSplashFrame{position:absolute;width:clamp(165px,22vw,300px);aspect-ratio:4/5;overflow:hidden;border:1px solid rgba(231,197,132,.38);background:rgba(255,255,255,.04);box-shadow:0 28px 80px rgba(0,0,0,.48),0 0 30px rgba(211,169,91,.1);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:.62}
+.indiaSplashFrame::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(232,196,124,.14),transparent 38%,rgba(5,21,32,.2));pointer-events:none}
+.indiaSplashFrame img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.08)}
+.frameOne{left:clamp(-90px,6vw,90px);top:clamp(-65px,8vh,100px);border-radius:48% 48% 18px 18px;transform:perspective(900px) rotateY(13deg) rotate(-7deg);animation:splashFrameLeft 1.6s cubic-bezier(.2,.7,.2,1) both,splashFloat 7s ease-in-out 1.6s infinite}
+.frameTwo{right:clamp(-95px,5vw,80px);bottom:clamp(-90px,5vh,60px);border-radius:18px 18px 48% 48%;transform:perspective(900px) rotateY(-13deg) rotate(7deg);animation:splashFrameRight 1.7s cubic-bezier(.2,.7,.2,1) both,splashFloat 8s ease-in-out 1.7s infinite reverse}
+.indiaSplashMap{position:absolute;width:clamp(300px,43vw,590px);height:auto;opacity:.19;filter:drop-shadow(0 0 10px rgba(224,181,99,.24));transform:translateY(-1%);animation:splashMapReveal 2.1s ease-out both}
+.indiaSplashMap svg{display:block;width:100%;height:auto;overflow:visible}
+.indiaSplashMapPaths path{fill:rgba(206,164,91,.035);stroke:url(#splashIndiaGold);stroke-width:1.3;stroke-linejoin:round;stroke-dasharray:1100;stroke-dashoffset:1100;vector-effect:non-scaling-stroke;filter:url(#splashIndiaGlow);animation:splashMapDraw 2.7s cubic-bezier(.45,0,.25,1) forwards}
+.indiaSplashMapPaths path:nth-child(3n){animation-delay:.12s}
+.indiaSplashMapPoints{fill:#f8d995;filter:url(#splashIndiaGlow);opacity:0;animation:splashPoints 1s 2.5s ease-out forwards}
+.indiaSplashMapPoints circle{animation:splashPointPulse 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.indiaSplashBrand{position:relative;z-index:3;width:min(760px,90vw);text-align:center;animation:splashBrand 1.1s .25s cubic-bezier(.2,.75,.2,1) both}
+.indiaSplashMark{display:grid;width:62px;height:62px;margin:0 auto 19px;place-items:center;border:1px solid rgba(239,211,156,.68);border-radius:50%;background:linear-gradient(145deg,rgba(219,176,99,.26),rgba(25,74,79,.32));box-shadow:0 0 0 8px rgba(227,192,125,.035),0 0 38px rgba(226,183,101,.2),inset 0 0 22px rgba(230,197,137,.1);color:#f6dca7;font-size:27px;animation:splashMark 5s ease-in-out infinite}
+.indiaSplashBrand p{margin:0 0 10px;color:#e8c98e;font-size:10px;font-weight:700;letter-spacing:.48em;animation:splashEyebrow 1s .55s both}
+.indiaSplashBrand h1{display:grid;gap:4px;margin:0;font-family:'Playfair Display',Georgia,serif;font-size:clamp(54px,9.4vw,112px);line-height:.9;letter-spacing:-.045em;text-shadow:0 14px 42px rgba(0,0,0,.42)}
+.indiaSplashBrand h1 span{display:block;color:#f0d29a;font:600 .27em 'DM Sans',sans-serif;letter-spacing:.46em;text-indent:.46em}
+.indiaSplashBrand h1 em{font-style:normal;background:linear-gradient(105deg,#fff1cc 5%,#d5a85b 35%,#f8e7bd 58%,#9edbd4 88%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:splashTextShine 5s linear infinite,splashTitleReveal 1.2s .8s both}
+.indiaSplashTagline{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:25px;color:rgba(247,239,221,.8);font-size:10px;font-weight:700;letter-spacing:.22em;animation:splashTagline .9s 1.35s both}
+.indiaSplashTagline i{width:clamp(18px,4vw,42px);height:1px;background:linear-gradient(90deg,transparent,#d9b56e)}
+.indiaSplashTagline i:last-child{transform:rotate(180deg)}
+.indiaSplashLoading{position:absolute;z-index:5;left:50%;bottom:max(30px,env(safe-area-inset-bottom));width:min(320px,64vw);transform:translateX(-50%)}
+.indiaSplashLoadingLabel{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:rgba(241,224,190,.76);font:700 9px 'DM Sans',sans-serif;letter-spacing:.2em}
+.indiaSplashLoadingLabel strong{color:#e9d29e;font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.indiaSplashProgress{height:2px;overflow:hidden;border-radius:999px;background:rgba(238,230,212,.17);box-shadow:0 0 14px rgba(221,181,107,.1)}
+.indiaSplashProgress span{display:block;width:100%;height:100%;border-radius:inherit;transform:scaleX(.12);transform-origin:left;background:linear-gradient(90deg,#c18d43 0%,#f2d69a 48%,#6ccbc5 100%);box-shadow:0 0 12px rgba(232,196,124,.65);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes splashAmbient{to{transform:translate3d(2%,1%,0) scale(1.05);filter:hue-rotate(12deg)}}
+@keyframes splashRays{to{transform:rotate(10deg) translateX(2%)}}
+@keyframes splashGlow{to{transform:translate3d(35px,24px,0) scale(1.16);opacity:.3}}
+@keyframes splashDust{to{transform:translate3d(18px,-35px,0);opacity:.75}}
+@keyframes splashFloat{0%,100%{translate:0 0}50%{translate:0 -15px}}
+@keyframes splashFrameLeft{from{opacity:0;translate:-35px 15px;rotate:-7deg}to{opacity:.62;translate:0 0;rotate:-7deg}}
+@keyframes splashFrameRight{from{opacity:0;translate:35px -15px;rotate:7deg}to{opacity:.62;translate:0 0;rotate:7deg}}
+@keyframes splashMapReveal{from{opacity:0;scale:.92}to{opacity:.19;scale:1}}
+@keyframes splashMapDraw{to{stroke-dashoffset:0}}
+@keyframes splashPoints{to{opacity:.95}}
+@keyframes splashPointPulse{to{opacity:.38;scale:1.7}}
+@keyframes splashBrand{from{opacity:0;translate:0 24px;filter:blur(8px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes splashMark{50%{transform:rotate(8deg) scale(1.06);box-shadow:0 0 0 14px rgba(227,192,125,.025),0 0 48px rgba(226,183,101,.34)}}
+@keyframes splashEyebrow{from{opacity:0;letter-spacing:.8em}to{opacity:1;letter-spacing:.48em}}
+@keyframes splashTitleReveal{from{opacity:0;clip-path:inset(0 100% 0 0);filter:blur(8px)}to{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0)}}
+@keyframes splashTextShine{to{background-position:220% center}}
+@keyframes splashTagline{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(max-width:640px){
+  .indiaSplashFrame{width:clamp(125px,35vw,175px);opacity:.34}
+  .frameOne{left:-92px;top:-12px}.frameTwo{right:-95px;bottom:72px}
+  .indiaSplashMap{width:min(86vw,370px);opacity:.13}
+  .indiaSplashBrand{width:94vw}
+  .indiaSplashMark{width:52px;height:52px;margin-bottom:17px;font-size:23px}
+  .indiaSplashBrand h1{font-size:clamp(47px,14vw,72px)}
+  .indiaSplashBrand h1 span{font-size:.25em;letter-spacing:.35em}
+  .indiaSplashTagline{gap:8px;margin-top:20px;font-size:8px;letter-spacing:.14em}
+  .indiaSplashLoading{width:min(280px,72vw);bottom:max(24px,env(safe-area-inset-bottom))}
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .indiaSplash, .indiaSplash *, .indiaSplash *::before, .indiaSplash *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-  .indiaSplashProgress span { animation-duration: 1s !important; }
+@media(prefers-reduced-motion:reduce){
+  .indiaSplash,.indiaSplash *,.indiaSplash *::before,.indiaSplash *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  .indiaSplashProgress span{transition:none}
 }
-
 
 /* Full-bleed hero: fill the space between the navbar and the marquee. */
 .hero {
