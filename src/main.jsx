@@ -941,6 +941,10 @@ function RefreshHomeRedirect() {
 
 function App() {
   const location = useLocation();
+  useEffect(() => {
+    // The splash is released only after the real route has mounted.
+    window.dispatchEvent(new Event('india-app-ready'));
+  }, []);
   const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 0);
   const [, setCmsRevision] = useState(0);
   useEffect(() => {
@@ -2784,6 +2788,11 @@ function SearchResultsPage() {
 function Root() {
   const [splashVisible, setSplashVisible] = useState(true);
   const [splashLeaving, setSplashLeaving] = useState(false);
+  const [loadedAssets, setLoadedAssets] = useState(0);
+  const [appReady, setAppReady] = useState(false);
+  const [minimumIntroComplete, setMinimumIntroComplete] = useState(false);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const splashProgress = appReady ? 100 : Math.min(92, 12 + loadedAssets * 22);
 
   useEffect(() => {
     document.body.classList.toggle('indiaSplashActive', splashVisible);
@@ -2791,32 +2800,65 @@ function Root() {
   }, [splashVisible]);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reducedMotion ? 900 : 3200;
-    const leavingTimer = window.setTimeout(() => setSplashLeaving(true), duration - 500);
-    const finishTimer = window.setTimeout(() => setSplashVisible(false), duration);
+    const finishAsset = () => setLoadedAssets((count) => Math.min(2, count + 1));
+    const handleAppReady = () => setAppReady(true);
+    window.addEventListener('india-app-ready', handleAppReady);
+    const minimumTimer = window.setTimeout(() => setMinimumIntroComplete(true), reducedMotion ? 250 : 2100);
     return () => {
-      window.clearTimeout(leavingTimer);
-      window.clearTimeout(finishTimer);
+      window.removeEventListener('india-app-ready', handleAppReady);
+      window.clearTimeout(minimumTimer);
     };
-  }, []);
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    if (!appReady || !minimumIntroComplete) return undefined;
+    setSplashLeaving(true);
+    const finishTimer = window.setTimeout(() => setSplashVisible(false), reducedMotion ? 30 : 650);
+    return () => window.clearTimeout(finishTimer);
+  }, [appReady, minimumIntroComplete, reducedMotion]);
 
   return (
     <>
       {splashVisible && (
         <div className={`indiaSplash${splashLeaving ? ' isLeaving' : ''}`} role="status" aria-live="polite" aria-label="Loading Indian Diversity">
+          <div className="indiaSplashAtmosphere" aria-hidden="true" />
           <div className="indiaSplashGlow glowOne" />
           <div className="indiaSplashGlow glowTwo" />
-          <div className="indiaSplashFrame frameOne"><img src={oneIndiaHero} alt="" /></div>
-          <div className="indiaSplashFrame frameTwo"><img src={indianDiversityHero} alt="" /></div>
-          <div className="indiaSplashMap"><img src="/india-map.svg" alt="" /></div>
+          <div className="indiaSplashParticles" aria-hidden="true">
+            {Array.from({ length: reducedMotion ? 8 : 24 }, (_, index) => <i key={index} style={{ '--particle-index': index }} />)}
+          </div>
+          <div className="indiaSplashFrame frameOne"><img src={oneIndiaHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
+          <div className="indiaSplashFrame frameTwo"><img src={indianDiversityHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
+          <div className="indiaSplashMap" aria-hidden="true">
+            <svg viewBox={indiaMap.viewBox} focusable="false">
+              <defs>
+                <linearGradient id="splashIndiaGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#f8e2a8" />
+                  <stop offset="55%" stopColor="#d9a84f" />
+                  <stop offset="100%" stopColor="#72d5cf" />
+                </linearGradient>
+                <filter id="splashIndiaGlow"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+              </defs>
+              <g className="indiaSplashMapPaths">
+                {indiaMap.locations.map((location) => <path key={location.id} d={location.path} />)}
+              </g>
+              <g className="indiaSplashMapPoints">
+                <circle cx="43%" cy="31%" r="2.2" /><circle cx="53%" cy="42%" r="2.4" />
+                <circle cx="61%" cy="49%" r="2" /><circle cx="48%" cy="59%" r="2.2" />
+                <circle cx="42%" cy="72%" r="2" /><circle cx="55%" cy="81%" r="2.1" />
+              </g>
+            </svg>
+          </div>
           <div className="indiaSplashBrand">
             <span className="indiaSplashMark">✦</span>
             <p>WELCOME TO</p>
-            <h1><span>Indian</span> Diversity</h1>
+            <h1><span>INDIAN</span><em>Diversity</em></h1>
             <div className="indiaSplashTagline"><i /> MANY VOICES · ONE INDIA <i /></div>
           </div>
-          <div className="indiaSplashProgress"><span /></div>
+          <div className="indiaSplashLoading">
+            <div className="indiaSplashLoadingLabel"><span>DISCOVERING INDIA</span><strong>{splashProgress}%</strong></div>
+            <div className="indiaSplashProgress"><span style={{ transform: `scaleX(${splashProgress / 100})` }} /></div>
+          </div>
         </div>
       )}
       <BrowserRouter>
