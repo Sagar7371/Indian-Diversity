@@ -2785,6 +2785,14 @@ function SearchResultsPage() {
   );
 }
 
+function SplashRouteReadiness() {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname !== '/') window.dispatchEvent(new Event('india-app-ready'));
+  }, [location.pathname]);
+  return null;
+}
+
 function Root() {
   const [splashVisible, setSplashVisible] = useState(true);
   const [splashLeaving, setSplashLeaving] = useState(false);
@@ -2825,7 +2833,7 @@ function Root() {
           <div className="indiaSplashGlow glowOne" />
           <div className="indiaSplashGlow glowTwo" />
           <div className="indiaSplashParticles" aria-hidden="true">
-            {Array.from({ length: reducedMotion ? 8 : 24 }, (_, index) => <i key={index} style={{ '--particle-index': index }} />)}
+            {Array.from({ length: reducedMotion ? 8 : 24 }, (_, index) => <i key={index} style={{ '--particle-index': index, '--particle-x': `${(index * 37 + 8) % 100}%`, '--particle-y': `${(index * 53 + 5) % 100}%`, '--particle-size': `${2 + (index % 3)}px` }} />)}
           </div>
           <div className="indiaSplashFrame frameOne"><img src={oneIndiaHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
           <div className="indiaSplashFrame frameTwo"><img src={indianDiversityHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
@@ -2840,7 +2848,7 @@ function Root() {
                 <filter id="splashIndiaGlow"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
               </defs>
               <g className="indiaSplashMapPaths">
-                {indiaMap.locations.map((location) => <path key={location.id} d={location.path} />)}
+                {indiaMap.locations.map((location) => <path key={location.id} d={location.path} pathLength="1000" />)}
               </g>
               <g className="indiaSplashMapPoints">
                 <circle cx="43%" cy="31%" r="2.2" /><circle cx="53%" cy="42%" r="2.4" />
