@@ -127,7 +127,6 @@ export function MembershipAuth() {
           sessionStorage.setItem(accountTokenKey, data.token);
           sessionStorage.setItem('bharat-ai-token', data.token);
           localStorage.removeItem(accountTokenKey);
-        sessionStorage.removeItem(accountTokenKey);
           localStorage.removeItem('bharat-ai-token');
         }
         navigate(location.state?.from || '/member');
@@ -277,6 +276,9 @@ export function MembershipCheckout() {
     } catch (requestError) {
       if (requestError.status === 401) {
         localStorage.removeItem(accountTokenKey);
+        sessionStorage.removeItem(accountTokenKey);
+        localStorage.removeItem('bharat-ai-token');
+        sessionStorage.removeItem('bharat-ai-token');
         signIn(action, normalized, billingCycle);
       } else {
         setAppliedCoupon(null);
