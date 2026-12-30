@@ -7,12 +7,15 @@ import './indiaSplash.css';
 const HOME_ARTWORK = '/india-in-many-voices.png';
 const HERITAGE_IMAGES = ['/splash-one-india.webp', '/splash-indian-diversity.webp'];
 const EXIT_DURATION = 400;
-// These only back up the CSS animation-end events, not loading readiness.
+// Cinematic timing is independent of the actual loading milestones.
 const MAP_STAGE_DURATION = 3200;
-const BRAND_STAGE_DURATION = 2700;
+const BRAND_STAGE_DURATION = 2800;
+// Animate the displayed meter toward measured readiness at a steady speed.
+// This is presentation only: it can never overtake actual loading progress.
+const PROGRESS_MS_PER_PERCENT = 18;
+const PROGRESS_COMPLETE_HOLD = 220;
 const STAGE_FALLBACK_GRACE = 150;
 const MAP_SEQUENCE_FALLBACK = MAP_STAGE_DURATION + STAGE_FALLBACK_GRACE;
-const BRAND_SEQUENCE_FALLBACK = BRAND_STAGE_DURATION + STAGE_FALLBACK_GRACE;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 // Fixed, deterministic positions: no render-time randomness, animation loops,
@@ -199,13 +202,14 @@ export function useInitialSplash() {
   // cached loads, 100% means ready; the map and wordmark finish their short
   // presentation, or the user can skip it immediately. Never fake progress.
   const advanceMap = useCallback(() => setStage((current) => current === 'map' ? 'brand' : current), []);
+  const advanceBrand = useCallback(() => setStage((current) => current === 'brand' ? 'progress' : current), []);
   const finishSequence = useCallback(() => setStage('done'), []);
   useEffect(() => {
-    if (stage === 'done') return undefined;
-    const timer = window.setTimeout(stage === 'map' ? advanceMap : finishSequence,
-      stage === 'map' ? MAP_SEQUENCE_FALLBACK : BRAND_SEQUENCE_FALLBACK);
+    if (stage !== 'map' && stage !== 'brand') return undefined;
+    const timer = window.setTimeout(stage === 'map' ? advanceMap : advanceBrand,
+      stage === 'map' ? MAP_SEQUENCE_FALLBACK : BRAND_STAGE_DURATION);
     return () => window.clearTimeout(timer);
-  }, [stage, advanceMap, finishSequence]);
+  }, [stage, advanceMap, advanceBrand]);
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const onChange = (event) => { if (event.matches) finishSequence(); };
@@ -240,13 +244,57 @@ export function InitialRouteCommit({ onCommit, children }) {
   return children;
 }
 
+// Keep the visually animated percentage local to the meter: the map,
+// particles and underlying application do not rerender on each animation frame.
+function SplashProgress({ progress, stage, phase, onComplete }) {
+  const [presented, setPresented] = useState(0);
+  const displayed = useRef(0);
+
+  useEffect(() => {
+    if (stage !== 'progress' || progress <= displayed.current) return undefined;
+    const startValue = displayed.current;
+    const duration = (progress - startValue) * PROGRESS_MS_PER_PERCENT;
+    let startedAt;
+    let frame;
+    const tick = (timestamp) => {
+      if (startedAt === undefined) startedAt = timestamp;
+      const fraction = Math.min(1, (timestamp - startedAt) / duration);
+      const nextValue = Math.min(progress, Math.floor(startValue + (progress - startValue) * fraction));
+      if (nextValue !== displayed.current) {
+        displayed.current = nextValue;
+        setPresented(nextValue);
+      }
+      if (fraction < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [stage, progress]);
+
+  useEffect(() => {
+    if (stage !== 'progress' || progress !== 100 || presented !== 100) return undefined;
+    const timer = window.setTimeout(onComplete, PROGRESS_COMPLETE_HOLD);
+    return () => window.clearTimeout(timer);
+  }, [stage, progress, presented, onComplete]);
+
+  const value = stage === 'done' ? progress : presented;
+  return (
+    <div className="indiaSplashProgress">
+      <span className="indiaSplashPercent" aria-hidden="true">{value}%</span>
+      <div className="indiaSplashTrack" role="progressbar" aria-label="Loading Indian Diversity" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={phase}>
+        <span className="indiaSplashFill" style={{ '--progress': value / 100 }} />
+      </div>
+      <span className="indiaSplashProgressLabel" aria-hidden="true">{progress === 100 ? 'READY TO EXPLORE' : 'DISCOVERING INDIA'}</span>
+    </div>
+  );
+}
+
 export default function IndiaSplash({ progress, leaving, stage, onMapComplete, onSequenceComplete, onExited }) {
   const phase = progress === 100 ? 'Ready to explore' : progress === 67 ? 'Preparing the opening view' : 'Opening the explorer';
   return (
     <div
-      className={`indiaSplash${stage !== 'map' ? ' isBrandStage' : ''}${leaving ? ' isLeaving' : ''}`}
+      className={`indiaSplash${stage !== 'map' ? ' isBrandStage' : ''}${stage === 'progress' || stage === 'done' ? ' isProgressStage' : ''}${leaving ? ' isLeaving' : ''}`}
       aria-label="Loading Indian Diversity"
-      style={{ '--map-stage-duration': `${MAP_STAGE_DURATION}ms`, '--brand-stage-duration': `${BRAND_STAGE_DURATION}ms` }}
+      style={{ '--map-stage-duration': `${MAP_STAGE_DURATION}ms` }}
       onTransitionEnd={(event) => {
         if (leaving && event.target === event.currentTarget && event.propertyName === 'opacity') onExited();
       }}
@@ -280,15 +328,7 @@ export default function IndiaSplash({ progress, leaving, stage, onMapComplete, o
         </h1>
         <div className="indiaSplashTagline"><i aria-hidden="true" /> MANY VOICES · ONE INDIA <i aria-hidden="true" /></div>
       </div>
-      <div className="indiaSplashProgress" onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.animationName === 'introProgressAppear') onSequenceComplete();
-      }}>
-        <span className="indiaSplashPercent" aria-hidden="true">{progress}%</span>
-        <div className="indiaSplashTrack" role="progressbar" aria-label="Loading Indian Diversity" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={phase}>
-          <span className="indiaSplashFill" style={{ '--progress': progress / 100 }} />
-        </div>
-        <span className="indiaSplashProgressLabel" aria-hidden="true">{progress === 100 ? 'READY TO EXPLORE' : 'DISCOVERING INDIA'}</span>
-      </div>
+      <SplashProgress progress={progress} stage={stage} phase={phase} onComplete={onSequenceComplete} />
       <span className="indiaSplashSrOnly" role="status" aria-live="polite">{phase}</span>
       {progress === 100 && stage !== 'done' && <button type="button" className="indiaSplashSkip" onClick={onSequenceComplete}>Skip intro <span aria-hidden="true">›</span></button>}
     </div>

@@ -363,7 +363,7 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
 .indiaSplashTagline i:last-child { transform: rotate(180deg); }
 
 /* Actual milestone progress, with the reference's gold bevel and
-   a restrained cyan highlight. Its value is never animated by a clock. */
+   a restrained cyan highlight. Its animation is capped at real readiness. */
 .indiaSplashProgress {
   position: absolute;
   z-index: 4;
@@ -374,11 +374,12 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   color: #e7d3aa;
   text-align: center;
   opacity: 0;
+  visibility: hidden;
 }
-/* Reveal the progress display, then hold the complete composition before
-   this animation's end event allows the exit. The value remains real. */
-.indiaSplash.isBrandStage .indiaSplashProgress {
-  animation: introProgressAppear calc(var(--brand-stage-duration) - 1500ms) 1500ms var(--intro-ease) both;
+/* Keep the entire meter hidden until the six-second map and brand acts end. */
+.indiaSplash.isProgressStage .indiaSplashProgress {
+  visibility: visible;
+  animation: introProgressAppear 180ms var(--intro-ease) both;
 }
 .indiaSplashPercent {
   display: block;
@@ -419,7 +420,6 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
   background: linear-gradient(90deg, #b9792e 0%, #ffe0a0 70%, #9ee5e7 100%);
   box-shadow: 0 0 10px rgba(246,211,137,.5);
-  transition: width 220ms var(--intro-ease);
 }
 .indiaSplashSkip {
   position: absolute;
@@ -468,8 +468,8 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
 @keyframes introMeshBloom { from { opacity: 0; } to { opacity: 1; } }
 @keyframes introMapRaysReveal { from { opacity: 0; } to { opacity: .42; } }
 @keyframes introProgressAppear {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  40%, to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: .65; transform: translate(-50%, 5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes introMapDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes introMapSurface { from { opacity: 0; } to { opacity: 1; } }
