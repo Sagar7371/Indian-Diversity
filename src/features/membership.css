@@ -37,3 +37,68 @@
 .membershipExistingAccess>a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid rgba(255,216,77,.58);border-radius:8px;background:#ffd84d;color:#17130a;text-decoration:none;font-size:11px;font-weight:900;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease}
 .membershipExistingAccess>a:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,216,77,.18)}
 @media(max-width:700px){.membershipExistingAccess{width:calc(100% - 32px);grid-template-columns:42px minmax(0,1fr);gap:12px;padding:19px}.membershipExistingIcon{width:42px;height:42px}.membershipExistingAccess>a{grid-column:1/-1;width:100%;white-space:normal}.membershipExistingCopy p{font-size:11px}}
+
+/* Premium membership lower-page visual system */
+.membershipPage{color:#f7f3e9;background:radial-gradient(ellipse at 8% 42%,rgba(43,61,105,.18),transparent 34%),radial-gradient(ellipse at 92% 72%,rgba(166,125,54,.1),transparent 32%),#080d19}
+.membershipExistingAccess{position:relative;overflow:hidden;border-color:rgba(225,190,116,.42);background:linear-gradient(115deg,rgba(29,38,61,.94),rgba(17,24,40,.9) 58%,rgba(48,38,24,.65));box-shadow:0 22px 60px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06);animation:membershipRise .8s both}
+.membershipExistingAccess:after{content:"";position:absolute;top:-120%;left:-30%;width:22%;height:340%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,236,190,.12),transparent);animation:membershipCardShine 8s ease-in-out infinite;pointer-events:none}
+.membershipExistingIcon,.membershipPlanIcon{box-shadow:0 0 28px rgba(225,190,116,.1),inset 0 1px rgba(255,255,255,.08)}
+.membershipSection{position:relative;width:min(1160px,calc(100% - 48px));padding:92px 0;margin:0 auto}
+.membershipSection+.membershipSection{border-top:1px solid rgba(194,176,135,.11)}
+.membershipHeading{margin-bottom:34px}
+.membershipHeading>div>span{color:#d8b96f;letter-spacing:.22em}
+.membershipHeading h2{color:#f7f3e9}
+.membershipHeading h2 strong{background:linear-gradient(100deg,#fff0bf,#e3bd70 48%,#a98245);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.membershipToggle{border-color:rgba(216,190,133,.22);background:rgba(18,26,43,.86);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.membershipToggle button{transition:color .25s ease,background .25s ease,transform .25s ease}
+.membershipToggle button:hover{color:#f6dfaa}
+.membershipToggle button.active{background:linear-gradient(120deg,#fff0bd,#d9b56e);box-shadow:0 5px 18px rgba(217,181,110,.2)}
+.membershipPlanGrid{gap:18px;perspective:1200px}
+.membershipPlanGrid article{isolation:isolate;overflow:hidden;min-width:0;padding:30px 27px;border:1px solid rgba(180,190,211,.16);border-radius:18px;background:linear-gradient(150deg,rgba(26,36,57,.96),rgba(13,20,34,.98) 72%);box-shadow:0 18px 48px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s ease,box-shadow .35s ease;animation:membershipRise .75s both}
+.membershipPlanGrid article:nth-child(2){animation-delay:.12s}
+.membershipPlanGrid article:nth-child(3){animation-delay:.24s}
+.membershipPlanGrid article:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 85% 5%,rgba(222,188,112,.13),transparent 35%);opacity:.8}
+.membershipPlanGrid article:after,.membershipBenefitGrid article:after{content:"";position:absolute;top:-130%;left:-55%;width:42%;height:360%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transition:left .8s ease;pointer-events:none}
+.membershipPlanGrid article:hover{transform:translateY(-9px);border-color:rgba(230,198,126,.52);box-shadow:0 28px 65px rgba(0,0,0,.32),0 0 35px rgba(211,173,94,.08)}
+.membershipPlanGrid article:hover:after,.membershipBenefitGrid article:hover:after{left:130%}
+.membershipPlanGrid article.featured{border-color:rgba(232,198,120,.72);background:linear-gradient(150deg,#26334c,#172238 58%,#29251d);box-shadow:0 22px 60px rgba(193,151,76,.13),inset 0 1px rgba(255,255,255,.08)}
+.membershipPlanGrid article.elite{background:linear-gradient(145deg,#2a2941,#151c31 58%,#342b20);border-color:rgba(175,154,220,.35)}
+.membershipPopular{top:20px;right:18px;padding:7px 10px;border:1px solid rgba(236,204,132,.3);border-radius:999px;background:rgba(225,190,116,.1);color:#f2d99b}
+.membershipPlanIcon{border-color:rgba(226,194,123,.32);border-radius:14px;background:rgba(224,188,111,.08);color:#efd18d}
+.membershipPlanName{color:#d9deea;letter-spacing:.08em;text-transform:uppercase}
+.membershipPrice strong{color:#fff4d7;font-size:clamp(36px,4vw,48px)}
+.membershipPrice small{color:#aeb6c7}
+.membershipPlanGrid article>p{color:#aeb7c9}
+.membershipPlanGrid ul{border-color:rgba(195,205,224,.13)}
+.membershipPlanGrid li{color:#d4dbea;line-height:1.5}
+.membershipPlanGrid li svg{color:#e9c77e}
+.membershipPlanGrid article>button{min-height:48px;border:1px solid rgba(225,190,116,.55);border-radius:9px;color:#f3d99c;background:rgba(225,190,116,.07);transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.membershipPlanGrid article>button:hover{transform:translateY(-2px);background:linear-gradient(110deg,#fff0bd,#d8b36c);color:#171522;box-shadow:0 12px 28px rgba(213,174,99,.2)}
+.membershipPlanGrid article.featured>button,.membershipPlanGrid article.elite>button{background:linear-gradient(110deg,#fff0bd,#d8b36c);color:#171522}
+.membershipDisclaimer{color:#8792a8;line-height:1.7}
+.membershipBenefitGrid{gap:16px}
+.membershipBenefitGrid article{position:relative;isolation:isolate;overflow:hidden;min-height:205px;padding:27px;border:1px solid rgba(178,192,216,.15);border-radius:16px;background:linear-gradient(145deg,rgba(27,39,61,.94),rgba(13,21,36,.98));box-shadow:0 16px 42px rgba(0,0,0,.16);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;animation:membershipRise .7s both}
+.membershipBenefitGrid article:nth-child(2){animation-delay:.08s}.membershipBenefitGrid article:nth-child(3){animation-delay:.16s}.membershipBenefitGrid article:nth-child(4){animation-delay:.24s}.membershipBenefitGrid article:nth-child(5){animation-delay:.32s}.membershipBenefitGrid article:nth-child(6){animation-delay:.4s}
+.membershipBenefitGrid article:hover{transform:translateY(-7px);border-color:rgba(225,190,116,.45);box-shadow:0 24px 48px rgba(0,0,0,.25),0 0 26px rgba(225,190,116,.07)}
+.membershipBenefitGrid article>svg{width:25px;height:25px;color:#e9c77e;filter:drop-shadow(0 0 10px rgba(225,190,116,.2))}
+.membershipBenefitGrid h3{margin:24px 0 9px;color:#f6e8c5;font-size:17px}
+.membershipBenefitGrid p{color:#aeb8ca;font-size:13px;line-height:1.75}
+.membershipCompare{border:1px solid rgba(190,199,218,.17);border-radius:16px;background:linear-gradient(145deg,rgba(24,35,55,.95),rgba(12,19,33,.98));box-shadow:0 20px 55px rgba(0,0,0,.2)}
+.membershipCompare>div{border-color:rgba(190,199,218,.12)}
+.membershipCompare>div>*{padding:17px 18px;border-color:rgba(190,199,218,.1);color:#cbd3e2;font-size:12px}
+.membershipCompare>div:first-child{background:linear-gradient(100deg,rgba(220,185,111,.17),rgba(37,49,72,.8))}
+.membershipCompare>div:first-child>*{color:#f3dfae;font-size:11px;letter-spacing:.06em}
+.membershipCompare>div:not(:first-child){transition:background .2s ease}
+.membershipCompare>div:not(:first-child):hover{background:rgba(224,190,117,.055)}
+.membershipCompare .eliteCell{color:#efd18d;font-weight:800}
+.membershipFaq{gap:12px}
+.membershipFaq article{overflow:hidden;border:1px solid rgba(190,199,218,.16);border-radius:13px;background:linear-gradient(110deg,rgba(26,38,60,.9),rgba(13,21,36,.96));transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.membershipFaq article:hover{transform:translateX(3px);border-color:rgba(225,190,116,.38);box-shadow:0 12px 28px rgba(0,0,0,.15)}
+.membershipFaq button{height:auto;min-height:64px;padding:17px 20px;color:#f2eee4;text-align:left}
+.membershipFaq button svg{flex:0 0 auto;color:#e9c77e}
+.membershipFaq article p{padding:0 20px 20px;color:#aeb8ca;font-size:13px;line-height:1.8}
+@keyframes membershipRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes membershipCardShine{0%,20%{left:-35%}65%,100%{left:135%}}
+@media(max-width:900px){.membershipSection{padding:70px 0}.membershipPlanGrid{grid-template-columns:1fr;max-width:620px;margin-inline:auto}.membershipBenefitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.membershipSection{width:calc(100% - 32px);padding:58px 0}.membershipBenefitGrid{grid-template-columns:1fr}.membershipPlanGrid article{padding:25px 21px}.membershipPlanGrid ul{min-height:0}.membershipCompare>div{min-width:680px}.membershipFaq button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.membershipExistingAccess,.membershipPlanGrid article,.membershipBenefitGrid article{animation:none!important}.membershipExistingAccess:after,.membershipPlanGrid article:after,.membershipBenefitGrid article:after{display:none}.membershipPlanGrid article,.membershipBenefitGrid article,.membershipFaq article,.membershipPlanGrid article>button{transition:none!important}}
