@@ -6,9 +6,10 @@ const PremiumDashboard = React.lazy(() => import('../premium/PremiumDashboard.js
 
 const API = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 const accountTokenKey = 'indian-diversity-account-token';
+const getAccountToken = () => localStorage.getItem(accountTokenKey) || sessionStorage.getItem(accountTokenKey);
 
 async function request(path, options = {}) {
-  const token = localStorage.getItem(accountTokenKey);
+  const token = getAccountToken();
   const response = await fetch(API + '/api/membership' + path, {
     ...options,
     headers: { 'Content-Type':'application/json', ...(token ? { Authorization:`Bearer ${token}` } : {}), ...(options.headers || {}) }
@@ -35,7 +36,7 @@ export function MembershipLanding() {
   const [cycle, setCycle] = useState('monthly');
   const [openFaq, setOpenFaq] = useState(0);
   useEffect(() => {
-    if (!localStorage.getItem(accountTokenKey) || new URLSearchParams(location.search).get('view') === 'plans') return;
+    if (!getAccountToken() || new URLSearchParams(location.search).get('view') === 'plans') return;
     let cancelled = false;
     request('/me').then((data) => {
       if (!cancelled && data.premiumAccess) navigate('/member?section=premium', { replace:true });
@@ -103,6 +104,7 @@ export function MembershipAuth() {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
+  const [rememberMe,setRememberMe] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -117,8 +119,17 @@ export function MembershipAuth() {
         setNotice('Account created. Sign in to continue.');
         setForm({ name:'',email:form.email,password:'',confirmPassword:'' });
       } else {
-        localStorage.setItem(accountTokenKey, data.token);
-        localStorage.setItem('bharat-ai-token', data.token);
+        if (rememberMe) {
+          localStorage.setItem(accountTokenKey, data.token);
+          localStorage.setItem('bharat-ai-token', data.token);
+          sessionStorage.removeItem(accountTokenKey);
+        } else {
+          sessionStorage.setItem(accountTokenKey, data.token);
+          sessionStorage.setItem('bharat-ai-token', data.token);
+          localStorage.removeItem(accountTokenKey);
+        sessionStorage.removeItem(accountTokenKey);
+          localStorage.removeItem('bharat-ai-token');
+        }
         navigate(location.state?.from || '/member');
       }
     } catch (requestError) { setError(requestError.message); }
@@ -146,6 +157,7 @@ export function MembershipAuth() {
           <label>Email address<input required type="email" value={form.email} onChange={(event) => setForm({...form,email:event.target.value})} /></label>
           <label>Password<input required type="password" minLength={mode === 'register' ? 10 : 1} value={form.password} onChange={(event) => setForm({...form,password:event.target.value})} /></label>
           {mode === 'register' && <label>Confirm password<input required type="password" minLength="10" value={form.confirmPassword} onChange={(event) => setForm({...form,confirmPassword:event.target.value})} /></label>}
+          {mode === 'login' && <label className="membershipRemember"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /><span>Remember me</span></label>}
           {error && <div className="membershipAuthError">{error}</div>}
           {notice && <div className="membershipAuthSuccess">{notice}</div>}
           <button type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'} <ArrowRight size={16} /></button>
@@ -220,7 +232,7 @@ export function MembershipCheckout() {
       return;
     }
     setError('');
-    if (!localStorage.getItem(accountTokenKey)) {
+    if (!getAccountToken()) {
       signIn(action, normalized, billingCycle);
       return;
     }
@@ -275,7 +287,7 @@ export function MembershipCheckout() {
 
   // Restore a pending checkout after login without requiring the code again.
   useEffect(() => {
-    if (resumed.current || !localStorage.getItem(accountTokenKey)) return;
+    if (resumed.current || !getAccountToken()) return;
     resumed.current = true;
     try {
       const legacy = sessionStorage.getItem('sagar-promo-pending');
@@ -329,7 +341,7 @@ export function MemberDashboard() {
   const [profileForm,setProfileForm] = useState({ name:'', languagePreference:'English', themePreference:'light' });
   const [notice,setNotice] = useState('');
   useEffect(() => {
-    const token = localStorage.getItem(accountTokenKey);
+    const token = getAccountToken();
     if (!token) { navigate('/membership/login', { state:{ from:initialMemberUrl.current } }); return; }
     request('/me').then((result) => { setData(result); setProfileForm({ name:result.user.name || '', languagePreference:'English', themePreference:'light' }); }).catch((requestError) => { setError(requestError.message); if (requestError.status === 401) navigate('/membership/login', { state:{ from:initialMemberUrl.current } }); });
   }, [navigate]);
@@ -357,7 +369,7 @@ export function MemberDashboard() {
     if (!window.confirm('Cancel renewal at the end of the current period?')) return;
     try { const result = await request('/cancel', { method:'POST', body:'{}' }); setData((current) => current ? { ...current, membership:result.membership } : current); setNotice('Subscription renewal will be cancelled at the end of the current period.'); } catch (requestError) { setError(requestError.message); }
   };
-  const logout = () => { localStorage.removeItem(accountTokenKey); localStorage.removeItem('bharat-ai-token'); navigate('/'); };
+  const logout = () => { localStorage.removeItem(accountTokenKey); sessionStorage.removeItem(accountTokenKey); localStorage.removeItem('bharat-ai-token'); sessionStorage.removeItem('bharat-ai-token'); navigate('/'); };
   if (error && !data) return <main className="memberDashboardError"><LockKeyhole /><h1>Sign in required</h1><p>{error}</p><button type="button" onClick={() => navigate('/membership/login')}>Sign in</button></main>;
   if (!data) return <main className="memberLoading">Loading cultural dashboard…</main>;
   const nav = [
