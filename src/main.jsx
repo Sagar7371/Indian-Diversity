@@ -1323,7 +1323,7 @@ function App() {
           </section>
         </div>
       )}
-      <header className={`cultureNavbar${navScrolled ? ' isScrolled' : ''}`}>
+      <header className={`cultureNavbar${navScrolled ? ' isScrolled' : ''}${desktopSearchOpen ? ' isSearchOpen' : ''}`}>
         <button className="cultureNavbarBrand" type="button" onClick={() => navScroll('home')} aria-label="Indian Diversity home">
           <span className="cultureNavbarMark" aria-hidden="true">✦</span>
           <span className="cultureNavbarBrandName">INDIAN DIVERSITY</span>
@@ -1341,7 +1341,7 @@ function App() {
         </nav>
 
         <div className="cultureNavbarActions">
-          <div className="cultureNavbarSearchSlot">
+          <div className={`cultureNavbarSearchSlot${desktopSearchOpen ? ' isExpanded' : ''}`}>
             <div className={`cultureNavbarSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
               <button
                 ref={desktopSearchButtonRef}

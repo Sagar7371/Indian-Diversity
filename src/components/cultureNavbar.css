@@ -35,7 +35,7 @@
   box-shadow: 0 6px 24px rgba(1, 9, 21, .19), inset 0 1px 0 rgba(168, 215, 249, .035);
   -webkit-backdrop-filter: blur(20px) saturate(135%);
   backdrop-filter: blur(20px) saturate(135%);
-  transition: box-shadow .28s ease, border-color .28s ease, backdrop-filter .28s ease;
+  transition: box-shadow .28s ease, border-color .28s ease, backdrop-filter .28s ease, gap .25s ease, padding .25s ease;
 }
 /* Fade only the backdrop, never the logo, links or buttons. */
 .cultureNavbar::before {
@@ -235,14 +235,15 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
 }
 .cultureNavbarPremium:focus-visible { outline-color: var(--nav-gold-light); }
 
-/* Expanded desktop search keeps its own space anchored to the action row.
-   It opens to the left, so the other controls never move or overflow. */
+/* Search expands toward the left, with reserved inline space on wide screens.
+   Compact laptops use a panel below the row rather than covering navigation. */
 .cultureNavbarSearchSlot {
   position: relative;
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
   z-index: 2;
+  transition: flex-basis .25s cubic-bezier(.22,.75,.24,1), width .25s cubic-bezier(.22,.75,.24,1);
 }
 .cultureNavbarSearch {
   position: absolute;
@@ -263,12 +264,17 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
 .cultureNavbarSearch:hover,
 .cultureNavbarSearch:focus-within {
   border-color: rgba(132, 230, 248, .72);
-  box-shadow: 0 0 15px rgba(89, 207, 240, .20);
+  box-shadow: 0 0 0 1px rgba(132, 230, 248, .16), 0 0 20px rgba(89, 207, 240, .24);
 }
 .cultureNavbarSearch.isExpanded {
-  width: clamp(240px, 26vw, 328px);
+  width: clamp(250px, 22vw, 320px);
   padding-right: 5px;
   background: linear-gradient(110deg, #142c42, #102337);
+  box-shadow: 0 0 0 1px rgba(132, 230, 248, .13), 0 0 20px rgba(89, 207, 240, .22), 0 7px 22px rgba(3, 11, 25, .28);
+}
+.cultureNavbarSearch.isExpanded:focus-within {
+  border-color: rgba(132, 230, 248, .9);
+  box-shadow: 0 0 0 1px rgba(132, 230, 248, .27), 0 0 24px rgba(89, 207, 240, .31), 0 8px 24px rgba(3, 11, 25, .32);
 }
 .cultureNavbarSearch .cultureNavbarSearchButton {
   width: 42px;
@@ -302,8 +308,30 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   caret-color: var(--nav-cyan);
   font: 500 13px/1.4 'DM Sans', system-ui, sans-serif;
 }
+/* The pill is the focus indicator, not a rectangular outline around its input. */
+.cultureNavbar .cultureNavbarSearchFields input:is(:focus, :focus-visible),
+.cultureNavbarMobilePanel .cultureNavbarMobileForm input:is(:focus, :focus-visible) {
+  outline: none;
+  outline-offset: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.cultureNavbarSearchFields input:placeholder-shown,
+.cultureNavbarMobileForm input:placeholder-shown {
+  color: #84e6f8;
+  animation: cultureNavbarPlaceholderColor 5.4s ease-in-out infinite;
+}
 .cultureNavbarSearchFields input::placeholder,
-.cultureNavbarMobileForm input::placeholder { color: #99b6ce; opacity: 1; }
+.cultureNavbarMobileForm input::placeholder {
+  color: currentColor;
+  opacity: 1;
+}
+@keyframes cultureNavbarPlaceholderColor {
+  0%, 100% { color: #84e6f8; }
+  34% { color: #f9e4a2; }
+  67% { color: #d5c7ff; }
+}
 .cultureNavbarSearchTool {
   width: 32px;
   height: 32px;
@@ -384,6 +412,43 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
 .cultureNavbarMobileSearch,
 .cultureNavbarMobilePanel { display: none; }
 
+/* Keep the full-width desktop navigation links visible as search expands. */
+@media (min-width: 1280px) {
+  .cultureNavbar.isSearchOpen {
+    gap: clamp(12px, 1.15vw, 22px);
+    padding-inline: clamp(22px, 2.5vw, 54px);
+  }
+  .cultureNavbar.isSearchOpen .cultureNavbarLinks {
+    flex: 1 1 auto;
+    min-width: max-content;
+    gap: clamp(5px, .65vw, 12px);
+  }
+  .cultureNavbar.isSearchOpen .cultureNavbarLink { flex-shrink: 0; padding-inline: 6px; }
+  .cultureNavbar.isSearchOpen .cultureNavbarBrand { flex-shrink: 0; font-size: 18px; }
+  .cultureNavbarSearchSlot.isExpanded {
+    flex-basis: clamp(250px, 22vw, 320px);
+    width: clamp(250px, 22vw, 320px);
+  }
+  .cultureNavbarSearchSlot .cultureNavbarSearch { width: 100%; transition-property: border-color, box-shadow; }
+}
+@media (min-width: 800px) and (max-width: 1279px) {
+  .cultureNavbarSearch.isExpanded {
+    top: calc(100% + 20px);
+    width: min(328px, calc(100vw - 40px));
+    padding-left: 15px;
+  }
+  /* Keep the original search button in its navbar slot on compact laptops. */
+  .cultureNavbarSearch.isExpanded .cultureNavbarSearchButton {
+    position: absolute;
+    right: -1px;
+    top: -65px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(132, 230, 248, .63);
+    background: #152e43;
+    box-shadow: 0 0 14px rgba(89, 207, 240, .18);
+  }
+}
 /* The existing all-sections drawer stays available at every screen size. */
 .cultureNavbarDrawerLayer {
   position: fixed;
@@ -527,7 +592,12 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
     background: #0e2034;
     color: var(--nav-cyan);
   }
-  .cultureNavbarMobileForm:focus-within { border-color: rgba(132, 230, 248, .64); }
+  .cultureNavbarMobileForm { box-shadow: 0 0 15px rgba(89, 207, 240, .16); }
+  .cultureNavbarMobileForm:focus-within {
+    border-color: rgba(132, 230, 248, .86);
+    box-shadow: 0 0 0 1px rgba(132, 230, 248, .18), 0 0 22px rgba(89, 207, 240, .26);
+  }
+  .cultureNavbarMobileForm input { font-size: 16px; }
   .cultureNavbarMobileForm > svg { flex-shrink: 0; }
   .cultureNavbarMobilePanel .cultureNavbarSearchResults { margin-top: 8px; background: transparent; border: 0; box-shadow: none; }
   .cultureNavbarDrawerLayer { inset: 0; z-index: 10004; }
