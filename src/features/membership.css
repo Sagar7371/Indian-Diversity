@@ -27,3 +27,13 @@
 .memberPremiumPanel .memberError button{background:transparent;color:inherit;border:0;text-decoration:underline;cursor:pointer}
 
 .membershipAuthCard .membershipRemember{display:flex;align-items:center;gap:9px;margin:2px 0 4px;color:#c9c9c9;font-size:12px;font-weight:600;cursor:pointer}.membershipAuthCard .membershipRemember input{width:16px;height:16px;margin:0;accent-color:#ffd84d;cursor:pointer}.membershipAuthCard .membershipRemember span{line-height:1.4}
+
+
+.membershipExistingAccess{width:min(1100px,calc(100% - 48px));margin:34px auto 0;padding:24px 28px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:18px;border:1px solid rgba(255,216,77,.34);border-radius:14px;background:linear-gradient(115deg,rgba(255,216,77,.09),rgba(255,255,255,.025) 58%,rgba(255,216,77,.055));box-shadow:0 16px 42px rgba(0,0,0,.16)}
+.membershipExistingIcon{width:50px;height:50px;display:grid;place-items:center;border:1px solid rgba(255,216,77,.42);border-radius:13px;background:rgba(255,216,77,.1);color:#ffd84d}
+.membershipExistingCopy>span{color:#d7b64c;font-size:9px;font-weight:900;letter-spacing:.14em}
+.membershipExistingCopy h2{margin:5px 0;color:#f5f1e7;font:700 clamp(18px,2.2vw,25px)/1.2 'Manrope',sans-serif}
+.membershipExistingCopy p{max-width:650px;margin:0;color:#a9a9a9;font-size:12px;line-height:1.6}
+.membershipExistingAccess>a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid rgba(255,216,77,.58);border-radius:8px;background:#ffd84d;color:#17130a;text-decoration:none;font-size:11px;font-weight:900;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease}
+.membershipExistingAccess>a:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,216,77,.18)}
+@media(max-width:700px){.membershipExistingAccess{width:calc(100% - 32px);grid-template-columns:42px minmax(0,1fr);gap:12px;padding:19px}.membershipExistingIcon{width:42px;height:42px}.membershipExistingAccess>a{grid-column:1/-1;width:100%;white-space:normal}.membershipExistingCopy p{font-size:11px}}
