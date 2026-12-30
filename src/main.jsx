@@ -4,7 +4,7 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams, useS
 import indiaMap from '@svg-maps/india';
 const oneIndiaHero = '/splash-one-india.webp';
 const indianDiversityHero = '/splash-indian-diversity.webp';
-import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send } from 'lucide-react';
+import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import './styles.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
