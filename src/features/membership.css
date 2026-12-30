@@ -25,3 +25,5 @@
 .memberPremiumLinks{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .memberPremiumLinks a{padding:12px 15px;border:1px solid #342e20;border-radius:8px;background:#111}
 .memberPremiumPanel .memberError button{background:transparent;color:inherit;border:0;text-decoration:underline;cursor:pointer}
+
+.membershipAuthCard .membershipRemember{display:flex;align-items:center;gap:9px;margin:2px 0 4px;color:#c9c9c9;font-size:12px;font-weight:600;cursor:pointer}.membershipAuthCard .membershipRemember input{width:16px;height:16px;margin:0;accent-color:#ffd84d;cursor:pointer}.membershipAuthCard .membershipRemember span{line-height:1.4}
