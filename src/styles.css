@@ -4973,3 +4973,29 @@ body.indiaSplashActive .app:not(.hasBackButton) .nav {
 @media(max-width:1050px){.travelSearchGrid{grid-template-columns:1fr 1fr 46px 1fr 1fr}.travelSearchButton{grid-column:1/-1;width:100%}}
 @media(max-width:760px){.travelGuideNav{height:66px;padding:0 18px}.travelGuideNavLinks{gap:12px}.travelGuideNavLinks a:not(.travelGuideNavCta){display:none}.travelGuideHero{min-height:480px;padding:64px 22px 100px}.travelGuideHero h1{font-size:clamp(40px,11vw,60px)}.travelSearchWrap{margin-top:-72px;width:calc(100% - 24px)}.travelSearchPanel{padding:18px;border-radius:18px}.travelSearchGrid{grid-template-columns:1fr 46px 1fr;gap:10px}.travelSearchGrid .travelDateField,.travelSearchGrid .travelModeField{grid-column:span 1}.travelSearchButton{grid-column:1/-1}.travelRouteLayout{grid-template-columns:1fr}.travelMapCard,.travelMap{min-height:340px;height:340px}.travelRouteCard{min-height:390px}.travelContent{padding-top:38px}.travelSectionHeading{display:block}.travelSectionHeading p{margin-top:10px}.travelPhaseNote{margin-top:16px}}
 @media(max-width:430px){.travelSearchGrid{grid-template-columns:1fr 42px 1fr}.travelField input,.travelField select{font-size:12px;padding:0 9px}.travelSwapButton{width:40px}.travelSearchPanelTop h2{font-size:19px}.travelSearchPanelTop span{display:none}}
+
+
+/* Timed Premium membership invitation */
+.premiumPromoBackdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:22px;background:rgba(5,8,22,.68);backdrop-filter:blur(9px);animation:premiumPromoFade .35s ease both}
+.premiumPromoDialog{position:relative;isolation:isolate;overflow:hidden;width:min(520px,100%);padding:clamp(28px,5vw,43px);border:1px solid rgba(218,190,130,.42);border-radius:25px;background:radial-gradient(ellipse at 50% -20%,rgba(111,79,210,.38),transparent 55%),linear-gradient(145deg,#10152f 0%,#171c3e 55%,#10172c 100%);box-shadow:0 28px 100px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.04) inset;color:#f7f4ff;text-align:center;animation:premiumPromoRise .55s cubic-bezier(.2,.8,.2,1) both}
+.premiumPromoGlow{position:absolute;z-index:-1;width:250px;height:250px;left:50%;top:-170px;transform:translateX(-50%);border-radius:50%;background:#9b79ff;filter:blur(85px);opacity:.65;pointer-events:none}
+.premiumPromoClose{position:absolute;right:15px;top:15px;width:37px;height:37px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.07);color:#f7f4ff;cursor:pointer;transition:background .2s,transform .2s}
+.premiumPromoClose:hover{background:rgba(255,255,255,.17);transform:rotate(90deg)}
+.premiumPromoCrown{width:58px;height:58px;margin:0 auto 17px;display:grid;place-items:center;border:1px solid rgba(235,202,139,.6);border-radius:18px;background:linear-gradient(145deg,#57417e,#25234b);color:#f2d39b;box-shadow:0 0 32px rgba(191,151,255,.22);animation:premiumCrownFloat 3s ease-in-out infinite}
+.premiumPromoEyebrow{display:inline-flex;align-items:center;gap:7px;color:#e8ca91;font-size:.68rem;font-weight:800;letter-spacing:.17em}
+.premiumPromoDialog h2{max-width:430px;margin:15px auto 12px;font-size:clamp(2rem,5vw,2.75rem);line-height:1.08;letter-spacing:-.045em;color:#fff}
+.premiumPromoDialog h2 em{display:block;margin-top:4px;color:#e9c990;font-style:normal}
+.premiumPromoDialog>p{max-width:390px;margin:0 auto;color:#c8cce0;font-size:.95rem;line-height:1.65}
+.premiumPromoPerks{display:grid;grid-template-columns:1fr;gap:10px;max-width:285px;margin:23px auto 25px;text-align:left}
+.premiumPromoPerks span{display:flex;align-items:center;gap:10px;color:#e2e3f1;font-size:.84rem}
+.premiumPromoPerks svg{flex:none;color:#e9c990}
+.premiumPromoCTA{width:100%;min-height:51px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:linear-gradient(100deg,#f0d49e,#d9b56f);color:#1b1930;font-size:.94rem;font-weight:800;cursor:pointer;box-shadow:0 9px 28px rgba(217,181,111,.2);transition:transform .2s,filter .2s}
+.premiumPromoCTA:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.premiumPromoLater{margin:13px auto 0;padding:7px 14px;border:0;background:transparent;color:#c5c7d8;font-size:.82rem;cursor:pointer}
+.premiumPromoLater:hover{color:#fff;text-decoration:underline}
+.premiumPromoDialog>small{display:block;margin-top:13px;color:#a9aec8;font-size:.7rem}
+@keyframes premiumPromoFade{from{opacity:0}to{opacity:1}}
+@keyframes premiumPromoRise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes premiumCrownFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:520px){.premiumPromoBackdrop{padding:14px}.premiumPromoDialog{padding:35px 22px 24px;border-radius:20px}.premiumPromoDialog h2{font-size:2.05rem}.premiumPromoDialog>p{font-size:.88rem}.premiumPromoPerks{margin:19px auto 21px}}
+@media(prefers-reduced-motion:reduce){.premiumPromoBackdrop,.premiumPromoDialog,.premiumPromoCrown{animation:none!important}.premiumPromoClose,.premiumPromoCTA{transition:none!important}}
