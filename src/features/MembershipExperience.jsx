@@ -301,7 +301,7 @@ export function MembershipCheckout() {
     return () => clearTimeout(timer);
   }, [success, navigate]);
 
-  if (success) return <main className="membershipCheckoutSuccess"><div role="status"><span><Check /></span><p>PAYMENT SUCCESSFUL</p><h1>Welcome to {success.name}</h1><p>{success.promo ? 'Coupon redeemed. Total paid: ₹0. No payment was charged. Your Premium access is now active.' : 'Your verified membership is now active.'}</p><button type="button" onClick={() => navigate('/member?section=premium', { replace:true })}>Enter Premium <ArrowRight size={16} /></button><p>Opening your Premium area…</p></div></main>;
+  if (success) return <main className="membershipCheckoutSuccess"><div role="status"><span><Check /></span><p>{success.promo ? 'PREMIUM ACTIVATED SUCCESSFULLY' : 'PAYMENT SUCCESSFUL'}</p><h1>{success.promo ? 'Your Premium access is ready.' : `Welcome to ${success.name}`}</h1><p>{success.promo ? 'SAGAR1409 activated your Premium membership. ₹0 charged — no payment was collected.' : 'Your verified membership is now active.'}</p><button type="button" onClick={() => navigate('/member?section=premium', { replace:true })}>Enter Premium <ArrowRight size={16} /></button><p>Opening your Premium area…</p></div></main>;
 
   const changeCycle = (value) => { setCycle(value); setAppliedCoupon(null); setError(''); };
   return <main className="membershipCheckout"><header><Link to="/membership?view=plans"><ArrowLeft size={17} /> Membership plans</Link><span>SECURE CHECKOUT</span></header><section>
