@@ -917,6 +917,20 @@ function AIInsightsSection({ onAsk }) {
   );
 }
 
+function RefreshHomeRedirect() {
+  const navigate = useNavigate();
+  const [shouldRedirect] = useState(() => {
+    const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
+    return navigation?.type === 'reload' && window.location.pathname !== '/';
+  });
+
+  useEffect(() => {
+    if (shouldRedirect) navigate('/', { replace: true });
+  }, [navigate, shouldRedirect]);
+
+  return shouldRedirect ? null : null;
+}
+
 function App() {
   const location = useLocation();
   const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 32);
@@ -2757,6 +2771,7 @@ function Root() {
         </div>
       )}
       <BrowserRouter>
+        <RefreshHomeRedirect />
         <Routes>
           <Route path="/" element={<App />} />
           <Route path="/search" element={<SearchResultsPage />} />
