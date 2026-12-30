@@ -2791,7 +2791,7 @@ function Root() {
 
   return (
     <>
-      {splash.visible && <IndiaSplash progress={splash.progress} leaving={splash.leaving} onExited={splash.finishExit} />}
+      {splash.visible && <IndiaSplash progress={splash.progress} leaving={splash.leaving} stage={splash.stage} onMapComplete={splash.advanceMap} onSequenceComplete={splash.finishSequence} onExited={splash.finishExit} />}
       <div className="indiaSplashApplication" inert={splash.visible ? '' : undefined} aria-hidden={splash.visible ? true : undefined}>
         <BrowserRouter>
           <RefreshHomeRedirect />
