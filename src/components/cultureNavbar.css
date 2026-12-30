@@ -58,13 +58,23 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   padding: 0;
   background: none;
   color: #f5f7ff;
-  font: 600 22px/1.12 'Playfair Display', Georgia, serif;
-  letter-spacing: -.025em;
+  font: 600 20px/1.12 'Playfair Display', Georgia, serif;
+  letter-spacing: .025em;
   white-space: nowrap;
   text-align: left;
   transition: color .2s ease;
 }
 .cultureNavbarBrand:hover { color: var(--nav-cyan); }
+.cultureNavbarBrandName {
+  min-width: 0;
+  color: #f9e4a2;
+  animation: cultureNavbarBrandColor 6s ease-in-out infinite;
+}
+@keyframes cultureNavbarBrandColor {
+  0%, 100% { color: #f9e4a2; text-shadow: 0 0 10px rgba(249, 228, 162, .18); }
+  33% { color: #84e6f8; text-shadow: 0 0 10px rgba(132, 230, 248, .24); }
+  66% { color: #d5c7ff; text-shadow: 0 0 10px rgba(213, 199, 255, .18); }
+}
 .cultureNavbarMark {
   width: 38px;
   height: 38px;
@@ -430,12 +440,12 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbar { padding-inline: 24px; gap: 17px; }
   .cultureNavbarLinks { gap: 5px; }
   .cultureNavbarActions { gap: 7px; }
-  .cultureNavbarBrand { font-size: 20px; gap: 9px; }
+  .cultureNavbarBrand { font-size: 18px; gap: 9px; }
   .cultureNavbarPremium { padding-inline: 12px; }
 }
 @media (min-width: 800px) and (max-width: 990px) {
   .cultureNavbar { padding-inline: 18px; gap: 14px; }
-  .cultureNavbarBrand { font-size: 18px; gap: 8px; }
+  .cultureNavbarBrand { font-size: 16px; gap: 8px; letter-spacing: .015em; }
   .cultureNavbarMark { width: 34px; height: 34px; flex-basis: 34px; font-size: 17px; }
   .cultureNavbarLink { font-size: 12.5px; padding-inline: 6px; }
   .cultureNavbarPremium { width: 44px; padding: 0; }
@@ -446,6 +456,7 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbarMobilePanel,
   .cultureNavbarDrawerLayer { --nav-height: 68px; }
   .cultureNavbar { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); gap: 10px; }
+  .cultureNavbarBrandName { white-space: normal; overflow-wrap: anywhere; }
   .cultureNavbarLinks,
   .cultureNavbarSearchSlot { display: none; }
   .cultureNavbarLinks.isOpen {
@@ -506,7 +517,7 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbarDrawerHeader h2 { font-size: 27px; }
 }
 @media (max-width: 560px) {
-  .cultureNavbarBrand { font-size: 18px; gap: 8px; }
+  .cultureNavbarBrand { font-size: 16px; gap: 8px; }
   .cultureNavbarMark { width: 32px; height: 32px; flex-basis: 32px; font-size: 15px; }
   .cultureNavbarActions { gap: 6px; }
   .cultureNavbarIcon,
@@ -515,12 +526,12 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbarMenu { border-radius: 11px; }
 }
 @media (max-width: 400px) {
-  .cultureNavbarBrand { font-size: 16px; gap: 6px; }
+  .cultureNavbarBrand { font-size: 15px; gap: 6px; letter-spacing: .015em; }
   .cultureNavbarMark { width: 28px; height: 28px; flex-basis: 28px; font-size: 14px; }
 }
 @media (max-width: 360px) {
   .cultureNavbar { padding-inline: 9px; gap: 6px; }
-  .cultureNavbarBrand { font-size: 16px; gap: 6px; }
+  .cultureNavbarBrand { font-size: 15px; gap: 6px; letter-spacing: .015em; }
   .cultureNavbarMark { width: 27px; height: 27px; flex-basis: 27px; font-size: 14px; }
   .cultureNavbarActions { gap: 4px; }
   .cultureNavbarIcon,

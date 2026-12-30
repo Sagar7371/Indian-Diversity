@@ -1317,9 +1317,9 @@ function App() {
         </div>
       )}
       <header className={`cultureNavbar${navScrolled ? ' isScrolled' : ''}`}>
-        <button className="cultureNavbarBrand" type="button" onClick={() => navScroll('home')} aria-label="Indian Culture home">
+        <button className="cultureNavbarBrand" type="button" onClick={() => navScroll('home')} aria-label="Indian Diversity home">
           <span className="cultureNavbarMark" aria-hidden="true">✦</span>
-          <span>Indian Culture</span>
+          <span className="cultureNavbarBrandName">INDIAN DIVERSITY</span>
         </button>
 
         <nav className={`cultureNavbarLinks${mobileMenu ? ' isOpen' : ''}`} aria-label="Main navigation">
