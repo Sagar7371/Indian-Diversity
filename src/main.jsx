@@ -7,6 +7,7 @@ const indianDiversityHero = '/splash-indian-diversity.webp';
 import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import './styles.css';
 import './components/cultureNavbar.css';
+import './components/cultureHome.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
@@ -934,7 +935,7 @@ function RefreshHomeRedirect() {
 
 function App() {
   const location = useLocation();
-  const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 32);
+  const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 0);
   const [, setCmsRevision] = useState(0);
   useEffect(() => {
     let active = true;
@@ -1044,7 +1045,7 @@ function App() {
   };
 
   useEffect(() => {
-    const updateNavbar = () => setNavScrolled(window.scrollY > 32);
+    const updateNavbar = () => setNavScrolled(window.scrollY > 0);
     window.addEventListener('scroll', updateNavbar, { passive: true });
     updateNavbar();
     return () => window.removeEventListener('scroll', updateNavbar);
@@ -1293,7 +1294,7 @@ function App() {
   };
 
   return (
-    <div className={`${theme === 'dark' ? 'app theme-dark' : 'app theme-light'} ${activeView !== 'home' ? 'hasBackButton' : ''}`}>
+    <div className={`${theme === 'dark' ? 'app theme-dark' : 'app theme-light'} ${activeView !== 'home' ? 'hasBackButton' : 'cultureHome'}`}>
       {showPremiumPromo && (
         <div className="premiumPromoBackdrop" role="presentation" onClick={dismissPremiumPromo}>
           <section className="premiumPromoDialog" role="dialog" aria-modal="true" aria-labelledby="premiumPromoTitle" onClick={(event) => event.stopPropagation()}>
@@ -1463,6 +1464,7 @@ function App() {
               role="img"
               aria-label="India, in many voices. One country, many cultural worlds, shown through a map, heritage sites, dance, landscapes, and statistics about India's states, languages, and festivals."
             >
+              <div className="cultureHeroDust" aria-hidden="true" />
               <div className="heroCtaCluster">
                 <button className="primary heroExploreButton" type="button" onClick={() => navScroll('states')}>
                   Explore States <ArrowRight className="heroExploreArrow" />
@@ -1594,9 +1596,8 @@ function App() {
                 </div>
               </div>
               <div className="homeIntroGrid">
-                {homeIntroSections.slice(0, showAllIntroCards ? homeIntroSections.length : 4).map(({ title, label, description, target, Icon }, index) => (
+                {homeIntroSections.slice(0, showAllIntroCards ? homeIntroSections.length : 4).map(({ title, label, description, target, Icon }) => (
                   <article className="homeIntroCard" key={title} role="button" tabIndex={0} onClick={() => navScroll(target)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') navScroll(target); }}>
-                    <span className="homeIntroNumber" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                     <div className="homeIntroIcon"><Icon size={23} /></div>
                     <div className="homeIntroCopy">
                       <h3>{title}</h3>

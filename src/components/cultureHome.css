@@ -1,0 +1,462 @@
+/* Cinematic homepage. All refresh rules are scoped to App's home view:
+   existing content, search, premium/member routes and other views are untouched. */
+.app.cultureHome {
+  --home-bg: #091626;
+  --home-raised: #11233a;
+  --home-card: #182a40;
+  --home-card-deep: #101e30;
+  --home-text: #f5f0e4;
+  --home-muted: #bfccdc;
+  --home-gold: #f5d38e;
+  --home-gold-deep: #d3a85e;
+  --home-cyan: #88deed;
+  --home-line: rgba(223, 189, 119, .24);
+  --home-soft-line: rgba(166, 203, 231, .14);
+  --home-card-shadow: 0 12px 28px rgba(0, 6, 16, .24), inset 0 1px 0 rgba(255, 255, 255, .04);
+  background: var(--home-bg);
+  color: var(--home-text);
+}
+.app.cultureHome.theme-dark {
+  --home-bg: #050d18;
+  --home-raised: #0c192a;
+  --home-card: #111f30;
+  --home-card-deep: #0b1524;
+  --home-muted: #c5d0dd;
+  --home-line: rgba(223, 189, 119, .21);
+  --home-soft-line: rgba(166, 203, 231, .12);
+}
+
+/* Keep the original, supplied wallpaper and its typography intact.
+   Animate only atmospheric overlays so the title never shifts or blurs. */
+.app.cultureHome main > section.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app.cultureHome .hero::before,
+.app.cultureHome .hero::after,
+.cultureHeroDust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: '';
+  pointer-events: none;
+}
+.app.cultureHome .hero::before {
+  background:
+    linear-gradient(0deg, rgba(6, 14, 27, .26), transparent 28%),
+    radial-gradient(ellipse at 74% 20%, rgba(109, 171, 255, .17), transparent 47%),
+    radial-gradient(ellipse at 22% 73%, rgba(248, 184, 89, .10), transparent 38%);
+  animation: cultureHeroAtmosphere 12s ease-in-out infinite alternate;
+}
+.app.cultureHome .hero::after {
+  background: linear-gradient(112deg, transparent 25%, rgba(255, 220, 149, .13) 48%, rgba(183, 215, 255, .065) 53%, transparent 72%);
+  transform: translateX(-110%);
+  animation: cultureHeroSweep 10s ease-in-out infinite;
+}
+.cultureHeroDust {
+  --hero-dust-width: 260px;
+  --hero-dust-height: 220px;
+  inset: calc(0px - var(--hero-dust-width));
+  opacity: .64;
+  background-image:
+    radial-gradient(1.6px 1.6px at 14% 28%, #ffe5b0 97%, transparent),
+    radial-gradient(1px 1px at 73% 18%, #e9f1ff 97%, transparent),
+    radial-gradient(1.8px 1.8px at 88% 63%, #f4d38e 97%, transparent),
+    radial-gradient(1px 1px at 56% 78%, #fff1c9 97%, transparent),
+    radial-gradient(1.2px 1.2px at 35% 82%, #c2dfff 97%, transparent);
+  background-size: var(--hero-dust-width) var(--hero-dust-height);
+  animation: cultureHeroDustDrift 23s linear infinite;
+  will-change: transform;
+}
+@keyframes cultureHeroAtmosphere {
+  from { opacity: .35; }
+  to { opacity: .92; }
+}
+@keyframes cultureHeroSweep {
+  0%, 16% { transform: translateX(-110%); }
+  60%, 100% { transform: translateX(110%); }
+}
+@keyframes cultureHeroDustDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--hero-dust-width), calc(0px - var(--hero-dust-height)), 0); }
+}
+
+/* A coordinated transition from the wallpaper into the content experience. */
+.app.cultureHome .heroMarquee {
+  min-height: 60px;
+  color: var(--home-gold);
+  background: linear-gradient(100deg, #0b1828, #162c42 50%, #0d1a2b);
+  border-top: 1px solid rgba(244, 211, 142, .42);
+  border-bottom: 1px solid rgba(244, 211, 142, .23);
+  box-shadow: 0 8px 28px rgba(0, 6, 18, .32);
+}
+.app.cultureHome .heroMarqueeItem {
+  color: var(--home-gold);
+  font-size: 13px;
+  letter-spacing: .20em;
+}
+.app.cultureHome .heroMarqueeItem span { color: var(--home-cyan); }
+
+.app.cultureHome main > section.intro.voicesHero {
+  background:
+    radial-gradient(ellipse at 76% 34%, rgba(213, 158, 68, .14), transparent 39%),
+    radial-gradient(ellipse at 12% 0%, rgba(66, 152, 202, .14), transparent 43%),
+    linear-gradient(140deg, var(--home-raised), var(--home-bg) 70%);
+  border-bottom: 1px solid var(--home-line);
+}
+.app.cultureHome main > section.intro.voicesHero::before {
+  opacity: .18;
+  background-image: radial-gradient(rgba(230, 208, 158, .5) .7px, transparent .7px);
+  background-size: 7px 7px;
+}
+.app.cultureHome main > section.intro.voicesHero h2 span {
+  color: var(--home-gold);
+  background: linear-gradient(120deg, #fff0c2, #e8bd6c 55%, #bb8e44);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.app.cultureHome main > section.intro.voicesHero p { color: var(--home-muted) !important; }
+.app.cultureHome .voicesEyebrow { color: var(--home-gold) !important; }
+.app.cultureHome .voicesButton {
+  border-radius: 12px;
+}
+.app.cultureHome .voicesButtonPrimary {
+  background: linear-gradient(115deg, #fce7b5, #d8ac62);
+  color: #142235;
+  box-shadow: 0 10px 28px rgba(216, 176, 98, .17);
+}
+.app.cultureHome .voicesButtonSecondary {
+  color: var(--home-text);
+  background: rgba(127, 168, 205, .08);
+  border-color: var(--home-line);
+}
+.app.cultureHome .voicesVisualHalo {
+  background: radial-gradient(circle, rgba(106, 191, 224, .14), rgba(224, 180, 98, .08) 48%, transparent 73%);
+}
+.app.cultureHome .voicesMotif {
+  border-color: var(--home-line);
+  background: rgba(19, 39, 60, .85);
+  color: var(--home-gold);
+}
+.app.cultureHome .voicesStats {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.app.cultureHome .voicesStat {
+  min-height: 76px;
+  padding: 11px 14px;
+  border: 1px solid var(--home-line);
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--home-card), var(--home-card-deep));
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .voicesStat > svg { color: var(--home-gold); }
+.app.cultureHome .voicesStat small {
+  color: var(--home-muted);
+  white-space: normal;
+}
+
+/* Common premium surfaces and typography. */
+.app.cultureHome main > section:is(.mapSection, .exploreHub, .homeIntroSections, .culturalGallerySection, .aiInsightsSection) {
+  color: var(--home-text);
+  border-top: 1px solid var(--home-soft-line);
+  border-bottom: 1px solid var(--home-soft-line);
+  background:
+    radial-gradient(ellipse at 95% 3%, rgba(68, 130, 179, .10), transparent 42%),
+    linear-gradient(155deg, var(--home-bg), var(--home-raised));
+}
+.app.cultureHome main > section.homeIntroSections.section {
+  /* The existing white home-preview surface uses !important. */
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(224, 177, 89, .09), transparent 36%),
+    radial-gradient(ellipse at 90% 100%, rgba(71, 163, 205, .10), transparent 39%),
+    linear-gradient(160deg, var(--home-raised), var(--home-bg)) !important;
+}
+.app.cultureHome main > section:is(.mapSection, .exploreHub, .homeIntroSections) {
+  padding: clamp(44px, 5.5vw, 80px) clamp(18px, 6vw, 88px);
+}
+.app.cultureHome main > section:is(.mapSection, .exploreHub, .homeIntroSections) .sectionHead {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto clamp(24px, 3vw, 40px);
+}
+.app.cultureHome main > section .sectionHead h2 {
+  color: var(--home-text);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 3.7vw, 48px);
+  line-height: 1.13;
+  letter-spacing: -.025em;
+}
+.app.cultureHome main > section .sectionHead p { color: var(--home-muted); }
+.app.cultureHome main > section .sectionHead .eyebrow.dark {
+  color: var(--home-gold);
+  letter-spacing: .18em;
+}
+
+/* Gallery: preserve the scrolling photos, improve the gallery frame and allow
+   enough vertical room for a glow without cutting it off. */
+.app.cultureHome main > section.culturalGallerySection {
+  padding: clamp(43px, 5vw, 66px) 0 clamp(38px, 5vw, 62px);
+  overflow: hidden;
+}
+.app.cultureHome .culturalGalleryHeading h2 {
+  color: var(--home-text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.app.cultureHome .culturalGalleryHeading p { color: var(--home-muted); }
+.app.cultureHome .culturalGalleryGroup { gap: 16px; padding-top: 12px; padding-bottom: 26px; }
+.app.cultureHome .culturalGalleryCard {
+  border: 1px solid var(--home-line);
+  border-radius: 14px;
+  background: var(--home-card-deep);
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .culturalGalleryCard::after {
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 12, 25, .88) 100%);
+}
+.app.cultureHome .culturalGalleryLabel { color: #fff4da; }
+
+/* Map and state summary. The map itself stays stationary while shadows animate,
+   so clicking boundaries and positioning the existing hover tooltip stay precise. */
+.app.cultureHome .mapLayout { max-width: 1320px; margin-inline: auto; }
+.app.cultureHome .indiaMapPanel,
+.app.cultureHome .mapDetail {
+  min-width: 0;
+  border: 1px solid var(--home-line);
+  border-radius: 20px;
+  background: linear-gradient(145deg, var(--home-card), var(--home-card-deep));
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .indiaMapSvg {
+  background: radial-gradient(ellipse at center, #263f54, #122438 75%);
+}
+.app.cultureHome .mapDetail h3 {
+  color: var(--home-text);
+  font: 600 clamp(30px, 2.8vw, 39px)/1.15 'Playfair Display', Georgia, serif;
+}
+.app.cultureHome .mapIntro { color: var(--home-muted); }
+.app.cultureHome .mapDetail .eyebrow { color: var(--home-gold); }
+.app.cultureHome .mapDetail .detailGrid > div,
+.app.cultureHome .mapPoliticsSummary {
+  min-width: 0;
+  border: 1px solid var(--home-soft-line);
+  background: rgba(120, 161, 197, .065);
+  color: var(--home-muted);
+}
+.app.cultureHome .mapDetail .detailGrid b,
+.app.cultureHome .mapPoliticsSummary b,
+.app.cultureHome .mapPoliticsSummary button { color: var(--home-gold); }
+.app.cultureHome .mapDetail .detailGrid span {
+  color: var(--home-text);
+  overflow-wrap: anywhere;
+}
+.app.cultureHome .mapHoverPopup {
+  border-color: var(--home-line);
+  background: #101d2f;
+  color: var(--home-gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35), 0 0 0 3px rgba(245, 211, 142, .15);
+}
+.app.cultureHome .stateBoundary:is(:hover, :focus-visible, .active) {
+  fill: #f2c87e;
+  stroke: #ffe8b0;
+  filter: drop-shadow(0 2px 3px rgba(238, 194, 107, .22));
+}
+.app.cultureHome .mapDetail .primary {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  border: 1px solid rgba(255, 232, 182, .45);
+  border-radius: 10px;
+  background: linear-gradient(120deg, #f7e0a6, #d7ae65);
+  color: #142135;
+  box-shadow: 0 7px 20px rgba(214, 174, 101, .13);
+}
+.app.cultureHome .mapDetail .primary + .primary {
+  margin-top: 10px;
+  background: rgba(214, 174, 101, .07);
+  color: var(--home-gold);
+  box-shadow: none;
+}
+
+/* Cultural cards: a clear 4/2/1-column grid and subtle individual accents. */
+.app.cultureHome .homeIntroGrid {
+  max-width: 1320px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding-block: 5px 12px;
+}
+.app.cultureHome .homeIntroCard {
+  padding: clamp(19px, 2vw, 28px);
+  min-height: 286px;
+  border: 1px solid var(--home-line);
+  border-radius: 18px;
+  background: linear-gradient(150deg, var(--home-card), var(--home-card-deep));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--intro-accent) 18%, transparent), transparent 48%),
+    linear-gradient(150deg, var(--home-card), var(--home-card-deep));
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .homeIntroIcon {
+  margin-bottom: 21px;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--home-line);
+  border-radius: 14px;
+  background: rgba(237, 193, 117, .075);
+  color: var(--home-gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}
+.app.cultureHome .homeIntroCopy h3 {
+  color: var(--home-text);
+  font: 600 clamp(20px, 1.7vw, 25px)/1.2 'Playfair Display', Georgia, serif;
+}
+.app.cultureHome .homeIntroCopy h4 { color: var(--home-gold); line-height: 1.4; }
+.app.cultureHome .homeIntroCopy p { color: var(--home-muted); font-size: 13px; line-height: 1.75; }
+.app.cultureHome .homeIntroButton,
+.app.cultureHome .homeIntroMore {
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  color: var(--home-gold);
+  background: rgba(236, 196, 121, .06);
+}
+.app.cultureHome .homeIntroButton:is(:hover, :focus-visible),
+.app.cultureHome .homeIntroMore:is(:hover, :focus-visible) {
+  border-color: var(--home-gold);
+  color: #142135;
+  background: linear-gradient(120deg, #f7dfa4, #d9b46b);
+}
+
+/* Replace the old pill shortcuts with a balanced, spacious card grid. */
+.app.cultureHome .exploreHubGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1320px;
+  gap: 14px;
+  margin-inline: auto;
+}
+.app.cultureHome .exploreHubCard {
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 66px;
+  padding: 16px 20px;
+  text-align: left;
+  border: 1px solid var(--home-line);
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--home-card), var(--home-card-deep));
+  color: var(--home-text);
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .exploreHubCard svg { color: var(--home-gold); flex: 0 0 auto; }
+
+/* Bharat AI keeps the same input and actions, with a matching luxury palette. */
+.app.cultureHome main > section.aiInsightsSection {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(220, 170, 83, .10), transparent 42%),
+    linear-gradient(140deg, var(--home-raised), var(--home-bg));
+}
+.app.cultureHome .aiInsightsIntro p,
+.app.cultureHome .aiInsightsComposerWrap > small { color: var(--home-muted); }
+.app.cultureHome .aiInsightsBot {
+  border-color: var(--home-line);
+  background: radial-gradient(circle at 30% 20%, rgba(216, 178, 111, .18), rgba(85, 159, 193, .08) 75%);
+  color: var(--home-gold);
+}
+.app.cultureHome .aiInsightsComposer {
+  background: var(--home-card-deep);
+  border-color: var(--home-line);
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome .aiInsightsComposer input { color: var(--home-text); }
+.app.cultureHome .aiInsightsComposer input::placeholder { color: #a6b5c6; }
+.app.cultureHome .aiInsightsChips button {
+  border-color: var(--home-soft-line);
+  background: rgba(139, 180, 215, .07);
+  color: var(--home-text);
+}
+
+/* A restrained glow animates on hover, not on every card continuously.
+   Focus-visible and focus-within give keyboard users the same feedback. */
+.app.cultureHome :is(.voicesStat, .culturalGalleryCard, .indiaMapPanel, .mapDetail, .mapDetail .detailGrid > div, .mapPoliticsSummary, .homeIntroCard, .exploreHubCard, .aiInsightsComposer, .aiInsightsChips button) {
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2,.75,.25,1), background-color .25s ease;
+}
+.app.cultureHome :is(.homeIntroCard, .exploreHubCard, .aiInsightsChips button):focus-visible,
+.app.cultureHome :is(.indiaMapPanel, .mapDetail, .aiInsightsComposer):focus-within {
+  border-color: var(--home-gold);
+  box-shadow: 0 0 0 2px rgba(245, 211, 142, .20), 0 12px 28px rgba(0, 6, 16, .22);
+}
+.app.cultureHome :is(.homeIntroCard, .exploreHubCard, .aiInsightsChips button):focus-visible {
+  outline: 2px solid var(--home-cyan);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app.cultureHome :is(.voicesStat, .culturalGalleryCard, .indiaMapPanel, .mapDetail, .mapDetail .detailGrid > div, .mapPoliticsSummary, .homeIntroCard, .exploreHubCard, .aiInsightsComposer, .aiInsightsChips button):hover {
+    border-color: rgba(245, 211, 142, .68);
+    box-shadow: 0 15px 30px rgba(0, 6, 16, .32), 0 0 24px rgba(245, 211, 142, .16);
+    animation: cultureHomeCardGlow 2.4s ease-in-out infinite alternate;
+  }
+  .app.cultureHome :is(.voicesStat, .culturalGalleryCard, .homeIntroCard, .exploreHubCard):hover {
+    transform: translateY(-4px);
+  }
+}
+@keyframes cultureHomeCardGlow {
+  from { box-shadow: 0 12px 25px rgba(0, 6, 16, .30), 0 0 11px rgba(245, 211, 142, .15); }
+  to { box-shadow: 0 15px 32px rgba(0, 6, 16, .35), 0 0 23px rgba(136, 222, 237, .17), 0 0 10px rgba(245, 211, 142, .12); }
+}
+
+.app.cultureHome > footer {
+  border-top: 1px solid var(--home-line);
+  background: linear-gradient(135deg, #0c1b2d, #070f1d);
+  color: var(--home-muted);
+}
+.app.cultureHome .footerColumn h3 { color: var(--home-text); }
+.app.cultureHome .footerColumn :is(button, a):hover,
+.app.cultureHome .footerBottom a { color: var(--home-gold); }
+.app.cultureHome .footerBottom { border-color: var(--home-soft-line); }
+
+@media (max-width: 1100px) {
+  .app.cultureHome .homeIntroGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .app.cultureHome .exploreHubGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .app.cultureHome .heroMarquee { min-height: 45px; }
+  .app.cultureHome .heroMarqueeItem { font-size: 10px; letter-spacing: .15em; }
+  .app.cultureHome .cultureHeroDust { --hero-dust-width: 210px; --hero-dust-height: 180px; opacity: .43; }
+  .app.cultureHome .voicesStat { min-height: 65px; padding: 9px 10px; }
+  .app.cultureHome .voicesStat > svg { width: 19px; height: 19px; }
+  .app.cultureHome .voicesStat small { line-height: 1.25; }
+  .app.cultureHome .homeIntroGrid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .app.cultureHome .homeIntroCard { min-height: 0; }
+  .app.cultureHome .homeIntroCard .homeIntroIcon { margin-bottom: 16px; }
+  .app.cultureHome .culturalGalleryGroup { gap: 12px; }
+  .app.cultureHome .indiaMapPanel,
+  .app.cultureHome .mapDetail { border-radius: 16px; }
+  .app.cultureHome .mapDetail { padding: 16px; }
+  .app.cultureHome .exploreHubCard { padding: 12px 14px; min-height: 56px; }
+  .app.cultureHome .aiInsightsComposer input { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .app.cultureHome .voicesStats { gap: 7px; }
+  .app.cultureHome .voicesStat { gap: 6px; padding-inline: 7px; }
+  .app.cultureHome .mapDetail .detailGrid.compact { grid-template-columns: 1fr; }
+  .app.cultureHome .exploreHubGrid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app.cultureHome .hero::before,
+  .app.cultureHome .hero::after,
+  .app.cultureHome .cultureHeroDust,
+  .app.cultureHome :is(.voicesStat, .culturalGalleryCard, .indiaMapPanel, .mapDetail, .mapDetail .detailGrid > div, .mapPoliticsSummary, .homeIntroCard, .exploreHubCard, .aiInsightsComposer, .aiInsightsChips button) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .app.cultureHome .hero::after { opacity: 0; }
+}

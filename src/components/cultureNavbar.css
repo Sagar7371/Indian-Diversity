@@ -30,17 +30,36 @@
   gap: clamp(16px, 2.7vw, 44px);
   padding: 0 clamp(22px, 5.2vw, 86px);
   border-bottom: 1px solid rgba(115, 217, 243, .20);
-  background: linear-gradient(112deg, rgba(11, 25, 45, .97), rgba(18, 36, 59, .96));
+  isolation: isolate;
+  background: transparent;
   box-shadow: 0 6px 24px rgba(1, 9, 21, .19), inset 0 1px 0 rgba(168, 215, 249, .035);
   -webkit-backdrop-filter: blur(20px) saturate(135%);
   backdrop-filter: blur(20px) saturate(135%);
-  transition: background .24s ease, box-shadow .24s ease, border-color .24s ease;
+  transition: box-shadow .28s ease, border-color .28s ease, backdrop-filter .28s ease;
+}
+/* Fade only the backdrop, never the logo, links or buttons. */
+.cultureNavbar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(112deg, #0b192d, #12243b);
+  opacity: .97;
+  transition: opacity .3s ease;
 }
 .cultureNavbar.isScrolled {
-  background: linear-gradient(112deg, rgba(11, 25, 45, .985), rgba(18, 36, 59, .985));
-  border-bottom-color: rgba(115, 217, 243, .28);
-  box-shadow: 0 8px 28px rgba(1, 9, 21, .28);
+  border-bottom-color: rgba(115, 217, 243, .16);
+  box-shadow: 0 5px 20px rgba(1, 9, 21, .16);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
 }
+.cultureNavbar.isScrolled::before { opacity: .28; }
+.cultureNavbar.isScrolled .cultureNavbarLink {
+  color: #eef5ff;
+  text-shadow: 0 1px 5px rgba(0, 7, 18, .85);
+}
+.cultureNavbar.isScrolled .cultureNavbarLink[aria-current="page"] { color: var(--nav-cyan); }
 /* Preserve the existing branded splash behavior. */
 body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   opacity: 0;
@@ -541,6 +560,7 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
 }
 @media (prefers-reduced-motion: reduce) {
   .cultureNavbar,
+  .cultureNavbar::before,
   .cultureNavbar *,
   .cultureNavbarMobilePanel,
   .cultureNavbarMobilePanel *,
