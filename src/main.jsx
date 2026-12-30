@@ -1361,7 +1361,7 @@ function App() {
             onClick={() => {
               setMobileMenu(false);
               setCultureMenuOpen(false);
-              navigate('/membership');
+              setShowPremiumPromo(true);
             }}
             aria-label="Open premium membership"
             title="Premium membership"
