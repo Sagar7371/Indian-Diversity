@@ -222,3 +222,8 @@
   .nx-panel{animation:nx-in linear both;animation-timeline:view();animation-range:entry 0% entry 22%}
  }
 }
+
+.nx-crop-credit{position:absolute;bottom:7px;right:7px;left:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#05141dcc;border:1px solid #ffffff30;border-radius:6px;padding:5px 7px;font-size:9px;overflow:hidden}
+.nx-crop-credit a{color:#fff;text-decoration:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.nx-crop-credit a:last-child{flex:none;color:#f7dba1}
+.nx-crop-credit a:hover{text-decoration:underline}
