@@ -54,6 +54,7 @@ function IndiaMapLight() {
         </defs>
         <use className="indiaSplashMapDepth" href="#introMapShape" transform="translate(3 5)" />
         <use className="indiaSplashMapFill" href="#introMapShape" fill="url(#introMapFill)" />
+        <use className="indiaSplashMapGhost" href="#introMapShape" fill="none" stroke="url(#introMapGold)" vectorEffect="non-scaling-stroke" />
         <path className="indiaSplashMapOutline" d={indiaSplashOutline} pathLength="1" stroke="url(#introMapGold)" vectorEffect="non-scaling-stroke" />
         <g className="indiaSplashMapConnections" clipPath="url(#introMapClip)">
           {mapConnections.map(([from, to], index) => (

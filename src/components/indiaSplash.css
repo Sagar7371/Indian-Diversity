@@ -1,5 +1,7 @@
 /* Only the first-load experience: all effects are isolated from site sections. */
 .indiaSplashApplication { display: contents; }
+/* Restore scrolling before the underlying page starts becoming visible. */
+html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
 .indiaSplash {
   --intro-navy: #060e1d;
   --intro-gold: #f4d69a;
@@ -98,6 +100,7 @@
   animation: introMapSurface 950ms 100ms ease-out both;
 }
 .indiaSplashMapFill { animation: introMapSurface 650ms 180ms ease-out both; }
+.indiaSplashMapGhost { stroke-width: .75; opacity: .22; }
 .indiaSplashMapOutline {
   fill: none;
   stroke-width: 1.2;
@@ -353,18 +356,36 @@
 @keyframes introMapSurface { from { opacity: 0; } to { opacity: 1; } }
 @keyframes introMapPoint { from { opacity: 0; } to { opacity: 1; } }
 @keyframes introFrameAppear {
-  from { opacity: 0; transform: translate3d(var(--entry-x), var(--entry-y), 0) scale(.94); }
+  from { opacity: .34; transform: translate3d(var(--entry-x), var(--entry-y), 0) scale(.94); }
   to { opacity: .82; transform: translate3d(0,0,0) scale(1); }
 }
 @keyframes introFrameFloat {
   from { transform: translate3d(0,0,0) rotateZ(var(--frame-tilt)) rotateY(var(--frame-perspective)); }
   to { transform: translate3d(0,var(--float-distance),0) rotateZ(var(--float-tilt)) rotateY(calc(var(--frame-perspective) * .64)); }
 }
-@keyframes introEmblem { from { opacity: 0; transform: scale(.75) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
-@keyframes introWelcome { from { opacity: 0; letter-spacing: .23em; transform: translateY(6px); } to { opacity: 1; letter-spacing: .43em; transform: translateY(0); } }
-@keyframes introTextRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes introEmblem { from { opacity: .68; transform: scale(.88) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes introWelcome { from { opacity: .43; letter-spacing: .23em; transform: translateY(6px); } to { opacity: 1; letter-spacing: .43em; transform: translateY(0); } }
+@keyframes introTextRise { from { opacity: .42; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes introGoldenSweep { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
-@keyframes introDiversity { from { opacity: 0; transform: translateY(16px) scale(.985); clip-path: inset(0 0 70% 0); } to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 -10% -30% -10%); } }
+@keyframes introDiversity { from { opacity: .58; transform: translateY(12px) scale(.985); clip-path: inset(0 -10% 10% -10%); } to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 -10% -30% -10%); } }
+
+/* A cached startup still displays a legible brand and the two images. If
+   readiness arrives early, finish the reveals inside the existing exit fade,
+   never by holding the loaded application for an artificial minimum time. */
+.indiaSplash.isLeaving .indiaSplashMark,
+.indiaSplash.isLeaving .indiaSplashWelcome,
+.indiaSplash.isLeaving .indiaSplashIndian,
+.indiaSplash.isLeaving .indiaSplashDiversity,
+.indiaSplash.isLeaving .indiaSplashTagline,
+.indiaSplash.isLeaving .indiaSplashFrame,
+.indiaSplash.isLeaving .indiaSplashMapOutline,
+.indiaSplash.isLeaving .indiaSplashMapFill,
+.indiaSplash.isLeaving .indiaSplashMapDepth,
+.indiaSplash.isLeaving .indiaSplashMapConnections path,
+.indiaSplash.isLeaving .indiaSplashMapPoints > g {
+  animation-delay: 0ms;
+  animation-duration: 150ms;
+}
 
 @media (max-width: 1020px) and (min-width: 701px) {
   .indiaSplashFrame { width: clamp(130px, 20vw, 210px); }
