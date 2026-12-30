@@ -461,7 +461,7 @@ const stateImageOverrides = {
   Karnataka: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Virupaksha_Temple%2CHampi%2CKarnataka.jpg/1200px-Virupaksha_Temple%2CHampi%2CKarnataka.jpg',
   Kerala: 'https://static.toiimg.com/photo/63365869.cms',
   'Madhya Pradesh': 'https://s7ap1.scene7.com/is/image/incredibleindia/orchha-fort-orchaa1-mp-attr-hero?qlt=82&ts=1726675060379',
-  Maharashtra: 'https://www.fabhotels.com/blog/wp-content/uploads/2019/10/Maharashtra-Tourism_600.jpg',
+  Maharashtra: 'https://s7ap1.scene7.com/is/image/incredibleindia/gateway-of-india-mumbai-maharashtra-2-attr-hero?qlt=82&ts=1727355556744',
   Manipur: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUJKNiJ3rnYnHh9gbwJkMW6LT0vowxWC3bTNXGUljkup_4Js9JPebwq0sP&s=10',
   Meghalaya: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdM9GYKaf-JzqhDv0YT1UXyx4dUQW5ihRdWzYZX7AVtUJwReNiDTXsl68&s=10',
   Mizoram: 'https://s7ap1.scene7.com/is/image/incredibleindia/art-cheraw-dance-aizawl-mizoram?qlt=82&ts=1726674876108',
@@ -478,7 +478,8 @@ const stateImageOverrides = {
   'West Bengal': 'https://s7ap1.scene7.com/is/image/incredibleindia/1-howrah-bridge-kolkata-west-bengal-city-hero?qlt=82&ts=1742154912631'
 };
 const stateImageCredits = {
-  Karnataka: { text:'Virupaksha Temple · Hawin Printo C · CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Virupaksha_Temple,Hampi,Karnataka.jpg' }
+  Karnataka: { text:'Virupaksha Temple · Hawin Printo C · CC BY-SA 4.0', url:'https://commons.wikimedia.org/wiki/File:Virupaksha_Temple,Hampi,Karnataka.jpg' },
+  Maharashtra: { text:'Gateway of India · Incredible India', url:'https://www.incredibleindia.gov.in/en/maharashtra/mumbai/the-gateway-of-india' }
 };
 
 function getStateImagePlaceholder(name) {
@@ -839,7 +840,12 @@ function CulturalImageGallery() {
             src={getStateImage(item.state, index)}
             alt={isDuplicate ? '' : item.alt}
             loading="lazy"
+            decoding="async"
             draggable="false"
+            onError={(event) => {
+              const fallback = getStateImagePlaceholder(item.state);
+              if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback;
+            }}
           />
           <span className="culturalGalleryLabel">{item.label || item.state}</span>
         </article>

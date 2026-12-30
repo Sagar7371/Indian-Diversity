@@ -225,6 +225,10 @@
 
 /* Map and state summary. The map itself stays stationary while shadows animate,
    so clicking boundaries and positioning the existing hover tooltip stay precise. */
+.app.cultureHome main > section.mapSection {
+  border-inline: 0;
+  box-shadow: none;
+}
 .app.cultureHome .mapLayout { max-width: 1320px; margin-inline: auto; }
 .app.cultureHome .indiaMapPanel,
 .app.cultureHome .mapDetail {
