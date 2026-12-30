@@ -6,6 +6,7 @@ const oneIndiaHero = '/splash-one-india.webp';
 const indianDiversityHero = '/splash-indian-diversity.webp';
 import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import './styles.css';
+import './components/cultureNavbar.css';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
@@ -948,6 +949,10 @@ function App() {
   const [showAllIntroCards, setShowAllIntroCards] = useState(false);
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
+  const desktopSearchButtonRef = useRef(null);
+  const mobileSearchButtonRef = useRef(null);
+  const cultureMenuButtonRef = useRef(null);
+  const cultureMenuRef = useRef(null);
   useEffect(() => {
     if (!desktopSearchOpen) return;
     const frame = requestAnimationFrame(() => desktopSearchRef.current?.focus());
@@ -964,6 +969,10 @@ function App() {
       return undefined;
     }
     const text = 'Search anything...';
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setDesktopPlaceholder(text);
+      return undefined;
+    }
     let index = 0;
     setDesktopPlaceholder('');
     const timer = window.setInterval(() => {
@@ -1060,11 +1069,29 @@ function App() {
     if (!cultureMenuOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setCultureMenuOpen(false); };
-    window.addEventListener('keydown', closeOnEscape);
+    const previousFocus = cultureMenuButtonRef.current || document.activeElement;
+    const frame = requestAnimationFrame(() => cultureMenuRef.current?.querySelector('button')?.focus());
+    const handleDrawerKeys = (event) => {
+      if (event.key === 'Escape') setCultureMenuOpen(false);
+      if (event.key !== 'Tab') return;
+      const buttons = [...(cultureMenuRef.current?.querySelectorAll('button:not([disabled])') || [])];
+      if (!buttons.length) return;
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !cultureMenuRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !cultureMenuRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleDrawerKeys);
     return () => {
+      cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('keydown', handleDrawerKeys);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, [cultureMenuOpen]);
 
@@ -1252,6 +1279,12 @@ function App() {
     }, 700);
   };
 
+  const openTravelGuide = () => {
+    setMobileMenu(false);
+    setCultureMenuOpen(false);
+    navigate('/travel-guide');
+  };
+
   const openSearchPage = () => {
     const query = navSearch.trim();
     if (!query) return;
@@ -1283,77 +1316,86 @@ function App() {
           </section>
         </div>
       )}
-      <header className={`nav${navScrolled ? ' isScrolled' : ''}`}>
-        <div className="brand" onClick={() => navScroll('home')}>
-          <span className="brandMark">✦</span>
-          Indian Culture
-        </div>
+      <header className={`cultureNavbar${navScrolled ? ' isScrolled' : ''}`}>
+        <button className="cultureNavbarBrand" type="button" onClick={() => navScroll('home')} aria-label="Indian Culture home">
+          <span className="cultureNavbarMark" aria-hidden="true">✦</span>
+          <span>Indian Culture</span>
+        </button>
 
-        <nav className={mobileMenu ? 'open' : ''}>
+        <nav className={`cultureNavbarLinks${mobileMenu ? ' isOpen' : ''}`} aria-label="Main navigation">
           {[['home', 'Home'], ['states', 'Explore States'], ['about', 'About']].map(([id, label]) => (
-            <button key={id} onClick={() => navScroll(id)}>
+            <button key={id} className="cultureNavbarLink" type="button" aria-current={activeView === id ? 'page' : undefined} onClick={() => navScroll(id)}>
               {label}
             </button>
           ))}
-          <button className="travelGuideNavLink" type="button" onClick={() => { setMobileMenu(false); navigate('/travel-guide'); }}>
+          <button className="cultureNavbarLink" type="button" onClick={openTravelGuide}>
             Travel Guide
           </button>
-          <div className={`search expandableSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
-            <button
-              className="searchIconButton searchLeadingIcon"
-              type="button"
-              onClick={() => desktopSearchOpen ? openSearchPage() : setDesktopSearchOpen(true)}
-              aria-label={desktopSearchOpen ? 'Search' : 'Open search'}
-              title={desktopSearchOpen ? 'Search' : 'Open search'}
-            >
-              <Search size={17} />
-            </button>
-            <input
-              ref={desktopSearchRef}
-              value={navSearch}
-              onChange={(e) => setNavSearch(e.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') openSearchPage();
-                if (event.key === 'Escape') {
-                  setDesktopSearchOpen(false);
-                  setNavSearch('');
-                }
-              }}
-              placeholder={desktopPlaceholder} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
-              aria-label="Search Indian culture"
-            />
-            <button className="searchVoiceButton" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={21}/></button>
-            <button
-              className="searchCloseButton"
-              type="button"
-              onClick={() => {
-                setDesktopSearchOpen(false);
-                setNavSearch('');
-              }}
-              aria-label="Close search"
-              title="Close search"
-            >
-              <X size={17} />
-            </button>
-            {navSearch.trim() && (
-              <div className="globalSearchResults">
-                {globalResults.length > 0 ? globalResults.map((result) => (
-                  <button key={`${result.type}-${result.title}`} type="button" onClick={openSearchPage}>
-                    <span className="globalSearchType">{result.type}</span>
-                    <strong>{result.title}</strong>
-                    <small>{result.detail}</small>
-                  </button>
-                )) : <div className="globalSearchEmpty">No matching culture found</div>}
-                {globalResults.length > 0 && <button className="globalSearchAll" type="button" onClick={openSearchPage}>View all results <ArrowRight size={15} /></button>}
-              </div>
-            )}
-          </div>
         </nav>
 
-        <div className="navActions">
-          <button className="mobileSearchToggle" type="button" onClick={() => setMobileSearchOpen((open) => !open)} aria-label={mobileSearchOpen ? 'Close search' : 'Open search'} aria-expanded={mobileSearchOpen} title="Search culture"><Search size={19}/></button>
+        <div className="cultureNavbarActions">
+          <div className="cultureNavbarSearchSlot">
+            <div className={`cultureNavbarSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
+              <button
+                ref={desktopSearchButtonRef}
+                className="cultureNavbarIcon cultureNavbarSearchButton"
+                type="button"
+                onClick={() => desktopSearchOpen ? openSearchPage() : setDesktopSearchOpen(true)}
+                aria-label={desktopSearchOpen ? 'Search' : 'Open search'}
+                aria-expanded={desktopSearchOpen}
+                aria-controls="culture-desktop-search"
+                title={desktopSearchOpen ? 'Search' : 'Open search'}
+              >
+                <Search size={19} strokeWidth={1.8} />
+              </button>
+              <div id="culture-desktop-search" className="cultureNavbarSearchFields">
+                <input
+                  ref={desktopSearchRef}
+                  value={navSearch}
+                  onChange={(e) => setNavSearch(e.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') openSearchPage();
+                    if (event.key === 'Escape') {
+                      setDesktopSearchOpen(false);
+                      setNavSearch('');
+                      desktopSearchButtonRef.current?.focus();
+                    }
+                  }}
+                  placeholder={desktopPlaceholder} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                  aria-label="Search Indian culture"
+                />
+                <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={18} strokeWidth={1.8}/></button>
+                <button
+                  className="cultureNavbarSearchTool"
+                  type="button"
+                  onClick={() => {
+                    setDesktopSearchOpen(false);
+                    setNavSearch('');
+                    desktopSearchButtonRef.current?.focus();
+                  }}
+                  aria-label="Close search"
+                  title="Close search"
+                >
+                  <X size={18} strokeWidth={1.8} />
+                </button>
+              </div>
+              {desktopSearchOpen && navSearch.trim() && (
+                <div className="cultureNavbarSearchResults">
+                  {globalResults.length > 0 ? globalResults.map((result) => (
+                    <button key={`${result.type}-${result.title}`} type="button" onClick={openSearchPage}>
+                      <span className="cultureNavbarResultType">{result.type}</span>
+                      <strong>{result.title}</strong>
+                      <small>{result.detail}</small>
+                    </button>
+                  )) : <div className="cultureNavbarSearchEmpty">No matching culture found</div>}
+                  {globalResults.length > 0 && <button className="cultureNavbarSearchAll" type="button" onClick={openSearchPage}>View all results <ArrowRight size={15} /></button>}
+                </div>
+              )}
+            </div>
+          </div>
+          <button ref={mobileSearchButtonRef} className="cultureNavbarIcon cultureNavbarMobileSearch" type="button" onClick={() => setMobileSearchOpen((open) => !open)} aria-label={mobileSearchOpen ? 'Close search' : 'Open search'} aria-expanded={mobileSearchOpen} aria-controls="culture-mobile-search" title="Search culture"><Search size={19} strokeWidth={1.8}/></button>
           <button
-            className="membershipNavButton"
+            className="cultureNavbarPremium"
             type="button"
             onClick={() => {
               setMobileMenu(false);
@@ -1364,45 +1406,47 @@ function App() {
             aria-label="Open premium membership"
             title="Premium membership"
           >
-            <span aria-hidden="true">👑</span>
+            <Crown size={21} strokeWidth={1.8} aria-hidden="true" />
+            <span className="cultureNavbarPremiumLabel" aria-hidden="true">Premium</span>
           </button>
           <button
-            className="themeToggle"
+            className="cultureNavbarIcon cultureNavbarTheme"
             type="button"
             onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
             title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            aria-pressed={theme === 'dark'}
           >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === 'light' ? <Moon size={19} strokeWidth={1.8} /> : <Sun size={19} strokeWidth={1.8} />}
           </button>
-          <button className="hamb" type="button" onClick={() => setCultureMenuOpen((open) => !open)} aria-label={cultureMenuOpen ? "Close all sections" : "Open all sections"} aria-expanded={cultureMenuOpen}>
-            <Menu />
+          <button ref={cultureMenuButtonRef} className="cultureNavbarIcon cultureNavbarMenu" type="button" onClick={() => setCultureMenuOpen((open) => !open)} aria-label={cultureMenuOpen ? "Close all sections" : "Open all sections"} aria-expanded={cultureMenuOpen} aria-controls="culture-drawer">
+            <Menu size={21} strokeWidth={1.8} />
           </button>
         </div>
       </header>
 
-        <div className={`mobileSearchPanel ${mobileSearchOpen ? 'isOpen' : 'isClosed'}`} aria-hidden={!mobileSearchOpen}>
-          <form className="mobileSearchForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
-            <Search size={19} aria-hidden="true"/>
-            <input ref={mobileSearchRef} value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} aria-label="Search Indian culture"/><button className="mobileSearchVoice" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={20}/></button>
-            <button type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); }} aria-label="Close search"><X size={18}/></button>
-          </form>
-          {navSearch.trim() && <div className="mobileSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span>{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="globalSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="mobileSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
-        </div>
+      <div id="culture-mobile-search" className={`cultureNavbarMobilePanel ${mobileSearchOpen ? 'isOpen' : 'isClosed'}`} aria-hidden={!mobileSearchOpen}>
+        <form className="cultureNavbarMobileForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
+          <Search size={19} aria-hidden="true" strokeWidth={1.8}/>
+          <input ref={mobileSearchRef} value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onKeyDown={(event) => { if (event.key === 'Escape') { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); } }} aria-label="Search Indian culture"/>
+          <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={19} strokeWidth={1.8}/></button>
+          <button className="cultureNavbarSearchTool" type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); }} aria-label="Close search"><X size={18} strokeWidth={1.8}/></button>
+        </form>
+        {navSearch.trim() && <div className="cultureNavbarSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span className="cultureNavbarResultType">{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="cultureNavbarSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="cultureNavbarSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
+      </div>
 
       {cultureMenuOpen && (
-        <div className="cultureDrawerLayer" onClick={() => setCultureMenuOpen(false)}>
-          <aside className="cultureDrawer" role="dialog" aria-modal="true" aria-labelledby="culture-drawer-title" onClick={(event) => event.stopPropagation()}>
-            <div className="cultureDrawerHeader">
-              <div><span className="eyebrow dark">EXPLORE INDIA</span><h2 id="culture-drawer-title">Culture menu</h2></div>
-              <button className="drawerClose" type="button" onClick={() => setCultureMenuOpen(false)} aria-label="Close culture navigation"><X size={20} /></button>
+        <div className="cultureNavbarDrawerLayer" onClick={() => setCultureMenuOpen(false)}>
+          <aside id="culture-drawer" ref={cultureMenuRef} className="cultureNavbarDrawer" role="dialog" aria-modal="true" aria-labelledby="culture-drawer-title" onClick={(event) => event.stopPropagation()}>
+            <div className="cultureNavbarDrawerHeader">
+              <h2 id="culture-drawer-title">Culture menu</h2>
+              <button className="cultureNavbarIcon" type="button" onClick={() => setCultureMenuOpen(false)} aria-label="Close culture navigation"><X size={20} strokeWidth={1.8} /></button>
             </div>
-            <nav className="drawerNavList" aria-label="Explore culture sections">
-              {quickNavItems.map(([label, target], index) => (
-                <button key={target} type="button" onClick={() => navScroll(target)}>
-                  <span className="drawerIndex">{String(index + 1).padStart(2, '0')}</span>
+            <nav className="cultureNavbarDrawerLinks" aria-label="Explore culture sections">
+              {[...quickNavItems.slice(0, 6), ['Travel Guide', 'travel-guide'], ...quickNavItems.slice(6)].map(([label, target]) => (
+                <button key={target} type="button" onClick={() => target === 'travel-guide' ? openTravelGuide() : navScroll(target)}>
                   <strong>{label}</strong>
-                  <ArrowRight size={18} />
+                  <ArrowRight size={17} strokeWidth={1.8} />
                 </button>
               ))}
             </nav>

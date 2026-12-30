@@ -1,0 +1,541 @@
+/* Primary site navigation. Scoped names keep the existing page and route
+   styles (including the separate search-page header) completely independent. */
+.cultureNavbar,
+.cultureNavbarMobilePanel,
+.cultureNavbarDrawerLayer {
+  --nav-navy: #0b192d;
+  --nav-navy-raised: #12243b;
+  --nav-cyan: #84e6f8;
+  --nav-cyan-border: rgba(115, 217, 243, .25);
+  --nav-text: #eef5ff;
+  --nav-muted: #bacbdf;
+  --nav-gold-light: #f9e4a2;
+  --nav-gold: #d6ad4e;
+  --nav-gold-dark: #a77b27;
+  --nav-button: rgba(184, 219, 255, .055);
+  --nav-height: 76px;
+  color: var(--nav-text);
+  color-scheme: dark;
+}
+
+.cultureNavbar {
+  position: sticky;
+  top: 0;
+  z-index: 10001;
+  width: 100%;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 2.7vw, 44px);
+  padding: 0 clamp(22px, 5.2vw, 86px);
+  border-bottom: 1px solid rgba(115, 217, 243, .20);
+  background: linear-gradient(112deg, rgba(11, 25, 45, .97), rgba(18, 36, 59, .96));
+  box-shadow: 0 6px 24px rgba(1, 9, 21, .19), inset 0 1px 0 rgba(168, 215, 249, .035);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  transition: background .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+.cultureNavbar.isScrolled {
+  background: linear-gradient(112deg, rgba(11, 25, 45, .985), rgba(18, 36, 59, .985));
+  border-bottom-color: rgba(115, 217, 243, .28);
+  box-shadow: 0 8px 28px rgba(1, 9, 21, .28);
+}
+/* Preserve the existing branded splash behavior. */
+body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cultureNavbarBrand {
+  min-width: 0;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #f5f7ff;
+  font: 600 22px/1.12 'Playfair Display', Georgia, serif;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  text-align: left;
+  transition: color .2s ease;
+}
+.cultureNavbarBrand:hover { color: var(--nav-cyan); }
+.cultureNavbarMark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  color: #e8f7ff;
+  border: 1px solid rgba(132, 230, 248, .42);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #2b6384 0%, #173853 45%, #102338 100%);
+  font: 400 19px/1 Georgia, serif;
+  box-shadow: 0 0 15px rgba(75, 182, 245, .20), inset 0 1px 1px rgba(227, 246, 255, .20);
+  text-shadow: 0 0 9px rgba(174, 232, 255, .5);
+}
+
+.cultureNavbarLinks {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 1.45vw, 28px);
+  min-width: 0;
+}
+.cultureNavbarLink {
+  position: relative;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--nav-muted);
+  font: 600 14px/1.2 'DM Sans', system-ui, sans-serif;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease;
+}
+.cultureNavbarLink::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #41a9da, var(--nav-cyan));
+  box-shadow: 0 0 9px rgba(132, 230, 248, .4);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .22s ease;
+}
+.cultureNavbarLink:hover,
+.cultureNavbarLink:focus-visible,
+.cultureNavbarLink[aria-current="page"] { color: #effbff; }
+.cultureNavbarLink:hover::after,
+.cultureNavbarLink:focus-visible::after,
+.cultureNavbarLink[aria-current="page"]::after { transform: scaleX(1); }
+.cultureNavbarLink[aria-current="page"] {
+  color: var(--nav-cyan);
+  background: rgba(115, 217, 243, .055);
+}
+
+.cultureNavbarActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+.cultureNavbarIcon,
+.cultureNavbarPremium {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--nav-cyan-border);
+  border-radius: 50%;
+  background: var(--nav-button);
+  color: #c6dfef;
+  box-shadow: inset 0 1px 0 rgba(211, 241, 255, .06);
+  transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.cultureNavbarIcon:hover {
+  color: var(--nav-cyan);
+  border-color: rgba(132, 230, 248, .62);
+  background: rgba(132, 230, 248, .11);
+  box-shadow: 0 0 13px rgba(89, 207, 240, .15), inset 0 1px 0 rgba(211, 241, 255, .09);
+  transform: translateY(-1px);
+}
+.cultureNavbarIcon:active,
+.cultureNavbarPremium:active { transform: translateY(0); }
+.cultureNavbarIcon svg,
+.cultureNavbarPremium svg { flex-shrink: 0; }
+.cultureNavbarTheme svg { transition: transform .25s ease; }
+.cultureNavbarTheme:hover svg { transform: rotate(-12deg); }
+.cultureNavbarTheme[aria-pressed="true"] { color: var(--nav-gold-light); }
+.cultureNavbarMenu { border-radius: 13px; }
+
+.cultureNavbarPremium {
+  width: auto;
+  min-width: 44px;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: 24px;
+  border-color: rgba(214, 173, 78, .66);
+  color: var(--nav-gold-light);
+  background: linear-gradient(145deg, rgba(249, 228, 162, .17), rgba(214, 173, 78, .07) 52%, rgba(167, 123, 39, .19)), #142437;
+  box-shadow: 0 0 17px rgba(214, 173, 78, .11), inset 0 1px 0 rgba(249, 228, 162, .18);
+}
+.cultureNavbarPremium svg {
+  color: var(--nav-gold);
+  filter: drop-shadow(0 0 5px rgba(249, 228, 162, .25));
+}
+.cultureNavbarPremiumLabel {
+  font: 700 11px/1 'DM Sans', system-ui, sans-serif;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--nav-gold-light);
+  background: linear-gradient(117deg, #f9e4a2, #f0ce79 44%, #d6ad4e 75%, #c59a42);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.cultureNavbarPremium:hover {
+  transform: translateY(-2px);
+  border-color: var(--nav-gold-light);
+  color: #fff1c5;
+  background: linear-gradient(145deg, rgba(249, 228, 162, .22), rgba(214, 173, 78, .12) 52%, rgba(167, 123, 39, .25)), #142437;
+  box-shadow: 0 4px 18px rgba(214, 173, 78, .21), 0 0 13px rgba(214, 173, 78, .15);
+}
+
+.cultureNavbar :is(button,input):focus-visible,
+.cultureNavbarMobilePanel :is(button,input):focus-visible,
+.cultureNavbarDrawerLayer button:focus-visible {
+  outline: 2px solid var(--nav-cyan);
+  outline-offset: 3px;
+}
+.cultureNavbarPremium:focus-visible { outline-color: var(--nav-gold-light); }
+
+/* Expanded desktop search keeps its own space anchored to the action row.
+   It opens to the left, so the other controls never move or overflow. */
+.cultureNavbarSearchSlot {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+}
+.cultureNavbarSearch {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(132, 230, 248, .38);
+  border-radius: 24px;
+  background: #152e43;
+  color: var(--nav-cyan);
+  box-shadow: 0 0 12px rgba(89, 207, 240, .12), inset 0 1px 0 rgba(211, 241, 255, .07);
+  transition: width .25s cubic-bezier(.22,.75,.24,1), border-color .2s ease, box-shadow .2s ease;
+}
+.cultureNavbarSearch:hover,
+.cultureNavbarSearch:focus-within {
+  border-color: rgba(132, 230, 248, .72);
+  box-shadow: 0 0 15px rgba(89, 207, 240, .20);
+}
+.cultureNavbarSearch.isExpanded {
+  width: clamp(240px, 26vw, 328px);
+  padding-right: 5px;
+  background: linear-gradient(110deg, #142c42, #102337);
+}
+.cultureNavbarSearch .cultureNavbarSearchButton {
+  width: 42px;
+  height: 42px;
+  color: var(--nav-cyan);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.cultureNavbarSearch .cultureNavbarSearchButton:hover {
+  background: rgba(132, 230, 248, .09);
+  transform: none;
+}
+.cultureNavbarSearchFields {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.cultureNavbarSearch.isCollapsed .cultureNavbarSearchFields { display: none; }
+.cultureNavbarSearchFields input,
+.cultureNavbarMobileForm input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  color: var(--nav-text);
+  caret-color: var(--nav-cyan);
+  font: 500 13px/1.4 'DM Sans', system-ui, sans-serif;
+}
+.cultureNavbarSearchFields input::placeholder,
+.cultureNavbarMobileForm input::placeholder { color: #99b6ce; opacity: 1; }
+.cultureNavbarSearchTool {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #b5d8e8;
+  transition: color .2s ease, background .2s ease;
+}
+.cultureNavbarSearchTool:hover {
+  color: var(--nav-cyan);
+  background: rgba(132, 230, 248, .10);
+}
+.cultureNavbarSearchResults {
+  display: grid;
+  gap: 3px;
+  max-height: min(440px, 52dvh);
+  overflow-y: auto;
+  padding: 7px;
+  border: 1px solid rgba(132, 230, 248, .22);
+  border-radius: 15px;
+  background: linear-gradient(140deg, #13283e, #0e2034);
+  box-shadow: 0 15px 35px rgba(2, 9, 20, .35);
+  color: var(--nav-text);
+  scrollbar-width: thin;
+}
+.cultureNavbarSearch .cultureNavbarSearchResults {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(350px, calc(100vw - 24px));
+}
+.cultureNavbarSearchResults > button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  text-align: left;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nav-text);
+  transition: background .18s ease;
+}
+.cultureNavbarSearchResults > button:is(:hover, :focus-visible) {
+  background: rgba(132, 230, 248, .09);
+}
+.cultureNavbarResultType {
+  color: var(--nav-cyan);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.cultureNavbarSearchResults strong { font-size: 13px; }
+.cultureNavbarSearchResults small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--nav-muted);
+  font-size: 11px;
+}
+.cultureNavbarSearchResults > .cultureNavbarSearchAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-top: 1px solid rgba(132, 230, 248, .12);
+  color: var(--nav-cyan);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cultureNavbarSearchEmpty { color: var(--nav-muted); font-size: 13px; padding: 12px; }
+.cultureNavbarMobileSearch,
+.cultureNavbarMobilePanel { display: none; }
+
+/* The existing all-sections drawer stays available at every screen size. */
+.cultureNavbarDrawerLayer {
+  position: fixed;
+  inset: 76px 0 0;
+  z-index: 10002;
+  background: rgba(3, 12, 25, .52);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: cultureNavbarFadeIn .2s ease both;
+}
+.cultureNavbarDrawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, 92vw);
+  padding: 26px 25px 18px;
+  border-left: 1px solid var(--nav-cyan-border);
+  background: linear-gradient(150deg, #122940, #0b192d 67%);
+  box-shadow: -12px 0 48px rgba(1, 9, 21, .45);
+  animation: cultureNavbarDrawerIn .24s ease both;
+}
+.cultureNavbarDrawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 21px;
+}
+.cultureNavbarDrawerHeader h2 {
+  margin: 0;
+  color: var(--nav-text);
+  font: 600 29px/1.1 'Playfair Display', Georgia, serif;
+}
+.cultureNavbarDrawerLinks {
+  display: grid;
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 3px 4px 12px;
+}
+.cultureNavbarDrawerLinks button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid rgba(132, 230, 248, .11);
+  border-radius: 11px;
+  background: rgba(179, 218, 253, .045);
+  color: var(--nav-text);
+  font: 600 14px/1.25 'DM Sans', system-ui, sans-serif;
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease;
+}
+.cultureNavbarDrawerLinks button strong { font-weight: 600; overflow-wrap: anywhere; }
+.cultureNavbarDrawerLinks button svg { flex-shrink: 0; color: #86bbd4; transition: transform .2s ease; }
+.cultureNavbarDrawerLinks button:hover,
+.cultureNavbarDrawerLinks button:focus-visible {
+  border-color: rgba(132, 230, 248, .40);
+  background: rgba(132, 230, 248, .085);
+}
+.cultureNavbarDrawerLinks button:hover svg { transform: translateX(3px); color: var(--nav-cyan); }
+@keyframes cultureNavbarFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cultureNavbarDrawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+@media (max-width: 1140px) {
+  .cultureNavbar { padding-inline: 24px; gap: 17px; }
+  .cultureNavbarLinks { gap: 5px; }
+  .cultureNavbarActions { gap: 7px; }
+  .cultureNavbarBrand { font-size: 20px; gap: 9px; }
+  .cultureNavbarPremium { padding-inline: 12px; }
+}
+@media (min-width: 800px) and (max-width: 990px) {
+  .cultureNavbar { padding-inline: 18px; gap: 14px; }
+  .cultureNavbarBrand { font-size: 18px; gap: 8px; }
+  .cultureNavbarMark { width: 34px; height: 34px; flex-basis: 34px; font-size: 17px; }
+  .cultureNavbarLink { font-size: 12.5px; padding-inline: 6px; }
+  .cultureNavbarPremium { width: 44px; padding: 0; }
+  .cultureNavbarPremiumLabel { display: none; }
+}
+@media (max-width: 799px) {
+  .cultureNavbar,
+  .cultureNavbarMobilePanel,
+  .cultureNavbarDrawerLayer { --nav-height: 68px; }
+  .cultureNavbar { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); gap: 10px; }
+  .cultureNavbarLinks,
+  .cultureNavbarSearchSlot { display: none; }
+  .cultureNavbarLinks.isOpen {
+    display: flex;
+    position: absolute;
+    inset: calc(100% + 8px) 12px auto;
+    align-items: stretch;
+    flex-direction: column;
+    padding: 9px;
+    border: 1px solid var(--nav-cyan-border);
+    border-radius: 15px;
+    background: #12243b;
+  }
+  .cultureNavbarLinks.isOpen .cultureNavbarLink { padding: 10px; }
+  .cultureNavbarLinks.isOpen .cultureNavbarLink::after { right: auto; width: 32px; }
+  .cultureNavbarMobileSearch { display: inline-flex; color: var(--nav-cyan); box-shadow: 0 0 11px rgba(89, 207, 240, .12); }
+  .cultureNavbarMobileSearch[aria-expanded="true"] { border-color: var(--nav-cyan); }
+  .cultureNavbarActions { gap: 7px; }
+  .cultureNavbarMobilePanel {
+    display: block;
+    position: fixed;
+    z-index: 10003;
+    top: calc(var(--nav-height) + 7px);
+    left: 10px;
+    right: 10px;
+    border: 1px solid var(--nav-cyan-border);
+    border-radius: 17px;
+    padding: 10px;
+    background: linear-gradient(125deg, #132941, #0d2034);
+    box-shadow: 0 15px 28px rgba(1, 9, 21, .34);
+    transform-origin: top right;
+    transition: opacity .18s ease, transform .22s ease, visibility .22s ease;
+  }
+  .cultureNavbarMobilePanel.isClosed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(.98);
+  }
+  .cultureNavbarMobilePanel.isOpen { opacity: 1; visibility: visible; transform: none; }
+  .cultureNavbarMobileForm {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 4px 8px 4px 12px;
+    border: 1px solid var(--nav-cyan-border);
+    border-radius: 24px;
+    background: #0e2034;
+    color: var(--nav-cyan);
+  }
+  .cultureNavbarMobileForm:focus-within { border-color: rgba(132, 230, 248, .64); }
+  .cultureNavbarMobileForm > svg { flex-shrink: 0; }
+  .cultureNavbarMobilePanel .cultureNavbarSearchResults { margin-top: 8px; background: transparent; border: 0; box-shadow: none; }
+  .cultureNavbarDrawerLayer { inset: 0; z-index: 10004; }
+  .cultureNavbarDrawer { height: 100%; height: 100dvh; width: min(430px, 94vw); padding: max(20px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .cultureNavbarDrawerHeader { padding: 2px 4px 16px; }
+  .cultureNavbarDrawerHeader h2 { font-size: 27px; }
+}
+@media (max-width: 560px) {
+  .cultureNavbarBrand { font-size: 18px; gap: 8px; }
+  .cultureNavbarMark { width: 32px; height: 32px; flex-basis: 32px; font-size: 15px; }
+  .cultureNavbarActions { gap: 6px; }
+  .cultureNavbarIcon,
+  .cultureNavbarPremium { width: 39px; height: 39px; min-width: 39px; padding: 0; }
+  .cultureNavbarPremiumLabel { display: none; }
+  .cultureNavbarMenu { border-radius: 11px; }
+}
+@media (max-width: 400px) {
+  .cultureNavbarBrand { font-size: 16px; gap: 6px; }
+  .cultureNavbarMark { width: 28px; height: 28px; flex-basis: 28px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .cultureNavbar { padding-inline: 9px; gap: 6px; }
+  .cultureNavbarBrand { font-size: 16px; gap: 6px; }
+  .cultureNavbarMark { width: 27px; height: 27px; flex-basis: 27px; font-size: 14px; }
+  .cultureNavbarActions { gap: 4px; }
+  .cultureNavbarIcon,
+  .cultureNavbarPremium { width: 36px; height: 36px; min-width: 36px; }
+  .cultureNavbarIcon svg,
+  .cultureNavbarPremium svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cultureNavbar,
+  .cultureNavbar *,
+  .cultureNavbarMobilePanel,
+  .cultureNavbarMobilePanel *,
+  .cultureNavbarDrawerLayer,
+  .cultureNavbarDrawerLayer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
