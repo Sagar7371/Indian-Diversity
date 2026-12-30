@@ -8,8 +8,11 @@ const HOME_ARTWORK = '/india-in-many-voices.png';
 const HERITAGE_IMAGES = ['/splash-one-india.webp', '/splash-indian-diversity.webp'];
 const EXIT_DURATION = 400;
 // These only back up the CSS animation-end events, not loading readiness.
-const MAP_SEQUENCE_FALLBACK = 1980;
-const BRAND_SEQUENCE_FALLBACK = 1270;
+const MAP_STAGE_DURATION = 3200;
+const BRAND_STAGE_DURATION = 2700;
+const STAGE_FALLBACK_GRACE = 150;
+const MAP_SEQUENCE_FALLBACK = MAP_STAGE_DURATION + STAGE_FALLBACK_GRACE;
+const BRAND_SEQUENCE_FALLBACK = BRAND_STAGE_DURATION + STAGE_FALLBACK_GRACE;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 // Fixed, deterministic positions: no render-time randomness, animation loops,
@@ -104,12 +107,12 @@ function IndiaMapLight({ onMapComplete }) {
         </g>
         <g className="indiaSplashMapConnections" clipPath="url(#introMapClip)">
           {mapConnections.map(([from, to], index) => (
-            <path key={`${from}-${to}`} d={connectionPath(from, to)} pathLength="1" style={{ '--trail-delay': `${index * 24}ms` }} />
+            <path key={`${from}-${to}`} d={connectionPath(from, to)} pathLength="1" style={{ '--trail-delay': `${index * 35}ms` }} />
           ))}
         </g>
         <g className="indiaSplashMapPoints">
           {Object.entries(indiaSplashPoints).map(([id, [cx, cy]], index) => (
-            <g key={id} style={{ '--point-delay': `${index * 25}ms` }}>
+            <g key={id} style={{ '--point-delay': `${index * 45}ms` }}>
               <circle className="indiaSplashPointGlow" cx={cx} cy={cy} r={keyRegions.has(id) ? 17 : 12} fill="url(#introNodeGlow)" />
               <circle className="indiaSplashPointHalo" cx={cx} cy={cy} r="5.5" />
               {keyRegions.has(id) && <path className="indiaSplashPointFlare" d={`M${cx - 9} ${cy}h18M${cx} ${cy - 9}v18`} />}
@@ -243,6 +246,7 @@ export default function IndiaSplash({ progress, leaving, stage, onMapComplete, o
     <div
       className={`indiaSplash${stage !== 'map' ? ' isBrandStage' : ''}${leaving ? ' isLeaving' : ''}`}
       aria-label="Loading Indian Diversity"
+      style={{ '--map-stage-duration': `${MAP_STAGE_DURATION}ms`, '--brand-stage-duration': `${BRAND_STAGE_DURATION}ms` }}
       onTransitionEnd={(event) => {
         if (leaving && event.target === event.currentTarget && event.propertyName === 'opacity') onExited();
       }}

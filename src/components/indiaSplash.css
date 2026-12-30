@@ -7,7 +7,6 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   --intro-gold: #f4d69a;
   --intro-cream: #fff4dd;
   --intro-ease: cubic-bezier(.16, 1, .3, 1);
-  --map-stage-duration: 1900ms;
   --map-backdrop-scale: .78;
   position: fixed;
   inset: 0;
@@ -117,20 +116,20 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   animation: introMapStage var(--map-stage-duration) ease-out both;
 }
 .indiaSplash.isBrandStage .indiaSplashMap {
-  animation: introMapRecede 570ms var(--intro-ease) both;
+  animation: introMapRecede 850ms var(--intro-ease) both;
 }
 .indiaSplashMap svg { display: block; width: 100%; height: auto; overflow: visible; }
 .indiaSplashMapDepth {
   fill: rgba(105,57,12,.22);
   stroke: rgba(240,160,51,.15);
   stroke-width: 1;
-  animation: introMapSurface 720ms 620ms ease-out both;
+  animation: introMapSurface 850ms 900ms ease-out both;
 }
-.indiaSplashMapFill { animation: introMapSurface 740ms 580ms ease-out both; }
+.indiaSplashMapFill { animation: introMapSurface 900ms 850ms ease-out both; }
 .indiaSplashMapGhost {
   stroke-width: .75;
   opacity: .28;
-  animation: introMapGhost 640ms ease-out both;
+  animation: introMapGhost 930ms ease-out both;
 }
 .indiaSplashMapOutline {
   fill: none;
@@ -141,16 +140,16 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   stroke-dashoffset: 1;
   opacity: .98;
   filter: drop-shadow(0 0 3px #ffb64e) drop-shadow(0 0 8px rgba(255,148,36,.67));
-  animation: introMapDraw 680ms 20ms cubic-bezier(.33,.05,.25,1) forwards;
+  animation: introMapDraw 980ms 20ms cubic-bezier(.33,.05,.25,1) forwards;
 }
 /* Main regional points illuminate first; then the intricate triangular
    network blooms across the same geographic mask. Just three mesh paths
    instead of thousands of independent animated DOM elements. */
-.indiaSplashMapPoints > g { animation: introMapPoint 270ms calc(720ms + var(--point-delay)) ease-out both; }
+.indiaSplashMapPoints > g { animation: introMapPoint 360ms calc(1050ms + var(--point-delay)) ease-out both; }
 .indiaSplashPointHalo { fill: #ffc66d; fill-opacity: .37; }
 .indiaSplashPointCore { fill: #fff6cb; filter: drop-shadow(0 0 4px #ffc254); }
 .indiaSplashPointFlare { stroke: #ffe2a2; stroke-width: .8; stroke-linecap: round; opacity: .82; fill: none; }
-.indiaSplashMapMesh { animation: introMeshBloom 510ms 1040ms ease-out both; }
+.indiaSplashMapMesh { animation: introMeshBloom 650ms 2050ms ease-out both; }
 .indiaSplashMeshLine { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke: #ffcb7b; }
 .indiaSplashMeshLine.meshLayer0 { stroke-width: .47; opacity: .39; }
 .indiaSplashMeshLine.meshLayer1 { stroke-width: .69; opacity: .58; }
@@ -163,11 +162,11 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   fill: none;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: introMapDraw 340ms calc(1050ms + var(--trail-delay)) ease-out forwards;
+  animation: introMapDraw 550ms calc(2050ms + var(--trail-delay)) ease-out forwards;
 }
 .indiaSplashMapRays {
   opacity: .42;
-  animation: introMapRaysReveal 420ms 1170ms ease-out both;
+  animation: introMapRaysReveal 500ms 2300ms ease-out both;
 }
 .indiaSplashMapRays path { fill: none; stroke: #ffc777; stroke-width: .55; stroke-opacity: .68; }
 .indiaSplash.isBrandStage .indiaSplashMapRays { opacity: .12; animation: none; }
@@ -204,17 +203,17 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   --float-tilt: 5deg;
   --float-distance: 11px;
   --arch: 22px 22px 49% 49%;
-  --card-delay: 430ms;
+  --card-delay: 1180ms;
 }
-.indiaSplash.isBrandStage .indiaSplashFrame { animation: introFrameAppear 590ms var(--card-delay, 340ms) var(--intro-ease) both; }
+.indiaSplash.isBrandStage .indiaSplashFrame { animation: introFrameAppear 700ms var(--card-delay, 1010ms) var(--intro-ease) both; }
 .indiaSplashFrameFloat {
   width: 100%;
   height: 100%;
   transform: rotateZ(var(--frame-tilt)) rotateY(var(--frame-perspective));
   transform-style: preserve-3d;
-  animation: introFrameFloat 6.4s 2600ms ease-in-out infinite alternate;
+  animation: introFrameFloat 6.4s 4200ms ease-in-out infinite alternate;
 }
-.indiaSplashFrame.frameTwo .indiaSplashFrameFloat { animation-duration: 7.4s; animation-delay: 2770ms; }
+.indiaSplashFrame.frameTwo .indiaSplashFrameFloat { animation-duration: 7.4s; animation-delay: 4370ms; }
 .indiaSplashFrameGlass {
   position: relative;
   width: 100%;
@@ -332,14 +331,14 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
     filter: drop-shadow(0 0 11px rgba(241,170,65,.24)) drop-shadow(0 4px 4px rgba(0,0,0,.60));
   }
 }
-.indiaSplash.isBrandStage .indiaSplashMark { animation: introEmblem 400ms 15ms var(--intro-ease) both; }
-.indiaSplash.isBrandStage .indiaSplashWelcome { animation: introWelcome 380ms 120ms var(--intro-ease) both; }
+.indiaSplash.isBrandStage .indiaSplashMark { animation: introEmblem 600ms 15ms var(--intro-ease) both; }
+.indiaSplash.isBrandStage .indiaSplashWelcome { animation: introWelcome 550ms 235ms var(--intro-ease) both; }
 .indiaSplash.isBrandStage .indiaSplashLetter {
-  animation: introTextRise 320ms calc(210ms + var(--letter-index) * 42ms) var(--intro-ease) both,
-    introGoldenSweep 700ms calc(220ms + var(--letter-index) * 22ms) ease-out forwards;
+  animation: introTextRise 460ms calc(440ms + var(--letter-index) * 70ms) var(--intro-ease) both,
+    introGoldenSweep 950ms calc(440ms + var(--letter-index) * 45ms) ease-out forwards;
 }
 .indiaSplash.isBrandStage .indiaSplashDiversity {
-  animation: introDiversity 580ms 330ms var(--intro-ease) both, introGoldenSweep 700ms 330ms ease-out forwards;
+  animation: introDiversity 750ms 850ms var(--intro-ease) both, introGoldenSweep 1000ms 850ms ease-out forwards;
 }
 .indiaSplashTagline {
   display: flex;
@@ -355,7 +354,7 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   white-space: nowrap;
   opacity: 0;
 }
-.indiaSplash.isBrandStage .indiaSplashTagline { animation: introTextRise 400ms 600ms var(--intro-ease) both; }
+.indiaSplash.isBrandStage .indiaSplashTagline { animation: introTextRise 540ms 1420ms var(--intro-ease) both; }
 .indiaSplashTagline i {
   width: clamp(16px, 3vw, 40px);
   height: 1px;
@@ -376,7 +375,11 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   text-align: center;
   opacity: 0;
 }
-.indiaSplash.isBrandStage .indiaSplashProgress { animation: introProgressAppear 500ms 680ms var(--intro-ease) both; }
+/* Reveal the progress display, then hold the complete composition before
+   this animation's end event allows the exit. The value remains real. */
+.indiaSplash.isBrandStage .indiaSplashProgress {
+  animation: introProgressAppear calc(var(--brand-stage-duration) - 1500ms) 1500ms var(--intro-ease) both;
+}
 .indiaSplashPercent {
   display: block;
   margin-bottom: 7px;
@@ -466,7 +469,7 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
 @keyframes introMapRaysReveal { from { opacity: 0; } to { opacity: .42; } }
 @keyframes introProgressAppear {
   from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  40%, to { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes introMapDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes introMapSurface { from { opacity: 0; } to { opacity: 1; } }
