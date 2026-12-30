@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { AIConversation, AIMessage, AIUsage, AIBookmark, CulturalJourney, Membership, MembershipPlan, Quiz, QuizAttempt, User, UserCulturalProfile } from '../models/index.js';
 import { CULTURE_GUIDELINES, askGeminiText, askModel, findCulturalContext, parseJsonObject } from '../services/aiService.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
+import { sendAccountNotification } from '../services/accountNotifications.js';
 
 export const aiRouter = Router();
 aiRouter.use(optionalAuth);
@@ -100,6 +101,7 @@ aiRouter.post('/auth/register', async (req, res, next) => {
       emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
     });
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+    void sendAccountNotification({ event:'register', user }).catch((error) => console.error('[account notification] Registration alert failed:', error.message));
     res.status(201).json({
       success: true,
       token,
@@ -114,6 +116,7 @@ aiRouter.post('/auth/login', async (req, res, next) => {
     const user = await User.findOne({ email: input.email.toLowerCase() });
     if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) return fail(res, 401, 'Email or password is incorrect.');
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+    void sendAccountNotification({ event:'login', user }).catch((error) => console.error('[account notification] Login alert failed:', error.message));
     res.json({ success: true, token, user: { name: user.name, email: user.email, role: user.role } });
   } catch (error) { if (error instanceof z.ZodError) return fail(res, 400, 'Enter a valid email and password.'); next(error); }
 });
