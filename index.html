@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <meta name="theme-color" content="#241c14" />
     <title>Indian Culture Explorer</title>
+    <style>
+      /* Match the splash before the React bundle commits; no white flash. */
+      body:has(> #root:empty) { margin: 0; background: #060e1d; }
+      #root:empty { min-height: 100vh; background: #060e1d; }
+    </style>
 </head>
 
 <body>

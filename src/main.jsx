@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import indiaMap from '@svg-maps/india';
-const oneIndiaHero = '/splash-one-india.webp';
-const indianDiversityHero = '/splash-indian-diversity.webp';
 import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import './styles.css';
 import './components/cultureNavbar.css';
@@ -13,6 +11,7 @@ import { states } from './stateData.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
+import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
   if (!cmsApiBase) return false;
@@ -941,10 +940,6 @@ function RefreshHomeRedirect() {
 
 function App() {
   const location = useLocation();
-  useEffect(() => {
-    // The splash is released only after the real route has mounted.
-    window.dispatchEvent(new Event('india-app-ready'));
-  }, []);
   const [navScrolled, setNavScrolled] = useState(() => window.scrollY > 0);
   const [, setCmsRevision] = useState(0);
   useEffect(() => {
@@ -2785,112 +2780,43 @@ function SearchResultsPage() {
   );
 }
 
-function SplashRouteReadiness() {
-  const location = useLocation();
-  useEffect(() => {
-    if (location.pathname !== '/') window.dispatchEvent(new Event('india-app-ready'));
-  }, [location.pathname]);
-  return null;
-}
-
 function Root() {
-  const [splashVisible, setSplashVisible] = useState(true);
-  const [splashLeaving, setSplashLeaving] = useState(false);
-  const [loadedAssets, setLoadedAssets] = useState(0);
-  const [appReady, setAppReady] = useState(false);
-  const [minimumIntroComplete, setMinimumIntroComplete] = useState(false);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const splashProgress = appReady ? 100 : Math.min(92, 12 + loadedAssets * 22);
-
-  useEffect(() => {
-    document.body.classList.toggle('indiaSplashActive', splashVisible);
-    return () => document.body.classList.remove('indiaSplashActive');
-  }, [splashVisible]);
-
-  useEffect(() => {
-    const finishAsset = () => setLoadedAssets((count) => Math.min(2, count + 1));
-    const handleAppReady = () => setAppReady(true);
-    window.addEventListener('india-app-ready', handleAppReady);
-    const minimumTimer = window.setTimeout(() => setMinimumIntroComplete(true), reducedMotion ? 250 : 2100);
-    return () => {
-      window.removeEventListener('india-app-ready', handleAppReady);
-      window.clearTimeout(minimumTimer);
-    };
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    if (!appReady || !minimumIntroComplete) return undefined;
-    setSplashLeaving(true);
-    const finishTimer = window.setTimeout(() => setSplashVisible(false), reducedMotion ? 30 : 650);
-    return () => window.clearTimeout(finishTimer);
-  }, [appReady, minimumIntroComplete, reducedMotion]);
+  const splash = useInitialSplash();
+  // Keep the application mounted underneath so initial route code and
+  // critical resources load in parallel with the cinematic introduction.
+  const initialRoute = (element, fallback) => {
+    const tracked = <InitialRouteCommit onCommit={splash.routeCommitted}>{element}</InitialRouteCommit>;
+    return fallback ? <React.Suspense fallback={fallback}>{tracked}</React.Suspense> : tracked;
+  };
 
   return (
     <>
-      {splashVisible && (
-        <div className={`indiaSplash${splashLeaving ? ' isLeaving' : ''}`} role="status" aria-live="polite" aria-label="Loading Indian Diversity">
-          <div className="indiaSplashAtmosphere" aria-hidden="true" />
-          <div className="indiaSplashGlow glowOne" />
-          <div className="indiaSplashGlow glowTwo" />
-          <div className="indiaSplashParticles" aria-hidden="true">
-            {Array.from({ length: reducedMotion ? 8 : 24 }, (_, index) => <i key={index} style={{ '--particle-index': index, '--particle-x': `${(index * 37 + 8) % 100}%`, '--particle-y': `${(index * 53 + 5) % 100}%`, '--particle-size': `${2 + (index % 3)}px` }} />)}
-          </div>
-          <div className="indiaSplashFrame frameOne"><img src={oneIndiaHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
-          <div className="indiaSplashFrame frameTwo"><img src={indianDiversityHero} alt="" onLoad={() => setLoadedAssets((count) => Math.min(2, count + 1))} onError={() => setLoadedAssets((count) => Math.min(2, count + 1))} /></div>
-          <div className="indiaSplashMap" aria-hidden="true">
-            <svg viewBox={indiaMap.viewBox} focusable="false">
-              <defs>
-                <linearGradient id="splashIndiaGold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#f8e2a8" />
-                  <stop offset="55%" stopColor="#d9a84f" />
-                  <stop offset="100%" stopColor="#72d5cf" />
-                </linearGradient>
-                <filter id="splashIndiaGlow"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-              </defs>
-              <g className="indiaSplashMapPaths">
-                {indiaMap.locations.map((location) => <path key={location.id} d={location.path} pathLength="1000" />)}
-              </g>
-              <g className="indiaSplashMapPoints">
-                <circle cx="43%" cy="31%" r="2.2" /><circle cx="53%" cy="42%" r="2.4" />
-                <circle cx="61%" cy="49%" r="2" /><circle cx="48%" cy="59%" r="2.2" />
-                <circle cx="42%" cy="72%" r="2" /><circle cx="55%" cy="81%" r="2.1" />
-              </g>
-            </svg>
-          </div>
-          <div className="indiaSplashBrand">
-            <span className="indiaSplashMark">✦</span>
-            <p>WELCOME TO</p>
-            <h1><span>INDIAN</span><em>Diversity</em></h1>
-            <div className="indiaSplashTagline"><i /> MANY VOICES · ONE INDIA <i /></div>
-          </div>
-          <div className="indiaSplashLoading">
-            <div className="indiaSplashLoadingLabel"><span>DISCOVERING INDIA</span><strong>{splashProgress}%</strong></div>
-            <div className="indiaSplashProgress"><span style={{ transform: `scaleX(${splashProgress / 100})` }} /></div>
-          </div>
-        </div>
-      )}
-      <BrowserRouter>
-        <RefreshHomeRedirect />
-        <Routes>
-          <Route path="/" element={<App />} />
-          <Route path="/search" element={<SearchResultsPage />} />
-          <Route path="/travel-guide" element={<React.Suspense fallback={<div className="routeLoading">Opening Travel Guide…</div>}><TravelGuidePage /></React.Suspense>} />
-          <Route path="/admin/*" element={<React.Suspense fallback={<div className="routeLoading">Loading admin portal…</div>}><AdminPortal /></React.Suspense>} />
-          <Route path="/museum" element={<React.Suspense fallback={<div className="routeLoading">Loading virtual museum…</div>}><MuseumPage /></React.Suspense>} />
-          <Route path="/membership" element={<React.Suspense fallback={<div className="routeLoading">Loading membership…</div>}><MembershipLanding /></React.Suspense>} />
-          <Route path="/membership/login" element={<React.Suspense fallback={<div className="routeLoading">Loading sign in…</div>}><MembershipAuth /></React.Suspense>} />
-          <Route path="/membership/signup" element={<React.Suspense fallback={<div className="routeLoading">Loading sign up…</div>}><MembershipAuth /></React.Suspense>} />
-          <Route path="/membership/reset/:token" element={<React.Suspense fallback={<div className="routeLoading">Loading password reset…</div>}><MembershipReset /></React.Suspense>} />
-          <Route path="/member" element={<React.Suspense fallback={<div className="routeLoading">Loading member dashboard…</div>}><MemberDashboard /></React.Suspense>} />
-          <Route path="/member/checkout/:planSlug" element={<React.Suspense fallback={<div className="routeLoading">Loading secure checkout…</div>}><MembershipCheckout /></React.Suspense>} />
-          <Route path="/timeline" element={<React.Suspense fallback={<div className="routeLoading">Loading cultural timeline…</div>}><TimelinePage /></React.Suspense>} />
-          <Route path="/account" element={<React.Suspense fallback={<div className="routeLoading">Loading account…</div>}><AccountPage /></React.Suspense>} />
-          <Route path="/state/:stateName" element={<StateDetailPage />} />
-          <Route path="/festivals" element={<React.Suspense fallback={<div className="routeLoading">Loading festival calendar…</div>}><FestivalCalendarPage /></React.Suspense>} />
-          <Route path="/bharat-ai/*" element={<React.Suspense fallback={<div className="routeLoading">Opening Bharat AI…</div>}><BharatAIPage /></React.Suspense>} />
-        </Routes>
-        <BharatAIPopup />
-      </BrowserRouter>
+      {splash.visible && <IndiaSplash progress={splash.progress} leaving={splash.leaving} onExited={splash.finishExit} />}
+      <div className="indiaSplashApplication" inert={splash.visible ? '' : undefined} aria-hidden={splash.visible ? true : undefined}>
+        <BrowserRouter>
+          <RefreshHomeRedirect />
+          <Routes>
+            <Route path="/" element={initialRoute(<App />)} />
+            <Route path="/search" element={initialRoute(<SearchResultsPage />)} />
+            <Route path="/travel-guide" element={initialRoute(<TravelGuidePage />, <div className="routeLoading">Opening Travel Guide…</div>)} />
+            <Route path="/admin/*" element={initialRoute(<AdminPortal />, <div className="routeLoading">Loading admin portal…</div>)} />
+            <Route path="/museum" element={initialRoute(<MuseumPage />, <div className="routeLoading">Loading virtual museum…</div>)} />
+            <Route path="/membership" element={initialRoute(<MembershipLanding />, <div className="routeLoading">Loading membership…</div>)} />
+            <Route path="/membership/login" element={initialRoute(<MembershipAuth />, <div className="routeLoading">Loading sign in…</div>)} />
+            <Route path="/membership/signup" element={initialRoute(<MembershipAuth />, <div className="routeLoading">Loading sign up…</div>)} />
+            <Route path="/membership/reset/:token" element={initialRoute(<MembershipReset />, <div className="routeLoading">Loading password reset…</div>)} />
+            <Route path="/member" element={initialRoute(<MemberDashboard />, <div className="routeLoading">Loading member dashboard…</div>)} />
+            <Route path="/member/checkout/:planSlug" element={initialRoute(<MembershipCheckout />, <div className="routeLoading">Loading secure checkout…</div>)} />
+            <Route path="/timeline" element={initialRoute(<TimelinePage />, <div className="routeLoading">Loading cultural timeline…</div>)} />
+            <Route path="/account" element={initialRoute(<AccountPage />, <div className="routeLoading">Loading account…</div>)} />
+            <Route path="/state/:stateName" element={initialRoute(<StateDetailPage />)} />
+            <Route path="/festivals" element={initialRoute(<FestivalCalendarPage />, <div className="routeLoading">Loading festival calendar…</div>)} />
+            <Route path="/bharat-ai/*" element={initialRoute(<BharatAIPage />, <div className="routeLoading">Opening Bharat AI…</div>)} />
+            <Route path="*" element={initialRoute(null)} />
+          </Routes>
+          <BharatAIPopup />
+        </BrowserRouter>
+      </div>
     </>
   );
 }
