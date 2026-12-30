@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 export const travelRouter = Router();
-const numberParam = (value) => Number.isFinite(Number(value)) ? Number(value) : null;
+const numberParam = (value) => value !== undefined && value !== null && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
 const validCoordinate = (value, min, max) => value !== null && value >= min && value <= max;
 let lastNominatimRequestAt = 0;
 let nominatimQueue = Promise.resolve();
@@ -72,14 +72,15 @@ travelRouter.get('/place-photos', async (req,res) => {
     const response=await fetch(url,{headers:{'User-Agent':'IndianDiversityTravelGuide/1.0 (destination photo gallery)','Accept':'application/json'},signal:AbortSignal.timeout(15000)});
     if(!response.ok) return res.status(502).json({success:false,error:'The photo provider is temporarily unavailable.'});
     const payload=await response.json();
-    const pages=Object.values(payload.query?.pages||{});
+    if(payload.error)return res.status(503).json({success:false,error:'The photo search service is temporarily unavailable. Please try again.'});
+    const pages=Object.values(payload.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0));
     const results=pages.map((page)=>{
       const info=page.imageinfo?.[0];if(!info?.url)return null;
       const metadata=info.extmetadata||{};
       const artist=String(metadata.Artist?.value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
       const license=String(metadata.LicenseShortName?.value||metadata.License?.value||'See source').replace(/<[^>]*>/g,' ').trim().slice(0,100);
       const imageUrl=info.thumburl||info.url;
-      if(!/^https:\/\/upload\.wikimedia\.org\//i.test(imageUrl))return null;
+      if(!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(imageUrl))return null;
       return{title:String(page.title||'Destination photo'),url:info.url,thumbUrl:imageUrl,sourceUrl:info.descriptionurl||info.url,artist,license};
     }).filter(Boolean);
     res.json({success:true,provider:'Wikimedia Commons',results});
@@ -90,12 +91,20 @@ travelRouter.get('/places', async (req,res) => {
   const lat=numberParam(req.query.lat), lon=numberParam(req.query.lon), radius=Math.min(50000,Math.max(1000,numberParam(req.query.radius)||20000));
   if(!validCoordinate(lat,-90,90)||!validCoordinate(lon,-180,180)) return res.status(400).json({success:false,error:'Valid coordinates are required.'});
   try {
-    const query=`[out:json][timeout:20];(node["tourism"~"attraction|museum|viewpoint|hotel"](around:${radius},${lat},${lon});way["tourism"~"attraction|museum|viewpoint|hotel"](around:${radius},${lat},${lon});node["amenity"~"restaurant|cafe|hotel"](around:${radius},${lat},${lon});way["amenity"~"restaurant|cafe|hotel"](around:${radius},${lat},${lon}););out center tags 40;`;
+    // Filter for named POIs before limiting results; reserve capacity for each
+    // category so restaurants cannot displace all attractions or hotels.
+    const around=`(around:${radius},${lat},${lon})`;
+    const query=`[out:json][timeout:20];
+      nwr["tourism"~"^(attraction|museum|viewpoint)$"]["name"]${around};out center tags 24;
+      nwr["tourism"="hotel"]["name"]${around};out center tags 12;
+      nwr["amenity"~"^(restaurant|cafe)$"]["name"]${around};out center tags 20;`;
     const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'IndianDiversityTravelGuide/1.0'},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(25000)});
     if(!response.ok) return res.status(502).json({success:false,error:'Nearby places provider is temporarily unavailable.'});
     const data=await response.json();
-    const results=(data.elements||[]).map((item)=>{const tags=item.tags||{};const category=tags.tourism||tags.amenity||'place';const rawWebsite=tags.website||tags['contact:website']||'';const website=/^https?:\/\//i.test(rawWebsite)?rawWebsite:'';const rawImage=tags.image||'';const image=/^https?:\/\//i.test(rawImage)?rawImage:'';const rawWikipedia=tags.wikipedia||'';const wikipedia=rawWikipedia.includes(':')?`https://${rawWikipedia.split(':')[0]}.wikipedia.org/wiki/${encodeURIComponent(rawWikipedia.split(':').slice(1).join(':').replaceAll(' ','_'))}`:'';return{id:`${item.type}-${item.id}`,name:tags.name||tags['name:en']||'',category:category.replaceAll('_',' '),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city'],tags['addr:state']].filter(Boolean).join(', '),cuisine:tags.cuisine||'',opening_hours:tags.opening_hours||'',phone:tags.phone||tags['contact:phone']||'',description:tags.description||tags['description:en']||'',website,image,wikipedia,lat:item.lat??item.center?.lat,lon:item.lon??item.center?.lon};}).filter((item)=>item.name&&Number.isFinite(item.lat)&&Number.isFinite(item.lon));
-    res.json({success:true,provider:'OpenStreetMap / Overpass API',results:results.slice(0,40)});
+    if(data.remark&&!data.elements?.length)return res.status(503).json({success:false,error:'The nearby places service is busy. Please refresh in a moment.'});
+    const uniqueElements=Array.from(new Map((data.elements||[]).map(item=>[`${item.type}-${item.id}`,item])).values());
+    const results=uniqueElements.map((item)=>{const tags=item.tags||{};const category=tags.tourism||tags.amenity||'place';const rawWebsite=tags.website||tags['contact:website']||'';const website=/^https?:\/\//i.test(rawWebsite)?rawWebsite:'';const rawImage=tags.image||'';const image=/^https?:\/\//i.test(rawImage)?rawImage:'';const rawWikipedia=tags.wikipedia||'';const wikipedia=rawWikipedia.includes(':')?`https://${rawWikipedia.split(':')[0]}.wikipedia.org/wiki/${encodeURIComponent(rawWikipedia.split(':').slice(1).join(':').replaceAll(' ','_'))}`:'';return{id:`${item.type}-${item.id}`,name:tags['name:en']||tags.name||'',category:category.replaceAll('_',' '),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city'],tags['addr:state']].filter(Boolean).join(', '),cuisine:tags.cuisine||'',opening_hours:tags.opening_hours||'',phone:tags.phone||tags['contact:phone']||'',description:tags.description||tags['description:en']||'',website,image,wikipedia,lat:item.lat??item.center?.lat,lon:item.lon??item.center?.lon};}).filter((item)=>item.name&&Number.isFinite(item.lat)&&Number.isFinite(item.lon));
+    res.json({success:true,provider:'OpenStreetMap / Overpass API',results:results.slice(0,56)});
   } catch {res.status(503).json({success:false,error:'Could not reach the nearby places service. Please try again.'});}
 });
 
