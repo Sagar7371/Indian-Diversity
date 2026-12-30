@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { createHmac } from 'node:crypto';
+import { createDatabaseConnector, isAuthConfigured, requireDatabase } from './database.js';
 import { Festival, State, Food, Dance, CulturalItem, Membership, MembershipPayment, MembershipCoupon, MembershipPlan } from './models/index.js';
 import { festivalRecords } from '../src/festivals/festivalData.js';
 import { states as stateRecords } from '../src/stateData.js';
@@ -21,19 +22,30 @@ dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
 
 const app = express();
 const port = Number(process.env.PORT || 5000);
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((item) => item.trim());
+const database = createDatabaseConnector({ client: mongoose });
+const accountDatabase = requireDatabase(database);
+const allowedOrigins = new Set([
+  ...(process.env.CLIENT_URL || 'http://localhost:5173').split(',').map(item => item.trim()),
+  ...[process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean).map(host => `https://${host}`)
+]);
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: (origin, callback) => {
+app.use(cors((req, callback) => {
+  const origin = req.get('origin');
   const localDevOrigin = process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '');
-  if (!origin || allowedOrigins.includes(origin) || localDevOrigin) return callback(null, true);
-  return callback(new Error('This site is not allowed to access the Bharat AI API.'));
-}, methods: ['GET','POST','PUT','PATCH','DELETE'], allowedHeaders: ['Content-Type','Authorization'] }));
+  const sameOrigin = origin === `https://${req.get('host')}`;
+  const allowed = !origin || allowedOrigins.has(origin) || localDevOrigin || sameOrigin;
+  // Same-origin production POST requests must not be rejected simply because
+  // CLIENT_URL is only configured for localhost.
+  if (!allowed) return callback(Object.assign(new Error('This site is not allowed to access the Bharat AI API.'), { status: 403 }));
+  callback(null, { origin: true, methods: ['GET','POST','PUT','PATCH','DELETE'], allowedHeaders: ['Content-Type','Authorization'] });
+}));
 app.post('/api/membership/webhook/razorpay', express.raw({ type:'application/json', limit:'256kb' }), async (req, res) => {
   if (!process.env.RAZORPAY_WEBHOOK_SECRET) return res.status(503).json({ success:false, error:'Razorpay webhook secret is not configured.' });
   const signature = req.get('x-razorpay-signature') || '';
   const expected = createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET).update(req.body).digest('hex');
   if (signature !== expected) return res.status(400).json({ success:false, error:'Invalid webhook signature.' });
+  if (!(await database.connect())) return res.status(503).json({ success:false, error:'The payment database is temporarily unavailable.' });
   try {
     const event = JSON.parse(req.body.toString('utf8'));
     if (event.event === 'payment.captured') {
@@ -66,13 +78,26 @@ app.post('/api/membership/webhook/razorpay', express.raw({ type:'application/jso
   }
 });
 app.use(express.json({ limit: '128kb' }));
-app.get('/api/health', (_req, res) => res.json({ success: true, service:'indian-diversity', membershipApiVersion:2, passportApiVersion:1, database: mongoose.connection.readyState === 1 ? 'connected' : 'not-configured' }));
+app.get('/api/health', async (_req, res) => {
+  await database.connect();
+  res.set('Cache-Control', 'no-store');
+  res.json({ success:true, service:'indian-diversity', membershipApiVersion:2, passportApiVersion:1, database:database.status(), accountAuth:isAuthConfigured() ? 'configured' : 'not-configured' });
+});
 app.use('/api', publicContentRouter);
 app.use('/api/travel', rateLimit({ windowMs: 15 * 60 * 1000, limit: 45, standardHeaders: 'draft-8', legacyHeaders: false }), travelRouter);
-app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), adminRouter);
-app.use('/api/ai', rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT || 40), standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, error: 'You have reached the current AI usage limit. Please try again later.' } }), aiRouter);
-app.use('/api/membership', membershipRouter);
-app.use('/api/premium', rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:'draft-8',legacyHeaders:false,message:{success:false,error:'Too many Premium requests. Please try again later.'}}),premiumRouter);
+app.use('/api/admin', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }), accountDatabase, adminRouter);
+app.use('/api/ai', rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT || 40), standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, error: 'You have reached the current AI usage limit. Please try again later.' } }), (req, res, next) => {
+  if (req.path === '/auth' || req.path.startsWith('/auth/') || req.get('authorization')) return accountDatabase(req, res, next);
+  next();
+}, aiRouter);
+app.use('/api/membership', (req, res, next) => {
+  // Guests can still view the public plan catalogue during an outage.
+  if (req.method === 'GET' && req.path === '/plans' && !req.get('authorization')) {
+    return database.connect().then(() => next());
+  }
+  return accountDatabase(req, res, next);
+}, membershipRouter);
+app.use('/api/premium', rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:'draft-8',legacyHeaders:false,message:{success:false,error:'Too many Premium requests. Please try again later.'}}),accountDatabase,premiumRouter);
 app.use((req, res) => res.status(404).json({ success: false, error: 'This API endpoint was not found.' }));
 app.use((error, _req, res, _next) => {
   const status = error.status || 500;
@@ -91,10 +116,9 @@ app.use((error, _req, res, _next) => {
   res.status(status).json({ success: false, error: publicError });
 });
 
-if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters.');
-if (process.env.MONGO_URI) {
-  mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 })
-    .then(async () => {
+// Seed only after the actual database connection succeeds, including a retry.
+mongoose.connection.once('connected', async () => {
+  try {
       console.info('MongoDB connected');
       const membershipDefaults = [
         { slug:'free', name:'Free Member', monthlyPrice:0, yearlyPrice:0, description:'Explore public cultural heritage.', benefits:['Browse public cultural information','Explore Indian states','Basic festival information','Selected museum collections','Basic cultural quiz','Basic bookmarking'], aiQuota:5, contentAccess:['public','museum-basic'] },
@@ -114,9 +138,11 @@ if (process.env.MONGO_URI) {
       if (foodRows.length) await Food.bulkWrite(foodRows, { ordered: false });
       if (danceRows.length) await Dance.bulkWrite(danceRows, { ordered: false });
       if (cultureRows.length) await CulturalItem.bulkWrite(cultureRows, { ordered: false });
-    })
-    .catch((error) => console.error('MongoDB connection failed; guest AI features can still run:', error.message));
-}
+  } catch (error) {
+    console.error('MongoDB seed failed:', error?.name || 'SeedError');
+  }
+});
+void database.connect();
 app.listen(port, () => {
   console.info(`Bharat AI API listening on http://localhost:${port}`);
   console.info('AI API key configured:', Boolean(process.env.AI_API_KEY?.trim()));

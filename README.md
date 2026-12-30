@@ -87,3 +87,11 @@ Optional geolocation requests consent once, then reverse-geocodes using the exis
 After pulling, restart your development processes so the local backend reports `passportApiVersion:1` in `/api/health`. The dev launcher rejects older stale APIs. Test with:
 `node --test --test-force-exit tests/membership-promo.test.js tests/premium-experiences.test.js tests/passport.test.js`.
 API tests use mocked database models and geocoder; use a configured MongoDB deployment and supported browser for real-device geolocation, canvas export and visual checks.
+
+### Production database and account readiness
+
+Configure the existing MongoDB Atlas connection string as the server-only `MONGO_URI` (or `MONGODB_URI` if that is the integration's existing variable name) in the Vercel project's Production environment, with the intended database name. Do not expose it as a `VITE_*` variable or commit it. Keep the existing strong `JWT_SECRET` (32+ characters) to preserve signed-in sessions. If deploying a new environment, configure a unique random secret using the hosting service's secret settings. Set `CLIENT_URL` to any separate frontend origin; same-origin HTTPS Vercel requests work without it.
+
+Redeploy after configuring server environment variables. Check `GET /api/health`: `database: "connected"` and `accountAuth: "configured"` are required for account login and Premium Passport persistence. A database status of `not-configured` means no URI is available to the backend; `invalid-config` means the URI does not start with a MongoDB scheme; `unavailable` means the configured connection failed. Inspect private server logs and confirm the database user, cluster and network access settings without exposing credentials. The backend shares its initial connection across concurrent requests and retries a failed connection after a short cooldown. Protected requests return a retryable 503 instead of silently losing account data while disconnected.
+
+Run `node --test --test-force-exit tests/database.test.js tests/membership-promo.test.js tests/premium-experiences.test.js tests/passport.test.js` for the mocked backend regression suite. No test database or alternate user store is substituted in production.
