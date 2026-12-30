@@ -58,6 +58,11 @@ export function MembershipLanding() {
         <div className="membershipHeroDust" />
         <div className="membershipHeroInner"><span className="membershipEyebrow"><Crown size={14} /> INDIAN DIVERSITY MEMBERSHIP</span><h1>Experience India<br /><strong>Beyond Boundaries.</strong></h1><p className="membershipGold">Unlock the Extraordinary.</p><p className="membershipIntro">Go beyond discovery. Explore India’s hidden heritage, exclusive exhibitions, timeless stories and a world of cultural knowledge.</p><div className="membershipHeroActions"><button type="button" onClick={() => navigate('/member/checkout/premium')}>Unlock Premium <ArrowRight size={17} /></button><a href="#plans">View membership plans</a></div></div>
       </section>
+      <section className="membershipExistingAccess" aria-label="Existing premium member sign in">
+        <div className="membershipExistingIcon"><Crown size={25} /></div>
+        <div className="membershipExistingCopy"><span>ALREADY HAVE A MEMBERSHIP?</span><h2>Welcome back, Premium Member.</h2><p>Sign in with your existing account and continue your Premium or Elite experience. No new payment is required for an active membership.</p></div>
+        <Link to="/membership/login" state={{ from:'/member?section=premium' }}>Premium Member Login <ArrowRight size={17} /></Link>
+      </section>
       <section className="membershipSection" id="plans">
         <div className="membershipHeading"><div><span>MEMBERSHIP TIERS</span><h2>Choose your<br /><strong>cultural journey</strong></h2></div><div className="membershipToggle"><button className={cycle === 'monthly' ? 'active' : ''} type="button" onClick={() => setCycle('monthly')}>Monthly</button><button className={cycle === 'yearly' ? 'active' : ''} type="button" onClick={() => setCycle('yearly')}>Yearly <small>Save more</small></button></div></div>
         <div className="membershipPlanGrid">{plans.map((plan) => (
