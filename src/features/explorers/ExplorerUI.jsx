@@ -1,0 +1,56 @@
+import React,{useEffect,useId,useRef,useState} from 'react';
+import india from '@svg-maps/india';
+import {Search,X,ArrowUpRight,MapPin,Info,ChevronDown} from 'lucide-react';
+import {REGIONS,REGION,fmt} from './regions.js';
+
+export function Panel({title,subtitle,actions,children,className='',id}){
+ return <section id={id} className={'nx-panel '+className}><div className="nx-panel-head"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{actions}</div>{children}</section>;
+}
+export function Stat({label,value,unit,icon:Icon,detail,decimals=0}){
+ const numeric=typeof value==='number'&&Number.isFinite(value);
+ const [shown,setShown]=useState(null),ref=useRef(null);
+ useEffect(()=>{if(!numeric){setShown(null);return;} let id,obs;const start=()=>{ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame){setShown(value);return;} let t;const tick=now=>{t??=now;const p=Math.min((now-t)/540,1);setShown(value*(1-Math.pow(1-p,3)));if(p<1)id=requestAnimationFrame(tick);};id=requestAnimationFrame(tick);}; if(typeof IntersectionObserver!=='undefined'&&ref.current){obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();start();}});obs.observe(ref.current);}else start();return()=>{obs?.disconnect();if(id)cancelAnimationFrame(id);};},[value,numeric]);
+ return <div ref={ref} className="nx-stat"><div className="nx-stat-label">{Icon&&<Icon size={17} aria-hidden="true"/>}{label}</div><strong>{numeric?fmt(shown??value,decimals):(value??'—')}{unit&&<small> {unit}</small>}</strong>{detail&&<p>{detail}</p>}</div>;
+}
+export function RegionSelect({value,onChange,label='Select state or UT',allowIndia=false,allowNone=false}){
+ const id=useId();return <label className="nx-control" htmlFor={id}><span>{label}</span><select id={id} value={value} onChange={e=>onChange(e.target.value)}>{allowIndia&&<option value="national">All India</option>}{allowNone&&<option value="">None</option>}{REGIONS.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>;
+}
+export function Filter({label,value,onChange,options}){
+ const id=useId();return <label className="nx-control" htmlFor={id}><span>{label}</span><select id={id} value={value} onChange={e=>onChange(e.target.value)}>{options.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>;
+}
+export function SearchBox({value,onChange,placeholder='Search states and UTs…'}){
+ return <label className="nx-search"><Search size={17} aria-hidden="true"/><input aria-label={placeholder} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>{value&&<button type="button" aria-label="Clear search" onClick={()=>onChange('')}><X size={16}/></button>}</label>;
+}
+export function Note({children}){return <div className="nx-note"><Info size={16} aria-hidden="true"/><span>{children}</span></div>;}
+export function Sources({sources,children}){return <div className="nx-sources">{children&&<p>{children}</p>}<span>Data sources</span><ul>{sources.map(([name,url])=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name} <ArrowUpRight size={12} aria-hidden="true"/></a></li>)}</ul></div>;}
+export function RegionMap({selected,onSelect,colorFor,valueFor,legend,description}){
+ const pattern=useId(),[hover,setHover]=useState('');const actual=hover||selected;
+ const desc=id=>REGION[id]?REGION[id].name+' · '+valueFor(id):'Choose a region';
+ function activate(e,id){if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(id);}}
+ return <div className="nx-map-block"><div className="nx-map-stage"><svg viewBox={india.viewBox} role="group" aria-label="Interactive India region map">
+ <defs><pattern id={pattern} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#243647"/><path d="M0 0V8" stroke="#7b96aa" strokeWidth="2"/></pattern></defs>
+ {india.locations.map(loc=>{const id=['dn','dd'].includes(loc.id)?'dh':loc.id;const shared=id==='jk';const active=selected===id||(shared&&selected==='la');return <path key={loc.id} d={loc.path} fill={shared?'url(#'+pattern+')':colorFor(id)||'#2c4052'} className={active?'nx-map-selected':''} role="button" tabIndex={0} aria-label={shared?'Jammu and Kashmir and Ladakh, legacy combined outline':desc(id)} onMouseEnter={()=>setHover(id)} onMouseLeave={()=>setHover('')} onFocus={()=>setHover(id)} onBlur={()=>setHover('')} onClick={()=>onSelect(id)} onKeyDown={e=>activate(e,id)}><title>{shared?'Legacy combined outline; use separate selectors below':desc(id)}</title></path>;})}</svg><div className="nx-map-tooltip" aria-live="polite"><MapPin size={15}/>{actual&&REGION[actual]?desc(actual):'Select or hover over a region'}</div></div>
+ {legend&&<div className="nx-legend">{legend.map(([c,t])=><span key={t}><i style={{background:c}}/>{t}</span>)}</div>}
+ <div className="nx-map-small"><span>Separate selection</span>{['jk','la','ch','dl','dh','ld','py','an'].map(id=><button type="button" key={id} aria-pressed={selected===id} onClick={()=>onSelect(id)} title={valueFor(id)}>{REGION[id].name}</button>)}</div>
+ <p className="nx-muted">{description} The existing map uses a legacy combined Jammu &amp; Kashmir/Ladakh outline (hatched); the two UTs have separate data selectors. Small UTs can also be selected below the map.</p></div>;
+}
+export function Donut({values,labels,colors,total,format=fmt}){
+ const [active,setActive]=useState(null);const sum=total||values.reduce((a,b)=>a+b,0);let offset=0;
+ return <div className="nx-donut-layout"><div className="nx-donut"><svg viewBox="0 0 160 160" role="img" aria-label="Distribution donut chart"><circle cx="80" cy="80" r="62" fill="none" stroke="#293a4b" strokeWidth="19"/>{values.map((v,i)=>{const share=sum?v/sum*100:0;const start=offset;offset+=share;return <circle key={labels[i]} cx="80" cy="80" r="62" fill="none" stroke={colors[i]} strokeWidth={active===i?24:19} pathLength="100" strokeDasharray={share+' '+(100-share)} strokeDashoffset={-start} transform="rotate(-90 80 80)" onMouseEnter={()=>setActive(i)} onMouseLeave={()=>setActive(null)}><title>{labels[i]}: {format(v)} ({fmt(share,2)}%)</title></circle>;})}</svg><div className="nx-donut-text"><strong>{active===null?'100%':fmt(values[active]/sum*100,2)+'%'}</strong><span>{active===null?'Total':labels[active]}</span></div></div>
+ <div className="nx-donut-legend">{labels.map((l,i)=><button type="button" key={l} onMouseEnter={()=>setActive(i)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(i)} onBlur={()=>setActive(null)} onClick={()=>setActive(active===i?null:i)} aria-pressed={active===i}><i style={{background:colors[i]}}/><span>{l}</span><strong>{format(values[i])}</strong><small>{fmt(values[i]/sum*100,2)}%</small></button>)}</div></div>;
+}
+export function Bars({items,unit='',onSelect,max,decimals=1}){
+ const m=max||Math.max(1,...items.map(x=>x.value||0));return <div className="nx-bars">{items.map(({label,value,id,color},i)=>{const body=<><span>{label}</span><div className="nx-bar-rail"><i style={{width:(value==null?0:Math.min(100,Math.max(0,value/m*100)))+'%',background:color}}/></div><strong>{fmt(value,decimals)}{value!=null&&unit?' '+unit:''}</strong></>;return onSelect?<button key={id||label+i} type="button" onClick={()=>onSelect(id)} title={label+': '+fmt(value,decimals)+' '+unit}>{body}</button>:<div key={id||label+i}>{body}</div>;})}</div>;
+}
+export function LineChart({labels,series,unit=''}) {
+ const [active,setActive]=useState(null);const numbers=series.flatMap(s=>s.values.filter(Number.isFinite));if(!numbers.length)return <Note>No data available for this chart.</Note>;
+ const low=Math.min(...numbers),high=Math.max(...numbers),span=Math.max(high-low,1),x=i=>42+i/(Math.max(labels.length-1,1))*472,y=v=>145-(v-low)/span*112;
+ return <div className="nx-line"><svg viewBox="0 0 550 184" role="group" aria-label="Interactive trend chart">{[0,.5,1].map(p=><g key={p}><line x1="42" y1={y(low+p*span)} x2="514" y2={y(low+p*span)} stroke="#466074" strokeDasharray="3 6"/><text x="36" y={y(low+p*span)+4} textAnchor="end">{fmt(low+p*span,1)}</text></g>)}{series.map(s=><g key={s.label}>{s.values.map((v,i)=>i>0&&Number.isFinite(v)&&Number.isFinite(s.values[i-1])?<line key={i} x1={x(i-1)} y1={y(s.values[i-1])} x2={x(i)} y2={y(v)} stroke={s.color} strokeWidth="2.8" strokeLinecap="round"/>:null)}{s.values.map((v,i)=>Number.isFinite(v)?<circle key={i} cx={x(i)} cy={y(v)} r={active?.i===i&&active?.series===s.label?6:4} fill={s.color} tabIndex={0} role="button" aria-label={labels[i]+', '+s.label+': '+fmt(v,1)+' '+unit} onMouseEnter={()=>setActive({i,series:s.label,v})} onFocus={()=>setActive({i,series:s.label,v})} onClick={()=>setActive({i,series:s.label,v})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActive({i,series:s.label,v});}}}><title>{labels[i]}: {fmt(v,1)} {unit}</title></circle>:null)}</g>)}{labels.map((l,i)=>i%Math.ceil(labels.length/7)===0||i===labels.length-1?<text key={i} x={x(i)} y="169" textAnchor="middle">{l}</text>:null)}</svg><div className="nx-legend">{series.map(s=><span key={s.label}><i style={{background:s.color}}/>{s.label}</span>)}</div><p className="nx-muted" aria-live="polite">{active?labels[active.i]+' · '+active.series+': '+fmt(active.v,1)+' '+unit:'Select a data point to see its value.'}</p></div>;
+}
+export function Modal({title,onClose,children}){
+ const ref=useRef(null),prev=useRef(null);useEffect(()=>{prev.current=document.activeElement;const old=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.focus();const onKey=e=>{if(e.key==='Escape')onClose();if(e.key==='Tab'){const list=ref.current?.querySelectorAll('button:not([disabled]),a[href],select,input,summary,[tabindex="0"]');if(!list?.length)return;const first=list[0],last=list[list.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};document.addEventListener('keydown',onKey);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',onKey);prev.current?.focus();};},[onClose]);const id=useId();
+ return <div className="nx-modal-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div className="nx-modal" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} ref={ref}><div className="nx-panel-head"><h2 id={id}>{title}</h2><button className="nx-icon-button" type="button" onClick={onClose} aria-label="Close dialog"><X size={21}/></button></div>{children}</div></div>;
+}
+export function Expand({title,children}){return <details className="nx-details"><summary>{title}<ChevronDown size={16}/></summary><div>{children}</div></details>;}
+export function Skeleton({count=6}){return <div className="nx-stat-grid" aria-label="Loading data" aria-busy="true">{Array.from({length:count},(_,i)=><div className="nx-skeleton" key={i}/>)}</div>;}
+export function JumpNav({items}){return <nav className="nx-jump" aria-label="Explorer sections">{items.map(([id,label])=><a key={id} href={'#'+id} onClick={e=>{e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}}>{label}</a>)}</nav>;}

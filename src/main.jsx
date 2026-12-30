@@ -11,6 +11,7 @@ import { states } from './stateData.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
+import NewlyAddedSection from './features/NewlyAddedSection.jsx';
 import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
@@ -380,6 +381,7 @@ const facts = [
 
 const quickNavItems = [
   ['Home', 'home'],
+  ['Newly Added', 'newly-added'],
   ['Premium Membership', 'membership'],
   ['Virtual Museum', 'museum'],
   ['Cultural Timeline', 'timeline'],
@@ -418,7 +420,7 @@ const homeIntroSections = [
 ];
 
 const viewForTarget = {
-  home: 'home', states: 'states', languages: 'languages', sports: 'sports', politics: 'politics', about: 'about',
+  home: 'home', 'newly-added': 'newly-added', states: 'states', languages: 'languages', sports: 'sports', politics: 'politics', about: 'about',
   dresses: 'languages', cuisine: 'languages', festivals: 'languages', music: 'languages', art: 'languages', heritage: 'languages',
   knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home',
   museum: 'home', timeline: 'home', account: 'home'
@@ -441,6 +443,7 @@ function getGlobalSearchItems() {
     ...sportsPlayers.map((item) => ({ type: 'Sports', title: item.name, detail: `${item.sport} · ${item.achievement}`, searchText: Object.values(item).join(' '), target: 'sports' })),
     ...sportsDisciplines.map((item) => ({ type: 'Sports', title: item.name, detail: item.note, searchText: Object.values(item).join(' '), target: 'sports' })),
     ...winningMoments.map((item) => ({ type: 'Sports', title: item.title, detail: `${item.year} · ${item.text}`, searchText: Object.values(item).join(' '), target: 'sports' })),
+    ...[['Population & Religious Diversity', 'population'], ['Weather & Climate Explorer', 'weather'], ['Agriculture & Farming Explorer', 'agriculture']].map(([title, explorer]) => ({ type: 'Section', title, detail: 'Newly Added explorer', searchText: title, target: 'newly-added', explorer })),
     ...quickNavItems.map(([title, target]) => ({ type: 'Section', title, detail: `Explore ${title.toLowerCase()}`, searchText: title, target }))
   ];
 }
@@ -1449,8 +1452,8 @@ function App() {
               <button className="cultureNavbarIcon" type="button" onClick={() => setCultureMenuOpen(false)} aria-label="Close culture navigation"><X size={20} strokeWidth={1.8} /></button>
             </div>
             <nav className="cultureNavbarDrawerLinks" aria-label="Explore culture sections">
-              {[...quickNavItems.slice(0, 6), ['Travel Guide', 'travel-guide'], ...quickNavItems.slice(6)].map(([label, target]) => (
-                <button key={target} type="button" onClick={() => target === 'travel-guide' ? openTravelGuide() : navScroll(target)}>
+              {[...quickNavItems.slice(0, 7), ['Travel Guide', 'travel-guide'], ...quickNavItems.slice(7)].map(([label, target]) => (
+                <button key={target} type="button" aria-current={target === 'newly-added' && activeView === target ? 'page' : undefined} onClick={() => target === 'travel-guide' ? openTravelGuide() : navScroll(target)}>
                   <strong>{label}</strong>
                   <ArrowRight size={17} strokeWidth={1.8} />
                 </button>
@@ -1461,6 +1464,7 @@ function App() {
       )}
 
       <main>
+        {activeView === 'newly-added' && <NewlyAddedSection initialExplorer={location.state?.explorer} />}
         {activeView === 'home' && (
           <>
             <section
@@ -2736,9 +2740,9 @@ function SearchResultsPage() {
       navigate(`/state/${encodeURIComponent(result.state.name)}`);
       return;
     }
-    const pageViews = ['languages', 'states', 'sports', 'politics', 'about'];
+    const pageViews = ['newly-added', 'languages', 'states', 'sports', 'politics', 'about'];
     const activeView = pageViews.includes(result.target) ? result.target : 'home';
-    navigate('/', { state: { activeView, target: result.target } });
+    navigate('/', { state: { activeView, target: result.target, explorer: result.explorer } });
   };
 
   return (
