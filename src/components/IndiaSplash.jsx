@@ -79,7 +79,7 @@ function HeritageCard({ src, side }) {
     <div className={`indiaSplashFrame ${side}`} aria-hidden="true">
       <div className="indiaSplashFrameFloat">
         <div className="indiaSplashFrameGlass">
-          <img src={src} alt="" decoding="async" fetchpriority="low" draggable="false" />
+          <img src={src} alt="" fetchpriority="high" draggable="false" />
         </div>
       </div>
     </div>

@@ -100,7 +100,7 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   animation: introMapSurface 950ms 100ms ease-out both;
 }
 .indiaSplashMapFill { animation: introMapSurface 650ms 180ms ease-out both; }
-.indiaSplashMapGhost { stroke-width: .75; opacity: .22; }
+.indiaSplashMapGhost { stroke-width: 1; opacity: .38; }
 .indiaSplashMapOutline {
   fill: none;
   stroke-width: 1.2;
@@ -237,7 +237,7 @@ html:has(.indiaSplash:not(.isLeaving)) { overflow: hidden; }
   display: block;
   padding-left: .27em;
   margin-bottom: 6px;
-  font: 600 .42em/1.17 'DM Sans', system-ui, sans-serif;
+  font: 600 .37em/1.17 'DM Sans', system-ui, sans-serif;
   letter-spacing: .27em;
   color: #f6d99e;
   text-shadow: 0 0 22px rgba(234,178,80,.18);
