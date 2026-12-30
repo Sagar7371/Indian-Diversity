@@ -19,6 +19,7 @@ test('travel API validates coordinates, preserves provider errors and serves nam
         const named={type:'node',id:1,lat:27.17,lon:78.01,tags:{name:'ताज महल', 'name:en':'Taj Mahal',tourism:'attraction'}};
         return new Response(JSON.stringify({elements:[named,named,{type:'node',id:2,lat:27.18,lon:78.02,tags:{name:'Hotel',tourism:'hotel'}}]}));
       }
+      if(value.includes('en.wikipedia.org'))return new Response(JSON.stringify({query:{pages:{1:{title:'Taj Mahal',pageimage:'Taj_Mahal.jpg',coordinates:[{lat:27.17,lon:78.01}]}}}}));
       if(value.includes('commons.wikimedia.org')) {
         if(value.includes('busy'))return new Response(JSON.stringify({error:{code:'cirrussearch-too-busy-error'}}));
         return new Response(JSON.stringify({query:{pages:{1:{title:'File:Taj Mahal.jpg',imageinfo:[{url:'https://upload.wikimedia.org/wikipedia/commons/example.jpg',thumburl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/example.jpg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Taj_Mahal.jpg',extmetadata:{Artist:{value:'Example'},LicenseShortName:{value:'CC BY-SA 4.0'}}}]}}}}));
@@ -44,6 +45,14 @@ test('travel API validates coordinates, preserves provider errors and serves nam
     const busy=await realFetch(base+'place-photos?q=busy');
     assert.equal(busy.status,503);
     assert.equal((await busy.json()).success,false);
+    const mapped=await realFetch(base+'place-photos?'+new URLSearchParams({q:'busy',name:'Taj Mahal',lat:27.17,lon:78.01,article:'https://en.wikipedia.org/wiki/Taj_Mahal'}));
+    assert.equal(mapped.status,200);
+    assert.equal((await mapped.json()).results.length,1);
+    const nearby=await realFetch(base+'place-photos?'+new URLSearchParams({q:'busy',name:'Taj Mahal',lat:27.17,lon:78.01}));
+    assert.equal(nearby.status,200);
+    assert.equal((await nearby.json()).results.length,1);
+    const wrongLocation=await realFetch(base+'place-photos?'+new URLSearchParams({q:'busy',name:'Taj Mahal',lat:20,lon:78}));
+    assert.equal(wrongLocation.status,503);
   }finally{
     globalThis.fetch=realFetch;
     await new Promise(resolve=>server.close(resolve));

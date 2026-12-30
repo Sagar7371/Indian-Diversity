@@ -63,28 +63,70 @@ travelRouter.get('/weather', async (req,res) => {
   } catch {res.status(503).json({success:false,error:'Could not reach the weather service. Please try again.'});}
 });
 
+// Wikimedia search can return a 200 with an error payload when its search
+// cluster is busy. For mapped landmarks, use an exact article lookup and a
+// verified Commons file as an independent fallback with attribution.
+const commonsApi = 'https://commons.wikimedia.org/w/api.php';
+async function photoProvider(endpoint,params,timeout=9000){
+  const url=new URL(endpoint);
+  url.search=new URLSearchParams({action:'query',format:'json',...params}).toString();
+  const response=await fetch(url,{headers:{'User-Agent':'IndianDiversityTravelGuide/1.0 (destination photo gallery)','Accept':'application/json'},signal:AbortSignal.timeout(timeout)});
+  if(!response.ok)throw new Error('Photo provider unavailable');
+  const data=await response.json();
+  if(data.error)throw new Error('Photo provider unavailable');
+  return data;
+}
+function commonsPhotos(payload){
+  return Object.values(payload.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0)).map(page=>{
+    const info=page.imageinfo?.[0];if(!info?.url)return null;
+    const metadata=info.extmetadata||{};
+    const artist=String(metadata.Artist?.value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+    const license=String(metadata.LicenseShortName?.value||metadata.License?.value||'See source').replace(/<[^>]*>/g,' ').trim().slice(0,100);
+    const imageUrl=info.thumburl||info.url;
+    if(!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(imageUrl))return null;
+    return{title:String(page.title||'Destination photo'),url:info.url,thumbUrl:imageUrl,sourceUrl:info.descriptionurl||info.url,artist,license};
+  }).filter(Boolean);
+}
+const commonsImageParams={prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1200'};
+async function exactPlacePhoto(req){
+  const name=String(req.query.name||'').trim().slice(0,120);
+  const lat=numberParam(req.query.lat),lon=numberParam(req.query.lon);
+  let title=name,language='en',mapped=false;
+  try{
+    const url=new URL(String(req.query.article||''));
+    if(url.protocol==='https:'&&/^[a-z-]{2,12}\.wikipedia\.org$/.test(url.hostname)&&url.pathname.startsWith('/wiki/')){
+      language=url.hostname.split('.')[0];title=decodeURIComponent(url.pathname.slice(6)).slice(0,150);mapped=true;
+    }
+  }catch{}
+  if(!title||(!mapped&&(!validCoordinate(lat,-90,90)||!validCoordinate(lon,-180,180))))return [];
+  const article=await photoProvider(`https://${language}.wikipedia.org/w/api.php`,{titles:title,redirects:'1',prop:'pageimages|coordinates',piprop:'name',pilicense:'free'},7000);
+  const page=Object.values(article.query?.pages||{}).find(row=>row.pageimage&&!row.missing);
+  if(!page)return [];
+  // When no OSM article link exists, match the article to the actual POI,
+  // rather than accidentally showing a similarly named place elsewhere.
+  if(!mapped){const point=page.coordinates?.[0];if(!point||Math.abs(point.lat-lat)>.05||Math.abs(point.lon-lon)>.05)return [];}
+  const data=await photoProvider(commonsApi,{titles:'File:'+page.pageimage,...commonsImageParams},7000);
+  return commonsPhotos(data);
+}
+
 travelRouter.get('/place-photos', async (req,res) => {
   const query=String(req.query.q||'').trim().replace(/[<>]/g,'').slice(0,140);
   if(query.length<3) return res.status(400).json({success:false,error:'A destination name is required to search for photos.'});
+  let providerFailed=false;
+  const send=results=>res.json({success:true,provider:'Wikimedia Commons',results});
+  // An OSM-provided Wikipedia link is a more specific match than text search.
+  if(req.query.article){
+    try{const exact=await exactPlacePhoto(req);if(exact.length)return send(exact);}catch{providerFailed=true;}
+  }
   try{
-    const url=new URL('https://commons.wikimedia.org/w/api.php');
-    url.search=new URLSearchParams({action:'query',format:'json',generator:'search',gsrsearch:`filetype:bitmap ${query}`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1200'}).toString();
-    const response=await fetch(url,{headers:{'User-Agent':'IndianDiversityTravelGuide/1.0 (destination photo gallery)','Accept':'application/json'},signal:AbortSignal.timeout(15000)});
-    if(!response.ok) return res.status(502).json({success:false,error:'The photo provider is temporarily unavailable.'});
-    const payload=await response.json();
-    if(payload.error)return res.status(503).json({success:false,error:'The photo search service is temporarily unavailable. Please try again.'});
-    const pages=Object.values(payload.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0));
-    const results=pages.map((page)=>{
-      const info=page.imageinfo?.[0];if(!info?.url)return null;
-      const metadata=info.extmetadata||{};
-      const artist=String(metadata.Artist?.value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
-      const license=String(metadata.LicenseShortName?.value||metadata.License?.value||'See source').replace(/<[^>]*>/g,' ').trim().slice(0,100);
-      const imageUrl=info.thumburl||info.url;
-      if(!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(imageUrl))return null;
-      return{title:String(page.title||'Destination photo'),url:info.url,thumbUrl:imageUrl,sourceUrl:info.descriptionurl||info.url,artist,license};
-    }).filter(Boolean);
-    res.json({success:true,provider:'Wikimedia Commons',results});
-  }catch{return res.status(503).json({success:false,error:'Could not reach the destination photo service. Please try again.'});}
+    const data=await photoProvider(commonsApi,{generator:'search',gsrsearch:`filetype:bitmap ${query}`,gsrnamespace:'6',gsrlimit:'8',...commonsImageParams});
+    const results=commonsPhotos(data);if(results.length)return send(results);
+  }catch{providerFailed=true;}
+  if(!req.query.article){
+    try{const exact=await exactPlacePhoto(req);if(exact.length)return send(exact);}catch{providerFailed=true;}
+  }
+  if(providerFailed)return res.status(503).json({success:false,error:'The photo search service is temporarily unavailable. Please try again.'});
+  return send([]);
 });
 
 travelRouter.get('/places', async (req,res) => {

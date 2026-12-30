@@ -105,7 +105,7 @@ export default function TravelGuidePage() {
     const controller=new AbortController();
     setPlacePhotos([]);setPhotosError('');setActivePhotoIndex(0);setPhotosLoading(true);
     const query=[selectedPlace.name,activeState,'India'].filter(Boolean).join(' ');
-    travelRequest('place-photos',{q:query},controller.signal)
+    travelRequest('place-photos',{q:query,name:selectedPlace.name,lat:selectedPlace.lat,lon:selectedPlace.lon,article:selectedPlace.wikipedia||''},controller.signal)
       .then((data)=>{if(!controller.signal.aborted)setPlacePhotos(data.results||[]);})
       .catch((error)=>{if(!controller.signal.aborted)setPhotosError(error.message||'Could not load destination photos.');})
       .finally(()=>{if(!controller.signal.aborted)setPhotosLoading(false);});

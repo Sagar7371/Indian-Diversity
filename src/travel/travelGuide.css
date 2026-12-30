@@ -37,7 +37,7 @@
 .travelGuidePage .travelGuideHero{
   min-height:510px;display:flex;align-items:center;position:relative;padding:74px max(7vw,22px) 114px;
   background:linear-gradient(90deg,rgba(5,14,27,.95),rgba(7,21,36,.71) 47%,rgba(8,23,38,.13)),
-    linear-gradient(0deg,#091526 0%,transparent 40%),url('/one_india_hero_hd.jpg') center 48%/cover no-repeat;
+    linear-gradient(0deg,#091526 0%,transparent 40%),url('https://s7ap1.scene7.com/is/image/incredibleindia/hawa-mahal-jaipur-rajasthan-city-1-hero?qlt=82&ts=1742200253577') center 48%/cover no-repeat;
   color:white;overflow:hidden;isolation:isolate
 }
 .travelGuidePage .travelGuideHero::after{content:"";position:absolute;inset:auto -15% -50% 30%;height:90%;border-radius:50%;background:radial-gradient(ellipse,#6ed6e51c,transparent 68%);pointer-events:none;animation:travelAtmosphere 10s ease-in-out infinite alternate}
