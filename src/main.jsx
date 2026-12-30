@@ -953,20 +953,62 @@ function App() {
   const [navSearch, setNavSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const [desktopSearchHovered, setDesktopSearchHovered] = useState(false);
+  const [desktopSearchActive, setDesktopSearchActive] = useState(false);
+  const desktopSearchOpen = desktopSearchHovered || desktopSearchActive;
   const [desktopPlaceholder, setDesktopPlaceholder] = useState('');
   const [showAllIntroCards, setShowAllIntroCards] = useState(false);
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
   const desktopSearchButtonRef = useRef(null);
+  const desktopSearchHoverTimer = useRef(null);
+  const desktopSearchFocusFrame = useRef(null);
   const mobileSearchButtonRef = useRef(null);
   const cultureMenuButtonRef = useRef(null);
   const cultureMenuRef = useRef(null);
+  // Hover is a preview: never steal focus from a different control. Clicking
+  // or focusing the search fields engages search until the user leaves focus.
+  const enterDesktopSearch = (event) => {
+    if (event.pointerType !== 'mouse' || !window.matchMedia?.('(min-width: 800px) and (any-hover: hover) and (any-pointer: fine)').matches) return;
+    window.clearTimeout(desktopSearchHoverTimer.current);
+    setDesktopSearchHovered(true);
+  };
+  const leaveDesktopSearch = (event) => {
+    if (event.pointerType !== 'mouse') return;
+    window.clearTimeout(desktopSearchHoverTimer.current);
+    // A brief grace period lets the pointer cross into the dropdown/results.
+    desktopSearchHoverTimer.current = window.setTimeout(() => setDesktopSearchHovered(false), 110);
+  };
+  const engageDesktopSearch = () => {
+    setDesktopSearchActive(true);
+    cancelAnimationFrame(desktopSearchFocusFrame.current);
+    desktopSearchFocusFrame.current = requestAnimationFrame(() => desktopSearchRef.current?.focus());
+  };
+  const closeDesktopSearch = () => {
+    window.clearTimeout(desktopSearchHoverTimer.current);
+    cancelAnimationFrame(desktopSearchFocusFrame.current);
+    setDesktopSearchHovered(false);
+    setDesktopSearchActive(false);
+    setNavSearch('');
+    desktopSearchButtonRef.current?.focus();
+  };
   useEffect(() => {
-    if (!desktopSearchOpen) return;
-    const frame = requestAnimationFrame(() => desktopSearchRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [desktopSearchOpen]);
+    const desktop = window.matchMedia?.('(min-width: 800px)');
+    const reset = () => {
+      if (!desktop?.matches) {
+        window.clearTimeout(desktopSearchHoverTimer.current);
+        cancelAnimationFrame(desktopSearchFocusFrame.current);
+        setDesktopSearchHovered(false);
+        setDesktopSearchActive(false);
+      }
+    };
+    desktop?.addEventListener?.('change', reset);
+    return () => {
+      desktop?.removeEventListener?.('change', reset);
+      window.clearTimeout(desktopSearchHoverTimer.current);
+      cancelAnimationFrame(desktopSearchFocusFrame.current);
+    };
+  }, []);
   useEffect(() => {
     if (!mobileSearchOpen) return undefined;
     const frame = requestAnimationFrame(() => mobileSearchRef.current?.focus());
@@ -1343,17 +1385,24 @@ function App() {
         </nav>
 
         <div className="cultureNavbarActions">
-          <div className={`cultureNavbarSearchSlot${desktopSearchOpen ? ' isExpanded' : ''}`}>
-            <div className={`cultureNavbarSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}`}>
+          <div
+            className={`cultureNavbarSearchSlot${desktopSearchOpen ? ' isExpanded' : ''}`}
+            onPointerEnter={enterDesktopSearch}
+            onPointerLeave={leaveDesktopSearch}
+            onFocusCapture={(event) => { if (event.target !== desktopSearchButtonRef.current) setDesktopSearchActive(true); }}
+            onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDesktopSearchActive(false); }}
+            onKeyDown={(event) => { if (event.key === 'Escape' && desktopSearchOpen) { event.preventDefault(); closeDesktopSearch(); } }}
+          >
+            <div className={`cultureNavbarSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}${desktopSearchOpen && navSearch.trim() ? ' hasResults' : ''}`}>
               <button
                 ref={desktopSearchButtonRef}
                 className="cultureNavbarIcon cultureNavbarSearchButton"
                 type="button"
-                onClick={() => desktopSearchOpen ? openSearchPage() : setDesktopSearchOpen(true)}
-                aria-label={desktopSearchOpen ? 'Search' : 'Open search'}
+                onClick={() => desktopSearchActive && navSearch.trim() ? openSearchPage() : engageDesktopSearch()}
+                aria-label={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
                 aria-expanded={desktopSearchOpen}
                 aria-controls="culture-desktop-search"
-                title={desktopSearchOpen ? 'Search' : 'Open search'}
+                title={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
               >
                 <Search size={19} strokeWidth={1.8} />
               </button>
@@ -1364,11 +1413,6 @@ function App() {
                   onChange={(e) => setNavSearch(e.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') openSearchPage();
-                    if (event.key === 'Escape') {
-                      setDesktopSearchOpen(false);
-                      setNavSearch('');
-                      desktopSearchButtonRef.current?.focus();
-                    }
                   }}
                   placeholder={desktopPlaceholder} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
                   aria-label="Search Indian culture"
@@ -1377,11 +1421,7 @@ function App() {
                 <button
                   className="cultureNavbarSearchTool"
                   type="button"
-                  onClick={() => {
-                    setDesktopSearchOpen(false);
-                    setNavSearch('');
-                    desktopSearchButtonRef.current?.focus();
-                  }}
+                  onClick={closeDesktopSearch}
                   aria-label="Close search"
                   title="Close search"
                 >
@@ -1426,7 +1466,9 @@ function App() {
             title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
             aria-pressed={theme === 'dark'}
           >
-            {theme === 'light' ? <Moon size={19} strokeWidth={1.8} /> : <Sun size={19} strokeWidth={1.8} />}
+            <span className="cultureNavbarThemeThumb" aria-hidden="true"/>
+            <span className="cultureNavbarThemeOption cultureNavbarThemeSun" aria-hidden="true"><Sun size={17} strokeWidth={2}/></span>
+            <span className="cultureNavbarThemeOption cultureNavbarThemeMoon" aria-hidden="true"><Moon size={16} strokeWidth={2}/></span>
           </button>
           <button ref={cultureMenuButtonRef} className="cultureNavbarIcon cultureNavbarMenu" type="button" onClick={() => setCultureMenuOpen((open) => !open)} aria-label={cultureMenuOpen ? "Close all sections" : "Open all sections"} aria-expanded={cultureMenuOpen} aria-controls="culture-drawer">
             <Menu size={21} strokeWidth={1.8} />
