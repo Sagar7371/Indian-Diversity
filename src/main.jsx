@@ -16,6 +16,7 @@ import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
 import NewlyAddedSection from './features/NewlyAddedSection.jsx';
+import { BiharOverview, BiharCuisine, BiharDistrictExplorer, BiharPeople } from './features/bihar/BiharExplorer.jsx';
 import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
@@ -518,26 +519,6 @@ function getStateImage(name, index) {
 const mapColors = ['#f59e8b', '#8dd3c7', '#80b1d3', '#bebada', '#fb8072', '#b3de69', '#fccde5', '#bc80bd', '#ffed6f', '#a6d854'];
 const featureDetailsByState = {
   Bihar: {
-    Food: {
-      title: 'Bihar Food Traditions',
-      sectionLabel: 'BIHAR · FOOD TRADITIONS',
-      items: [
-        {
-          title: 'Litti Chokha',
-          image: 'https://i.pinimg.com/474x/c6/fd/5e/c6fd5eaab7d160685a2bc0d0a90f9add.jpg',
-          summary: 'A smoky wheat-and-sattu dish that is one of Bihar’s best-known food traditions.',
-          process: 'Whole-wheat dough is filled with roasted gram flour, garlic, herbs and mustard oil. The litti is baked or roasted over a fire, then served with mashed roasted eggplant, tomato and potato chokha.',
-          speciality: 'The roasted filling, mustard oil and fire-cooked flavour make litti chokha hearty, portable and deeply connected to everyday village cooking.'
-        },
-        {
-          title: 'Thekua',
-          image: 'https://i.pinimg.com/736x/e5/10/5c/e5105c7c28b7383bd9cce63f9b134944.jpg',
-          summary: 'A crisp, lightly sweet wheat snack closely associated with Bihar and Chhath Puja.',
-          process: 'Wheat flour is mixed with jaggery syrup, ghee, coconut and dry fruits. The dough is shaped in a wooden mould or by hand, then deep-fried until golden and firm.',
-          speciality: 'Thekua stays fresh for several days and is prepared as a sacred prasad, giving this simple snack a strong ritual and cultural meaning.'
-        }
-      ],
-    },
     'Traditional dress': {
       title: 'Bihar Saree and Dhoti-Kurta',
       image: 'https://images.unsplash.com/photo-1593030761757-71fae45b9345?auto=format&fit=crop&w=1100&q=85',
@@ -632,6 +613,7 @@ function StateDetailPage() {
     );
   }
 
+  const isBihar = state.name === 'Bihar';
   const stateFeatureDetails = featureDetailsByState[state.name] || {};
   const categoryItems = [
     { title: 'Languages', value: state.languages, description: 'Discover the languages and voices that shape everyday life, literature and community identity.', keyword: `${state.name} people language culture`, icon: Languages },
@@ -673,6 +655,7 @@ function StateDetailPage() {
         </section>
 
         <section className="detailContent stateEditorialContent">
+          {isBihar && <BiharOverview/>}
           <section className="stateOverview" aria-labelledby="state-overview-title">
             <div className="stateSectionKicker">A PLACE OF MANY STORIES</div>
             <h2 id="state-overview-title">Discover {state.name}</h2>
@@ -680,7 +663,7 @@ function StateDetailPage() {
             <div className="stateFactsGrid">
               <article><span>Region</span><strong>{state.region}</strong></article>
               <article><span>Languages</span><strong>{state.languages}</strong></article>
-              <article><span>Signature cuisine</span><strong>{state.food}</strong></article>
+              <article><span>Signature cuisine</span><strong>{isBihar ? <a href="#bihar-cuisine">Explore regional specialities</a> : state.food}</strong></article>
               <article><span>Celebrations</span><strong>{state.festival}</strong></article>
             </div>
           </section>
@@ -692,7 +675,7 @@ function StateDetailPage() {
             </div>
             <div className="stateCultureGrid">
               {categoryItems.map(({title,value,description,keyword,icon:Icon,featureKey}) => (
-                <button className="stateCultureCard" type="button" key={title} onClick={() => setSelectedFeature(stateFeatureDetails[featureKey] || {title,summary:`${value}. ${description}`,process:description,speciality:`A distinctive part of the cultural identity of ${state.name}.`,image:{searchKeyword:keyword}})}>
+                <button className="stateCultureCard" type="button" key={title} onClick={() => { if(isBihar && featureKey === 'Food') { setSelectedFeature(null); document.getElementById('bihar-cuisine')?.scrollIntoView({behavior:'smooth',block:'start'}); return; } setSelectedFeature(stateFeatureDetails[featureKey] || {title,summary:`${value}. ${description}`,process:description,speciality:`A distinctive part of the cultural identity of ${state.name}.`,image:{searchKeyword:keyword}}); }}>
                   <span className="stateCultureImage"><CardImage keyword={keyword} title={title} stateName={state.name} alt={`${title} of ${state.name}`}/><span className="stateCultureIcon"><Icon size={18}/></span></span>
                   <span className="stateCultureCopy"><strong>{title}</strong><small>{description}</small><span className="stateCultureLink">Explore <ArrowRight size={15}/></span></span>
                 </button>
@@ -707,13 +690,14 @@ function StateDetailPage() {
             </div>
           </section>
 
-          <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
+          {isBihar ? <BiharCuisine/> : <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
             <div className="stateSectionHeading"><div><div className="stateSectionKicker">TASTE & TRADITION</div><h2 id="state-experiences-title">Food & Local Experiences</h2><p>Discover flavours and everyday traditions that make {state.name} memorable.</p></div></div>
             <div className="stateExperiencesGrid">
               {foods.map((food,index) => <article className="stateExperienceCard" key={food}><CardImage keyword={`${food} traditional dish ${state.name} India`} title={food} stateName={state.name} alt={food}/><div><span>LOCAL FLAVOUR 0{index+1}</span><h3>{food}</h3><p>A regional speciality associated with the food culture of {state.name}.</p></div></article>)}
               <article className="stateExperienceNote"><span className="stateExperienceNoteIcon"><BookOpen size={22}/></span><div className="stateSectionKicker">BEYOND THE PLATE</div><h3>Living traditions</h3><p>{state.tradition}</p><strong>{state.festival}</strong></article>
             </div>
-          </section>
+          </section>}
+          {isBihar && <><BiharDistrictExplorer/><BiharPeople/></>}
           {selectedFeature && (
             <article ref={featureDetailRef} className={selectedFeature.items ? 'featureDetailPanel foodFeaturePanel' : 'featureDetailPanel'}>
               {selectedFeature.items ? (
