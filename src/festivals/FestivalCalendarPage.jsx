@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronDown, ChevronLeft, Ch
 import { festivalRecords, festivalYears } from './festivalData.js';
 import { festivalService } from './festivalService.js';
 import './festivalCalendar.css';
+import { useCultureTheme } from '../components/useCultureTheme.js';
 import RegionalFestivalAI from './RegionalFestivalAI.jsx';
 
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -154,7 +155,7 @@ function StatTile({ label, value, detail }) {
 export default function FestivalCalendarPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useCultureTheme();
   const [viewMonth, setViewMonth] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
   const [search, setSearch] = useState('');
@@ -419,9 +420,17 @@ export default function FestivalCalendarPage() {
   return (
     <div className={`festivalCalendarPage theme-${theme}`}>
       <main className="festivalCalendarMain">
-        <button className="festivalBackButton" type="button" onClick={goBackToPreviousSection}>
-          <ArrowLeft size={17} /> Back
-        </button>
+        <div className="festivalThemeToolbar">
+          <button className="festivalBackButton" type="button" onClick={goBackToPreviousSection}>
+            <ArrowLeft size={17} /> Back
+          </button>
+          <button className="festivalThemeButton" type="button" aria-pressed={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}>
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
+        </div>
         <div className="festivalPageHeading">
           <div className="festivalEyebrow"><CalendarDays size={15} />Indian Culture · Year-round</div>
           <h1>Festival Calendar of <em>India</em></h1>

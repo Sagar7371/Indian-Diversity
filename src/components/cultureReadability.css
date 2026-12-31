@@ -1,0 +1,296 @@
+/* Semantic contrast colors for the public explorer. Every text and surface pair
+   changes together; deliberately photographic captions keep their dark scrim. */
+.app:is(.theme-light, .theme-dark) {
+  --read-ink: #172d43;
+  --read-muted: #465d70;
+  --read-accent: #80551c;
+  --read-link: #155b73;
+  --read-card: #fffefa;
+  --read-tint: #f0f2ee;
+  --read-input: #ffffff;
+  --read-border: #d6deda;
+  --read-shadow: 0 12px 30px #20364a12;
+  color-scheme: light;
+}
+.app.theme-dark {
+  --read-ink: #f1f5fa;
+  --read-muted: #c0cfdf;
+  --read-accent: #f1d091;
+  --read-link: #91e3f1;
+  --read-card: #15273a;
+  --read-tint: #20374c;
+  --read-input: #101e30;
+  --read-border: #40566d;
+  --read-shadow: 0 12px 30px #020a1566;
+  color-scheme: dark;
+}
+.app:is(.theme-light, .theme-dark) :is(.homeIntroSections, .mapSection, .exploreHub) .sectionHead h2,
+.app.theme-dark.hasBackButton .sectionHead h2 {
+  color: var(--read-ink);
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+.app:is(.theme-light, .theme-dark) :is(.homeIntroSections, .mapSection, .exploreHub) .sectionHead .eyebrow.dark,
+.app.theme-dark.hasBackButton main > section .eyebrow.dark {
+  color: var(--read-accent);
+}
+.app.theme-dark.hasBackButton .sectionHead p { color: var(--read-muted); }
+.app.cultureHome .voicesHero, .app.cultureHome .voicesStat { color: var(--home-text); }
+
+/* State list, comparison, language / culture, sports and about. */
+.app.theme-dark :is(.searchWide, .compareControls select, .contactCard input, .contactCard textarea) {
+  background: var(--read-input);
+  color: var(--read-ink);
+  border-color: var(--read-border);
+}
+.app.theme-dark .searchWide input { background: transparent; color: var(--read-ink); }
+.app.theme-dark :is(.searchWide input, .contactCard input, .contactCard textarea, .politicsSearch input, .searchPageForm input)::placeholder {
+  color: var(--read-muted);
+  opacity: 1;
+}
+.app.theme-dark :is(.compareControls label, .languageCount) { color: var(--read-muted); }
+.app.theme-dark .languageShowcaseIntro h2 span { color: var(--read-accent); }
+.app.theme-dark .filterRow button {
+  background: var(--read-card);
+  color: var(--read-muted);
+  border-color: var(--read-border);
+}
+.app.theme-dark .filterRow .active {
+  background: #f1d091;
+  color: #17283c;
+  border-color: #f1d091;
+}
+.app.theme-dark :is(.compareTable, .quizCard, .refBox, .galleryItem, .galleryItem figcaption, .biharPoliticianCard) {
+  background: var(--read-card);
+  border-color: var(--read-border);
+  color: var(--read-ink);
+}
+.app.theme-dark :is(.compareHeader, .compareCell.label, .compareCell.stateName, .answers button) {
+  background: var(--read-tint);
+  color: var(--read-ink);
+  border-color: var(--read-border);
+}
+.app.theme-dark .compareCell { color: var(--read-muted); }
+.app.theme-dark .compareCell.label { color: var(--read-accent); }
+.app.theme-dark .answers button:hover { background: #344c62; }
+.app.theme-dark .quizVisual { background: linear-gradient(155deg,#214b50,#14283b); }
+.app.theme-dark .quizVisual span,
+.app.theme-dark .unity .flow,
+.app.theme-dark .galleryItem figcaption strong { color: var(--read-ink); }
+.app.theme-dark .galleryItem figcaption span,
+.app.theme-dark .galleryItem figcaption::after,
+.app.theme-dark .subsectionHeading > span { color: var(--read-accent); }
+.app.theme-dark .refBox p { color: var(--read-muted); }
+.app.theme-dark .politicsSection .politicsLead { color: var(--read-link) !important; }
+.app.theme-dark .politicsSection :is(.politicsSearch, .politicsSearch input) { color: var(--read-ink); }
+
+/* Public detail dialogs, including nested cultural and sports details. The old
+   politics modal forced dark ink even while its inner cards changed to navy. */
+.app.theme-dark :is(.modalCard, .contactCard) {
+  background: var(--read-card);
+  border-color: var(--read-border);
+  color: var(--read-ink);
+}
+.app.theme-dark :is(.modalCard, .contactCard) :is(h2, h3) { color: var(--read-ink); }
+.app.theme-dark :is(.modalCard, .contactCard) .eyebrow.dark { color: var(--read-accent); }
+.app.theme-dark :is(.modalCard .lead, .contactIntro, .contactCard label) { color: var(--read-muted); }
+.app.theme-dark :is(.modalCard, .contactCard) .close {
+  background: #15273a;
+  border-color: var(--read-border);
+  color: var(--read-ink);
+}
+.app.theme-dark .modalCard .detailGrid > div { background: var(--read-input); border-color: var(--read-border); }
+.app.theme-dark .modalCard .detailGrid b { color: var(--read-accent); }
+.app.theme-dark .modalCard .detailGrid span { color: var(--read-ink); }
+.app.theme-dark .modalCard .sportsHighlightBox span { color: var(--read-muted); }
+.app.theme-dark .contactCard .instagramLink { color: var(--read-link); }
+.app.theme-dark .politicsModal .politicsModalCard { color: var(--read-ink); }
+.app.theme-dark .politicsModal :is(.politicsDetailGrid > div, .politicsRepresentatives, .politicsModalLinks button) {
+  background: var(--read-input);
+  border-color: var(--read-border);
+}
+.app.theme-dark .politicsModal :is(.politicsModalHeader .eyebrow.dark, .politicsDetailGrid b) { color: var(--read-accent) !important; }
+.app.theme-dark .politicsModal :is(.politicsModalHeader h2, .politicsDetailGrid span, .politicsRepresentatives h3) { color: var(--read-ink) !important; }
+.app.theme-dark .politicsModal :is(.politicsModalHeader p, .politicsDetailGrid small, .politicsRepresentatives p) { color: var(--read-muted) !important; }
+.app.theme-dark .politicsModal :is(.politicsRepresentatives a, .politicsModalLinks a, .politicsModalLinks button) { color: var(--read-link) !important; }
+
+/* A public state profile uses exactly the same theme as the explorer, including
+   its detailed cuisine, dress, festival, craft and architecture content. */
+.app.detailPage.theme-light { background: #f7f5f0; color: var(--read-ink); }
+.app.detailPage.theme-dark { background: #081321; color: var(--read-ink); }
+.stateDetailToolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.stateDetailToolbar .detailBackLink { margin-bottom: 0; }
+.app.detailPage :is(.detailBackLink, .detailThemeButton) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 11px 17px; min-height: 42px; border: 1px solid var(--read-border);
+  border-radius: 999px; background: var(--read-card); color: var(--read-ink);
+  font-size: 13px; font-weight: 700; box-shadow: var(--read-shadow);
+}
+.app.detailPage :is(.detailBackLink, .detailThemeButton):hover { border-color: var(--read-accent); color: var(--read-link); }
+.app.detailPage :is(.stateOverview h2, .stateSectionHeading h2, .stateFactsGrid strong, .stateCultureCopy > strong,
+  .statePlaceCard h3, .stateExperienceCard h3, .stateExperienceNote h3, .featureDetailBody h3,
+  .foodFeatureSections > h3, .foodFeatureSection h4, .detailPageNote strong) {
+  color: var(--read-ink);
+}
+.app.detailPage :is(.stateOverviewLead, .stateSectionHeading p, .stateCultureCopy > small, .statePlaceCard p,
+  .stateExperienceCard p, .stateExperienceNote p, .featureDetailSummary, .featureDetailColumns p,
+  .foodFeatureSection p, .detailPageNote p) {
+  color: var(--read-muted);
+}
+.app.detailPage :is(.stateSectionKicker, .stateSectionCount, .stateFactsGrid span, .statePlaceCard span,
+  .stateExperienceCard span, .stateCultureLink, .foodSectionNumber, .featureDetailPanel .eyebrow.dark) {
+  color: var(--read-accent);
+}
+.app.detailPage :is(.stateExperienceNote strong, .featureDetailColumns b, .foodFeatureSection b,
+  .detailCloseButton, .stateExperienceNoteIcon) { color: var(--read-link); }
+.app.detailPage :is(.stateFactsGrid article, .stateCultureCard, .statePlaceCard, .stateExperienceCard,
+  .featureDetailPanel, .detailPageNote) {
+  background: var(--read-card);
+  border-color: var(--read-border);
+  color: var(--read-ink);
+  box-shadow: var(--read-shadow);
+}
+.app.detailPage :is(.stateExperienceNote, .foodFeatureSection, .featureDetailColumns > div, .stateExperienceNoteIcon,
+  .featureDetailGallery, .foodPhotoButton, .stateCultureImage) {
+  background: var(--read-tint);
+  border-color: var(--read-border);
+}
+.app.detailPage :is(.stateCultureCard, .foodFeatureSection):is(:hover, :focus-visible) {
+  border-color: var(--read-accent);
+  box-shadow: var(--read-shadow);
+}
+.app.detailPage .detailCloseButton { background: var(--read-tint); border-color: var(--read-border); }
+.app.detailPage .detailCloseButton:hover { border-color: var(--read-accent); }
+.app.detailPage .detailPageNote > svg { color: var(--read-accent); }
+.app.detailPage .stateDetailHeroText { color: #fff; }
+@media (max-width: 390px) {
+  .stateDetailToolbar { gap: 8px; }
+  .app.detailPage :is(.detailBackLink, .detailThemeButton) { padding-inline: 11px; font-size: 12px; }
+}
+
+/* Separate search route now respects the saved public theme too. */
+.app.searchPage.theme-light { background: #f4f1e9; color: var(--read-ink); }
+.app.searchPage.theme-dark { background: #081321; color: var(--read-ink); }
+.app.searchPage .searchPageNav.nav { background: var(--read-card) !important; border-bottom: 1px solid var(--read-border) !important; }
+.app.searchPage .searchPageNav.nav .brand, .app.searchPage .searchPageNav.nav .backButton { color: var(--read-ink) !important; }
+.app.searchPage .searchPageMain .eyebrow.dark { color: var(--read-accent); }
+.app.theme-dark.searchPage .searchResultCard :is(small, span) { color: var(--read-muted); }
+
+/* Existing heritage illustration becomes a real, accessible map. Decorations
+   may overlap it visually but never intercept clicks or keyboard focus. */
+.heritageMapPanel { width: 100%; position: relative; display: grid; place-items: center; }
+.heritageMapPanel .voicesIndiaMap { display: block; }
+.voicesHeroVisual :is(.voicesMotif, .voicesVisualCaption, .voicesVisualHalo, .voicesVisualMandala) { pointer-events: none; }
+.voicesMapStates .heritageRegion { cursor: pointer; outline: none; transition: fill .18s ease, stroke .18s ease, filter .18s ease; }
+.app.cultureHome .voicesMapStates .heritageRegion:is(:hover, :focus-visible, .isHovered) {
+  fill: #e8b755;
+  stroke: #fff1c7;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px #bd904b80);
+}
+.app.cultureHome.theme-light .voicesMapStates .heritageRegion:is(:hover, :focus-visible, .isHovered) {
+  fill: #e9bc63;
+  stroke: #79501c;
+}
+.heritageMapTooltip {
+  z-index: 6; position: absolute; pointer-events: none;
+  transform: translate(-50%, calc(-100% - 9px));
+  width: max-content; max-width: min(220px, 95%); padding: 9px 13px;
+  border: 1px solid var(--read-accent); border-radius: 9px;
+  background: var(--read-card); color: var(--read-ink);
+  box-shadow: var(--read-shadow); font-weight: 700; font-size: 13px; line-height: 1.35;
+  text-align: center; overflow-wrap: anywhere;
+}
+.voicesHeroVisual .voicesVisualCaption {
+  bottom: 1%; padding: 4px 9px; border-radius: 4px;
+  background: var(--read-card); color: var(--read-muted); font-size: 10px;
+}
+
+/* Native modal provides top-layer stacking and a focus trap even above the sticky
+   navbar. Escape, backdrop click, No and keyboard navigation all work. */
+.regionExploreDialog {
+  color: var(--read-ink); background: var(--read-card);
+  position: fixed; inset: 0; margin: auto;
+  width: min(435px, calc(100% - 30px)); max-width: none;
+  max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 28px; border: 1px solid var(--read-accent); border-radius: 21px;
+  box-shadow: 0 24px 70px #0006;
+  text-align: left;
+}
+.regionExploreDialog::backdrop { background: rgba(3, 10, 22, .68); backdrop-filter: blur(4px); }
+.regionExploreIcon {
+  display: grid; place-items: center; width: 50px; height: 50px;
+  border: 1px solid var(--read-border); border-radius: 15px;
+  background: var(--read-tint); color: var(--read-accent); margin-bottom: 18px;
+}
+.regionExploreDialog h2 { color: var(--read-ink); font: 600 clamp(24px,6vw,31px)/1.2 'Playfair Display', Georgia, serif; margin: 0 0 12px; }
+.regionExploreDialog p { color: var(--read-muted); font-size: 14px; line-height: 1.65; margin: 0; }
+.regionExploreChoice { display: grid; gap: 8px; font-size: 12px; font-weight: 700; color: var(--read-muted); margin-top: 18px; }
+.regionExploreChoice select { min-width: 0; width: 100%; padding: 11px; border: 1px solid var(--read-border); border-radius: 9px; background: var(--read-input); color: var(--read-ink); }
+.regionExploreActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.regionExploreActions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 10px 12px; font-size: 13px; font-weight: 750;
+  border: 1px solid var(--read-border); border-radius: 10px;
+  color: var(--read-ink); background: var(--read-tint);
+}
+.regionExploreActions button:last-child { background: linear-gradient(120deg,#f8df9f,#d6ab5e); border-color: #c79a4c; color: #162638; }
+.regionExploreActions button:hover, .regionExploreActions button:focus-visible { border-color: var(--read-link); outline-offset: 3px; }
+@media (max-width: 380px) {
+  .regionExploreDialog { padding: 21px; }
+  .regionExploreActions { gap: 7px; }
+  .regionExploreActions button { padding-inline: 8px; font-size: 12px; }
+}
+
+/* Contrast details missed by older nested styles. */
+.app.cultureHome main > section.voicesHero { color: var(--home-text); }
+.app.theme-dark .politicsSection :is(.democracyStep, .compareGovRow > *, .politicalCardTop) { color: var(--read-muted); }
+.app.theme-dark .politicsSection :is(.compareGovHeader b, .politicalCardFooter, .politicsFilters button:not(.active):hover) { color: var(--read-link); }
+.app.theme-dark .politicsSection .democracyStep span,
+.app.theme-dark :is(.sportsPlayerBody > span, .winningMomentCard strong) { color: var(--read-accent); }
+/* Remain translucent while avoiding illegible text over the photo banner. */
+.app.theme-light .cultureNavbar.isScrolled::before { opacity: .76; }
+.app.theme-dark .cultureNavbar.isScrolled::before { opacity: .60; }
+
+/* Festival Calendar is a standalone public subpage with its own stylesheet.
+   Its later editorial layout previously hardcoded white surfaces in night mode. */
+.festivalThemeToolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.festivalCalendarPage .festivalThemeButton { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; }
+.festivalCalendarPage.theme-dark {
+  --fc-bg:#081321; --fc-surface:#15273a; --fc-ink:#f1f5fa;
+  --fc-muted:#c0cfdf; --fc-line:#40566d; --fc-accent:#f1d091; --fc-soft:#20374c;
+  background:var(--fc-bg); color:var(--fc-ink); color-scheme:dark;
+}
+.festivalCalendarPage.theme-dark :is(.festivalPageHeading, .festivalCultureFooter, .regionalFestivalAI,
+  .festivalCalendarPanel, .festivalDatePanel, .festivalQuickUpcoming, .festivalYearMonth, .festivalYearCard,
+  .festivalQuickCard, .festivalSearch, .festivalFilters label:not(.festivalSearch), .festivalFilters .festivalDropdown,
+  .festivalDropdownMenu, .festivalDropdownTrigger, .festivalDropdownOption, .festivalBackButton, .festivalThemeButton,
+  .festivalMonthBrowse button, .festivalImageDate, .festivalKnowMore, .regionalFestivalAIControls label,
+  .regionalFestivalLocalDates span, .regionalFestivalAIAnswer, .stateFestivalPopup, .stateFestivalHeader,
+  .stateFestivalStats > div, .stateFestivalCard, .stateFestivalClose, .stateFestivalYearPicker select) {
+  background:var(--fc-surface); color:var(--fc-ink); border-color:var(--fc-line);
+}
+.festivalCalendarPage.theme-dark :is(.festivalPageHeading h1, .festivalMonthLabel h2, .festivalQuickHeading h2,
+  .festivalDatePanelHeading h2, .festivalQuickInfo strong, .festivalYearMonthHeading h3, .festivalYearCardBody h4,
+  .regionalFestivalAIHeader h2, .regionalFestivalLocalDates > strong, .regionalFestivalAIAnswer > strong,
+  .stateFestivalHeader h2, .stateFestivalMonthTitle h3, .stateFestivalCardInfo h4, .stateFestivalNoResults h3,
+  .festivalCultureFact strong, .festivalSearch input, .regionalFestivalAIControls select) {
+  color:var(--fc-ink);
+}
+.festivalCalendarPage.theme-dark :is(.festivalPageHeading p, .festivalQuickInfo small, .festivalDatePanel .festivalEmpty,
+  .festivalYearMonthHeading p, .festivalYearCardBody .festivalYearRegion, .festivalDropdownLabel,
+  .regionalFestivalAIHeader p, .regionalFestivalAIAnswer p, .festivalCultureFact p,
+  .stateFestivalHeader p, .stateFestivalStats span, .stateFestivalMonthTitle span,
+  .stateFestivalCardMeta small, .stateFestivalCardInfo p, .stateFestivalNoResults, .stateFestivalYearPicker) {
+  color:var(--fc-muted);
+}
+.festivalCalendarPage.theme-dark :is(.festivalPageHeading h1 em, .festivalPageHeading .festivalEyebrow,
+  .festivalDatePanelHeading .festivalEyebrow, .festivalQuickHeading button, .festivalYearDate,
+  .festivalImageDate, .festivalKnowMore, .festivalMonthBrowse button, .regionalFestivalAIEyebrow,
+  .regionalFestivalAIControls label, .stateFestivalStats strong, .stateFestivalCardInfo button) { color:var(--fc-accent); }
+.festivalCalendarPage.theme-dark .festivalDropdownOption:is(:hover,.is-selected) { background:var(--fc-soft); color:var(--fc-accent); border-color:var(--fc-accent); }
+.festivalCalendarPage.theme-dark .festivalTagFilters button.is-active { background:var(--fc-accent); color:#17283c; }
+.festivalCalendarPage.theme-dark .festivalImagePlaceholder { background:var(--fc-soft); color:var(--fc-ink); }
+.festivalCalendarPage.theme-dark .festivalSearch input::placeholder { color:var(--fc-muted); opacity:1; }
+.festivalCalendarPage.theme-dark .festivalDatePanel::before { opacity:.17; }
+.festivalCalendarPage.theme-dark .regionalFestivalAIError { color:#ffb4aa; }

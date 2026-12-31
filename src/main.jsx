@@ -6,6 +6,9 @@ import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Cro
 import './styles.css';
 import './components/cultureNavbar.css';
 import './components/cultureHome.css';
+import './components/cultureReadability.css';
+import { useCultureTheme } from './components/useCultureTheme.js';
+import { HeritageRegionMap, RegionExploreDialog, mapRegionChoices } from './components/HeritageRegionMap.jsx';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
@@ -565,6 +568,7 @@ const featureDetailsByState = {
 };
 
 function StateDetailPage() {
+  const [theme, setTheme] = useCultureTheme();
   const { stateName } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -600,7 +604,7 @@ function StateDetailPage() {
 
   if (!state) {
     return (
-      <div className="app theme-light detailPage">
+      <div className={`app theme-${theme} detailPage`}>
         <main className="detailNotFound">
           <div className="eyebrow dark">CULTURAL PROFILE</div>
           <h1>State profile not found</h1>
@@ -627,11 +631,19 @@ function StateDetailPage() {
   const foods = String(state.food || '').split(',').map((name) => name.trim()).filter(Boolean);
 
   return (
-    <div className="app theme-light detailPage">
+    <div className={`app theme-${theme} detailPage`}>
       <main className="stateDetailMain">
-        <button className="detailBackLink" type="button" onClick={returnToPrevious}>
-          <ArrowRight className="backIcon" size={16} /> Back to explorer
-        </button>
+        <div className="stateDetailToolbar">
+          <button className="detailBackLink" type="button" onClick={returnToPrevious}>
+            <ArrowRight className="backIcon" size={16} /> Back to explorer
+          </button>
+          <button className="detailThemeButton" type="button" aria-pressed={theme === 'dark'}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}>
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
+        </div>
         <section className="stateDetailHero">
           <img src={getStateImage(state.name, state.name.length)} alt={`${state.name} cultural landscape`} onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=getStateImagePlaceholder(state.name);}} />
           {stateImageCredits[state.name]&&<a className="stateImageCredit" href={stateImageCredits[state.name].url} target="_blank" rel="noreferrer">Photo: {stateImageCredits[state.name].text}</a>}
@@ -1053,14 +1065,9 @@ function App() {
   const [compareB, setCompareB] = useState('Kerala');
   const [mapFocus, setMapFocus] = useState('Punjab');
   const [hoveredMapLabel, setHoveredMapLabel] = useState(null);
-  const [theme, setTheme] = useState(() => {
-    try { return window.localStorage.getItem('indian-diversity-theme') === 'dark' ? 'dark' : 'light'; }
-    catch { return 'light'; }
-  });
-  useEffect(() => {
-    try { window.localStorage.setItem('indian-diversity-theme', theme); }
-    catch { /* Theme switching still works when browser storage is unavailable. */ }
-  }, [theme]);
+  const [theme, setTheme] = useCultureTheme();
+  const [mapExploreNames, setMapExploreNames] = useState(null);
+  const mapExploreTrigger = useRef(null);
   const [cricketOpen, setCricketOpen] = useState(false);
   const [selectedCricketer, setSelectedCricketer] = useState(null);
   const [selectedKnowledgeItem, setSelectedKnowledgeItem] = useState(null);
@@ -1277,6 +1284,22 @@ function App() {
     navigate(`/state/${encodeURIComponent(state.name)}`, {
       state: { returnTo: { activeView, target: activeSectionRef.current, scrollY: window.scrollY } }
     });
+  };
+
+  const askMapExplore = (names, trigger) => {
+    mapExploreTrigger.current = trigger;
+    setHoveredMapLabel(null);
+    setMapExploreNames(names);
+  };
+  const dismissMapExplore = () => {
+    setMapExploreNames(null);
+    requestAnimationFrame(() => mapExploreTrigger.current?.focus?.({ preventScroll: true }));
+  };
+  const confirmMapExplore = (name) => {
+    setMapExploreNames(null);
+    const state = states.find((item) => item.name === name);
+    if (state) openState(state);
+    else navigate(`/travel-guide?destination=${encodeURIComponent(name + ', India')}`);
   };
 
   const showMapHoverPopup = (event, stateName, useElementCenter = false) => {
@@ -1550,20 +1573,14 @@ function App() {
                 </div>
               </div>
 
-              <div className="voicesHeroVisual" aria-hidden="true">
-                <div className="voicesVisualHalo" />
-                <div className="voicesVisualMandala" />
-                <svg className="voicesIndiaMap" viewBox={indiaMap.viewBox} focusable="false">
-                  <g className="voicesMapStates">
-                    {indiaMap.locations.map((location, index) => (
-                      <path key={location.id} d={location.path} style={{ '--map-index': index }} />
-                    ))}
-                  </g>
-                </svg>
-                <span className="voicesMotif voicesMotifTemple"><Landmark size={25} /></span>
-                <span className="voicesMotif voicesMotifDance"><Music size={23} /></span>
-                <span className="voicesMotif voicesMotifTextile"><Palette size={22} /></span>
-                <span className="voicesVisualCaption">A living tapestry of traditions</span>
+              <div className="voicesHeroVisual">
+                <div className="voicesVisualHalo" aria-hidden="true" />
+                <div className="voicesVisualMandala" aria-hidden="true" />
+                <HeritageRegionMap onExplore={askMapExplore} />
+                <span className="voicesMotif voicesMotifTemple" aria-hidden="true"><Landmark size={25} /></span>
+                <span className="voicesMotif voicesMotifDance" aria-hidden="true"><Music size={23} /></span>
+                <span className="voicesMotif voicesMotifTextile" aria-hidden="true"><Palette size={22} /></span>
+                <span className="voicesVisualCaption">Hover or tap a region to explore</span>
               </div>
 
               <div className="voicesStats" aria-label="India at a glance">
@@ -1581,13 +1598,13 @@ function App() {
                 <div>
                   <div className="eyebrow dark">INTERACTIVE INDIA MAP</div>
                   <h2>Hover and click each state</h2>
-                  <p>Move the cursor over a state to highlight it and click to open its complete cultural details.</p>
+                  <p>Move the cursor over a state to highlight it. Click a region and confirm to explore its cultural details.</p>
                 </div>
               </div>
 
               <div className="mapLayout">
                 <div className="indiaMapPanel">
-                  <svg className="indiaMapSvg" viewBox={indiaMap.viewBox} role="img" aria-label="Interactive map of India">
+                  <svg className="indiaMapSvg" viewBox={indiaMap.viewBox} role="group" aria-label="Interactive map of India">
                     <title>Click a state boundary to open its cultural profile</title>
                     {indiaMap.locations.map((location, index) => {
                       const stateInfo = states.find((state) => state.name === location.name);
@@ -1610,12 +1627,12 @@ function App() {
                             showMapHoverPopup(event, stateInfo.name, true);
                           }}
                           onBlur={() => setHoveredMapLabel(null)}
-                          onClick={() => openState(stateInfo)}
+                          onClick={(event) => askMapExplore(mapRegionChoices(location), event.currentTarget)}
                           aria-label={`Open ${stateInfo.name} details`}
                           role="button"
                           tabIndex="0"
                           onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') openState(stateInfo);
+                            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); askMapExplore(mapRegionChoices(location), event.currentTarget); }
                           }}
                         />
                       );
@@ -2477,6 +2494,8 @@ function App() {
         <div className="footerBottom"><span>© 2026 Indian Culture Explorer</span><a href="https://www.india.gov.in/" target="_blank" rel="noreferrer">Official Government Sources</a></div>
       </footer>
 
+      {mapExploreNames && <RegionExploreDialog names={mapExploreNames} onCancel={dismissMapExplore} onConfirm={confirmMapExplore} hasProfile={(name) => states.some((state) => state.name === name)} />}
+
       {contactOpen && (
         <div className="modal contactModal" onClick={() => setContactOpen(false)}>
           <div className="contactCard" onClick={(event) => event.stopPropagation()}>
@@ -2768,6 +2787,7 @@ function BharatAIPopup() {
 }
 
 function SearchResultsPage() {
+  const [theme] = useCultureTheme();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = searchParams.get('q') || '';
@@ -2795,7 +2815,7 @@ function SearchResultsPage() {
   };
 
   return (
-    <div className="app theme-light searchPage">
+    <div className={`app theme-${theme} searchPage`}>
       <header className="nav searchPageNav">
         <button className="brand" type="button" onClick={() => navigate('/')}>
           <span className="brandMark">✦</span>
