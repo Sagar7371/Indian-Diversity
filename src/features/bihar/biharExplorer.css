@@ -108,3 +108,63 @@
 @media(max-width:700px) { .biharDirectory {grid-template-columns:1fr;} .biharDistrictButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px;} .biharFoodGrid,.biharPeopleGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .biharStatGrid{grid-template-columns:repeat(2,minmax(0,1fr));} .biharControls .biharSearch{flex:1 1 100%;} .biharWeather{padding:16px;} .biharDistrictBanner{padding:16px;} .biharDistrictStats{gap:10px;} }
 @media(max-width:440px) { .biharFoodGrid,.biharPeopleGrid,.biharPanchayatControls {grid-template-columns:1fr;} .biharJump a{font-size:12px;padding:9px;} .biharJump a svg:last-child{display:none;} .biharWeatherMetrics{gap:4px;} .biharWeatherMetrics span{padding:7px;} .biharWeatherMetrics b{font-size:13px;} .biharPanchayatHead,.biharPanchayatRow{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(51px,.52fr);gap:5px;padding:9px 7px;font-size:11px;} .biharPanchayatRow small,.biharCode{font-size:10px;} .biharDistrictButtons button{padding:8px 5px;font-size:12px;} }
 @media(prefers-reduced-motion:reduce) { .biharSection *, .biharSection *::before,.biharSection *::after{transition:none!important;scroll-behavior:auto!important;} }
+
+/* Collapsible district directory and photo-rich Bihar collections. */
+.biharJump { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.biharPanchayatPanel { padding:0; overflow:hidden; }
+.biharDisclosure { width:100%; display:flex; align-items:center; text-align:left; gap:12px; padding:clamp(14px,2vw,22px); background:transparent; border:0; cursor:pointer; color:var(--read-ink); }
+.biharDisclosure:hover { background:var(--read-tint); }
+.biharDisclosureIcon { display:grid; place-items:center; flex:none; width:43px; height:43px; border-radius:12px; color:var(--read-accent); background:var(--read-tint); border:1px solid var(--read-border); }
+.biharDisclosureText { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+.biharDisclosureText strong { font-size:18px; }
+.biharDisclosureText small { font-size:12px; color:var(--read-muted); }
+.biharDisclosureAction { display:flex; align-items:center; gap:6px; color:var(--read-link); font-weight:700; font-size:13px; flex:none; }
+.biharPanchayatBody { border-top:1px solid var(--read-border); padding:clamp(13px,2vw,22px); }
+.biharPanchayatBody>p { font-size:13px; margin:0 0 12px; }
+.biharGalleryTools { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:9px; }
+.biharGalleryTools .biharSearch { flex:0 1 380px; }
+.biharPhotoPerson { padding:0; overflow:hidden; }
+.biharHighlightPhoto { position:relative; margin:0; aspect-ratio:16/10; background:var(--read-tint); overflow:hidden; }
+.biharHighlightPhoto img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .4s ease; }
+.biharPortrait { aspect-ratio:5/4; background:linear-gradient(150deg,var(--read-tint),var(--read-card)); }
+.biharPortrait img { object-fit:contain; object-position:center; }
+.biharHighlightPhoto figcaption { position:absolute; inset:auto 0 0; display:flex; justify-content:flex-end; padding:24px 10px 8px; background:linear-gradient(transparent,#07192ac9); pointer-events:none; }
+.biharHighlightPhoto figcaption a { color:white; font-size:10px; text-decoration:underline; pointer-events:auto; line-height:1.3; text-align:right; overflow-wrap:anywhere; }
+.biharHighlightPhoto .biharPhotoFallback { padding:12px 12px 33px; }
+.biharPersonBody { display:flex; flex-direction:column; flex:1; padding:16px; }
+.biharPersonBody h3 { margin:8px 0 9px; font-size:19px; }
+.biharPersonBody .biharPersonTop { align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.biharAffiliation { display:inline-flex; width:fit-content; max-width:100%; align-items:center; font-size:11px; line-height:1.4; font-weight:750; color:var(--read-accent); background:var(--read-tint); border:1px solid var(--read-border); border-radius:6px; padding:4px 8px; overflow-wrap:anywhere; }
+.biharDestinationLinks { margin-top:auto; display:flex; flex-wrap:wrap; gap:8px 14px; }
+.biharDestinationLinks .biharSource { margin-top:0; }
+.biharViewMore { display:flex; justify-content:center; margin:22px 0 0; }
+.biharExpandButton { display:inline-flex; align-items:center; justify-content:center; gap:9px; background:var(--read-card); border:1px solid var(--read-border); border-radius:11px; color:var(--read-link); cursor:pointer; font:inherit; font-size:14px; font-weight:700; padding:12px 24px; box-shadow:var(--read-shadow); transition:background .2s,border-color .2s; }
+.biharExpandButton:hover { border-color:var(--read-accent); background:var(--read-tint); }
+.biharCurrentGovernment { display:grid; grid-template-columns:minmax(130px,220px) minmax(0,1fr); align-items:stretch; gap:24px; border-radius:20px; background:linear-gradient(130deg,#142e46,#294958); color:#eef7fa; overflow:hidden; border:1px solid #607e84; box-shadow:var(--read-shadow); margin-bottom:20px; }
+.biharCurrentGovernment>.biharHighlightPhoto { height:100%; min-height:220px; aspect-ratio:auto; background:#10283a; }
+.biharCurrentGovernment>div { padding:23px 22px 23px 0; align-self:center; min-width:0; }
+.biharCurrentGovernment h3 { color:white; font-family:Georgia,serif; font-size:clamp(25px,4vw,38px); margin:8px 0; }
+.biharCurrentGovernment p { color:#deebf1; margin:10px 0; }
+.biharCurrentGovernment .biharSource { color:#b3eff7; }
+.biharCurrentLabel { color:#f6d792; font-size:11px; font-weight:700; line-height:1.4; text-transform:uppercase; letter-spacing:.04em; }
+.biharCurrentTags { display:flex; flex-wrap:wrap; gap:7px; }
+.biharCurrentTags span { font-size:12px; color:#f9e7bf; background:#ffffff11; border:1px solid #fff4c64a; border-radius:7px; padding:5px 9px; }
+.biharHistoryControls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr); gap:12px; align-items:end; }
+.biharTimeline { display:flex; flex-direction:column; gap:9px; padding-left:20px; position:relative; }
+.biharTimeline::before { content:""; position:absolute; top:18px; bottom:18px; left:5px; width:1px; background:var(--read-border); }
+.biharTimelineItem { display:grid; grid-template-columns:minmax(130px,.7fr) minmax(0,2fr); gap:13px; padding:16px; background:var(--read-card); border:1px solid var(--read-border); border-radius:13px; position:relative; min-width:0; }
+.biharTimelineItem::before { content:""; position:absolute; left:-19px; top:22px; width:9px; height:9px; border-radius:50%; background:var(--read-card); border:2px solid var(--read-accent); }
+.biharTimelineItem.isCurrent { border-color:var(--read-accent); box-shadow:var(--read-shadow); }
+.biharTimelineItem.isDirect { background:var(--read-tint); }
+.biharTimelineDate { color:var(--read-muted); font-size:12px; display:flex; align-items:flex-start; flex-direction:column; gap:3px; font-variant-numeric:tabular-nums; }
+.biharTimelineDate svg { color:var(--read-accent); }
+.biharTimelineDate time { font-size:13px; font-weight:700; color:var(--read-ink); }
+.biharTimelineContent { min-width:0; }
+.biharTimelineContent h3 { margin:0 0 5px; font-size:18px; line-height:1.3; }
+.biharTimelineContent p { margin:8px 0; font-size:14px; }
+.biharTimelineContent small { color:var(--read-muted); display:block; font-size:12px; line-height:1.5; margin:6px 0; }
+.biharHistoryNote { margin-top:17px; background:var(--read-tint); color:var(--read-muted); border:1px solid var(--read-border); border-radius:11px; padding:14px; }
+.biharHistoryNote p { margin:0; font-size:12px; }
+@media(hover:hover) { .biharPhotoPerson:hover .biharHighlightPhoto img,.biharDestination:hover .biharHighlightPhoto img { transform:scale(1.035); } }
+@media(max-width:760px) { .biharJump{grid-template-columns:repeat(2,minmax(0,1fr));} .biharHistoryControls{grid-template-columns:repeat(2,minmax(0,1fr));} .biharHistoryControls .biharSearch{grid-column:1/-1;} .biharGalleryTools .biharSearch{flex:1 1 100%;} .biharCurrentGovernment {grid-template-columns:minmax(100px,150px) minmax(0,1fr); gap:14px;} .biharCurrentGovernment>.biharHighlightPhoto {min-height:180px;} .biharCurrentGovernment>div {padding:16px 13px 16px 0;} .biharTimelineItem{grid-template-columns:minmax(90px,.6fr) minmax(0,1.4fr);padding:13px;gap:8px;} }
+@media(max-width:440px) { .biharDisclosure { gap:8px; padding:13px; } .biharDisclosureIcon{width:36px;height:36px;} .biharDisclosureText strong{font-size:16px;} .biharDisclosureAction{font-size:12px;gap:4px;} .biharCurrentGovernment{grid-template-columns:1fr;gap:0;} .biharCurrentGovernment>.biharHighlightPhoto{min-height:0;aspect-ratio:16/10;} .biharCurrentGovernment>div{padding:16px;} .biharTimelineItem {grid-template-columns:1fr;} .biharTimelineDate {flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px;} .biharTimelineDate time{font-size:12px;} .biharExpandButton{width:100%;} }

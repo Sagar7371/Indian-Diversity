@@ -33,3 +33,29 @@ test('Bihar cuisine uses unique names, sourced images and regional locations',()
   assert.ok(foods.some(food=>food.name.includes('Litchi')&&food.place.includes('Muzaffarpur')));
   for(const food of foods)assert.ok(food.place&&food.image.startsWith('https://')&&food.imageSource&&food.source);
 });
+
+import { cricketers, politicians, destinations, governmentHistory, historySources } from '../src/features/bihar/biharHighlights.js';
+test('Bihar photo collections have distinct names, attributed photos, source links and affiliations',()=>{
+  for(const [list,min] of [[cricketers,16],[politicians,24],[destinations,23]]){
+    assert.ok(list.length>=min);
+    assert.equal(new Set(list.map(e=>e.name)).size,list.length);
+    for(const entry of list)assert.ok(entry.image.startsWith('https://')&&entry.imageSource&&entry.credit&&entry.source);
+  }
+  for(const entry of politicians)assert.ok(entry.party);
+});
+test('Bihar government chronology includes provincial history, eight periods of President rule and current CM',()=>{
+  assert.equal(governmentHistory[0].start,'1937-04-01');
+  assert.equal(governmentHistory.at(-1).name,'Samrat Choudhary');
+  assert.equal(governmentHistory.at(-1).start,'2026-04-15');
+  assert.equal(governmentHistory.at(-1).end,null);
+  assert.equal(governmentHistory.filter(t=>t.end===null).length,1);
+  assert.equal(governmentHistory.filter(t=>t.name==='President’s Rule').length,8);
+  for(let i=0;i<governmentHistory.length;i++){
+    const t=governmentHistory[i];
+    assert.ok(t.party&&t.government&&historySources[t.source]);
+    if(i)assert.ok(t.start>=governmentHistory[i-1].start);
+    if(t.end)assert.ok(t.end>=t.start);
+  }
+  assert.ok(governmentHistory.some(t=>t.name==='Nitish Kumar'&&t.party==='Samata Party'));
+  assert.ok(governmentHistory.some(t=>t.name==='Lalu Prasad Yadav'&&t.party==='RJD'));
+});

@@ -28,23 +28,3 @@ export const foods = [
   {name:'Dal Pitha', hindi:'दाल पीठा', place:'Mithila & across Bihar', type:'Savoury', description:'Steamed rice-flour dumplings with a spiced chana dal filling; a distinct preparation from dal pitthi.', source:cuisineSource,...photo('https://feeds.abplive.com/onecms/images/uploaded-images/2023/07/05/de3591cb6f172d12ae9c6333130436966148d.jpeg?impolicy=abp_cdn&imwidth=720','https://www.abplive.com/photo-gallery/lifestyle/food-have-you-tried-these-bihari-delicious-food-2446379','ABP Live',true)},
   {name:'Magahi Paan', hindi:'मगही पान', place:'Magadh region · Gaya, Nawada & adjoining areas', type:'Produce', description:'Tender aromatic betel leaves from the Magadh growing region, an important speciality in local hospitality traditions.', source:heritageSource,...commons('Betel leaf - Paan.jpg','Pmsarangi / Wikimedia Commons',true)},
 ];
-export const cricket = [
-  ['Vaibhav Suryavanshi','Samastipur','Left-handed batter','Bihar first-class debut in January 2024; scored his first IPL century in 2025.','https://culture.gov.in/bharat-icons/vaibhav-suryavanshi-cricketer'],
-  ['Ishan Kishan','Patna','Wicketkeeper-batter','India international; born in Patna and played domestic cricket for Jharkhand.','https://www.espncricinfo.com/cricketers/ishan-kishan-720471'],
-  ['Mukesh Kumar','Gopalganj','Fast bowler','India international from Gopalganj; played domestic cricket for Bengal.','https://en.wikipedia.org/wiki/Mukesh_Kumar_(cricketer)'],
-  ['Akash Deep','Sasaram · Rohtas','Fast bowler','India Test bowler born in Sasaram; developed his domestic career with Bengal.','https://en.wikipedia.org/wiki/Akash_Deep'],
-  ['Sakibul Gani','Motihari · East Champaran','Batter','Scored 341 on his first-class debut for Bihar in 2022.','https://indianexpress.com/article/sports/cricket/ranji-trophy-bihars-gani-becomes-first-player-to-hit-triple-ton-on-first-class-debut-7780414/'],
-  ['Saba Karim','Patna','Former wicketkeeper-batter','Represented India in international cricket and played domestic cricket for Bihar and Bengal.','https://en.wikipedia.org/wiki/Saba_Karim'],
-];
-export const leaders = [
-  ['Dr. Rajendra Prasad','Ziradei · Siwan','First President of India','Independence movement leader; served as President from 1950 to 1962.','https://biharfoundation.bihar.gov.in/know-your-bihar/profile-history/history-of-bihar'],
-  ['Jayaprakash Narayan','Sitabdiara · Saran','Freedom fighter & political leader','Known as Loknayak; led the Total Revolution movement in the 1970s.','https://homeonline.bihar.gov.in/jpsenani/JPS/'],
-  ['Karpoori Thakur','Karpuri Gram · Samastipur','Former Chief Minister','Twice served as Bihar’s Chief Minister; remembered for social justice initiatives.','https://bstbpc.bihar.gov.in/api/uploads/books/chapters/1790920040215-482d955c-e1ce-4ff7-8443-a30d60223989.pdf'],
-  ['Sri Krishna Singh','Bihar','First Chief Minister of Bihar','Played a major role in the independence movement and led the state after independence.','https://biharfoundation.bihar.gov.in/know-your-bihar/profile-history/history-of-bihar'],
-  ['Nitish Kumar','Bakhtiarpur · Patna','Former Chief Minister','Led successive Bihar governments and served as a Union minister.','https://biharfoundation.bihar.gov.in/know-your-bihar/profile-history/history-of-bihar'],
-  ['Lalu Prasad Yadav','Phulwaria · Gopalganj','Former Chief Minister','Served as Bihar Chief Minister and Union Railway Minister.','https://en.wikipedia.org/wiki/Lalu_Prasad_Yadav'],
-  ['Ram Vilas Paswan','Khagaria','Former Union minister','Represented Hajipur for multiple Parliamentary terms and held several Union portfolios.','https://en.wikipedia.org/wiki/Ram_Vilas_Paswan'],
-  ['Tejashwi Yadav','Raghopur · Vaishali constituency','Former Deputy Chief Minister','Bihar political leader; represented Raghopur in the Legislative Assembly.','https://vidhansabha.bihar.gov.in/Knowyourmla.html'],
-  ['Samrat Choudhary','Tarapur · Munger constituency','Bihar political leader','Served as Deputy Chief Minister and represented Tarapur in the Assembly roster.','https://vidhansabha.bihar.gov.in/Knowyourmla.html'],
-  ['Chirag Paswan','Hajipur · Vaishali constituency','Parliamentary leader','Elected from Hajipur in 2024 and appointed Union Minister for Food Processing Industries.','https://en.wikipedia.org/wiki/Chirag_Paswan'],
-];

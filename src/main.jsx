@@ -16,7 +16,7 @@ import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
 import NewlyAddedSection from './features/NewlyAddedSection.jsx';
-import { BiharOverview, BiharCuisine, BiharDistrictExplorer, BiharPeople } from './features/bihar/BiharExplorer.jsx';
+import { BiharOverview, BiharCuisine, BiharDistrictExplorer, BiharPeople, BiharPlaces } from './features/bihar/BiharExplorer.jsx';
 import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
@@ -683,13 +683,14 @@ function StateDetailPage() {
             </div>
           </section>
 
-          <section className="statePlacesSection" aria-labelledby="state-places-title">
+          {isBihar ? <BiharPlaces/> : <section className="statePlacesSection" aria-labelledby="state-places-title">
             <div className="stateSectionHeading"><div><div className="stateSectionKicker">LANDMARKS & HERITAGE</div><h2 id="state-places-title">Explore Famous Places</h2><p>Places connected to the history, faith and identity of {state.name}.</p></div></div>
             <div className="statePlacesGrid">
               {places.map((place,index) => <article className="statePlaceCard" key={place}><CardImage keyword={`${place} ${state.name} India landmark`} title={place} stateName={state.name} alt={`${place}, ${state.name}`}/><div><span>DESTINATION 0{index+1}</span><h3>{place}</h3><p>A notable heritage destination in {state.name}, reflecting the region’s distinctive history and cultural landscape.</p></div></article>)}
             </div>
           </section>
 
+          }
           {isBihar ? <BiharCuisine/> : <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
             <div className="stateSectionHeading"><div><div className="stateSectionKicker">TASTE & TRADITION</div><h2 id="state-experiences-title">Food & Local Experiences</h2><p>Discover flavours and everyday traditions that make {state.name} memorable.</p></div></div>
             <div className="stateExperiencesGrid">
