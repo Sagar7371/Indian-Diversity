@@ -1,18 +1,18 @@
 /* Cinematic homepage. All refresh rules are scoped to App's home view:
    existing content, search, premium/member routes and other views are untouched. */
 .app.cultureHome {
-  --home-bg: #091626;
-  --home-raised: #11233a;
-  --home-card: #182a40;
-  --home-card-deep: #101e30;
-  --home-text: #f5f0e4;
-  --home-muted: #bfccdc;
-  --home-gold: #f5d38e;
-  --home-gold-deep: #d3a85e;
-  --home-cyan: #88deed;
-  --home-line: rgba(223, 189, 119, .24);
-  --home-soft-line: rgba(166, 203, 231, .14);
-  --home-card-shadow: 0 12px 28px rgba(0, 6, 16, .24), inset 0 1px 0 rgba(255, 255, 255, .04);
+  --home-bg: #f4f1e9;
+  --home-raised: #fffdf8;
+  --home-card: #ffffff;
+  --home-card-deep: #f7f8f4;
+  --home-text: #152b42;
+  --home-muted: #455c6d;
+  --home-gold: #80551c;
+  --home-gold-deep: #9b712c;
+  --home-cyan: #116b80;
+  --home-line: rgba(146, 107, 47, .29);
+  --home-soft-line: rgba(42, 82, 105, .14);
+  --home-card-shadow: 0 12px 28px rgba(33, 55, 69, .09), inset 0 1px 0 rgba(255, 255, 255, .9);
   background: var(--home-bg);
   color: var(--home-text);
 }
@@ -21,9 +21,14 @@
   --home-raised: #0c192a;
   --home-card: #111f30;
   --home-card-deep: #0b1524;
+  --home-text: #f5f0e4;
   --home-muted: #c5d0dd;
+  --home-gold: #f5d38e;
+  --home-gold-deep: #d3a85e;
+  --home-cyan: #88deed;
   --home-line: rgba(223, 189, 119, .21);
   --home-soft-line: rgba(166, 203, 231, .12);
+  --home-card-shadow: 0 12px 28px rgba(0, 6, 16, .24), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 
 /* Keep the original, supplied wallpaper and its typography intact.
@@ -117,6 +122,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+.app.cultureHome main > section.intro.voicesHero h2 { color: var(--home-text) !important; }
 .app.cultureHome main > section.intro.voicesHero p { color: var(--home-muted) !important; }
 .app.cultureHome .voicesEyebrow { color: var(--home-gold) !important; }
 .app.cultureHome .voicesButton {
@@ -157,6 +163,7 @@
   box-shadow: var(--home-card-shadow);
 }
 .app.cultureHome .voicesStat > svg { color: var(--home-gold); }
+.app.cultureHome .voicesStat strong { color: var(--home-text); }
 .app.cultureHome .voicesStat small {
   color: var(--home-muted);
   white-space: normal;
@@ -365,6 +372,8 @@
     radial-gradient(ellipse at 8% 0%, rgba(220, 170, 83, .10), transparent 42%),
     linear-gradient(140deg, var(--home-raised), var(--home-bg));
 }
+.app.cultureHome .aiInsightsIntro h2 { color: var(--home-text); }
+.app.cultureHome :is(.aiInsightsEyebrow, .aiInsightsLabel, .aiInsightsPopular h3) { color: var(--home-gold); }
 .app.cultureHome .aiInsightsIntro p,
 .app.cultureHome .aiInsightsComposerWrap > small { color: var(--home-muted); }
 .app.cultureHome .aiInsightsBot {
@@ -378,7 +387,7 @@
   box-shadow: var(--home-card-shadow);
 }
 .app.cultureHome .aiInsightsComposer input { color: var(--home-text); }
-.app.cultureHome .aiInsightsComposer input::placeholder { color: #a6b5c6; }
+.app.cultureHome .aiInsightsComposer input::placeholder { color: var(--home-muted); }
 .app.cultureHome .aiInsightsChips button {
   border-color: var(--home-soft-line);
   background: rgba(139, 180, 215, .07);
@@ -463,4 +472,52 @@
     transform: none !important;
   }
   .app.cultureHome .hero::after { opacity: 0; }
+}
+
+/* Daylight edition: replace dark-only decorative surfaces, keeping photos,
+   layout, effects, and premium gold accents intact. */
+.app.cultureHome.theme-light main > section.intro.voicesHero h2 span {
+  background-image: linear-gradient(120deg, #754812, #a26923 52%, #76521e);
+}
+.app.cultureHome.theme-light .voicesButtonSecondary span { color: var(--home-gold); }
+.app.cultureHome.theme-light .voicesButtonSecondary:hover { background: #eee6d7; }
+.app.cultureHome.theme-light .voicesMotif {
+  background: #fffdf5;
+  box-shadow: var(--home-card-shadow);
+}
+.app.cultureHome.theme-light .voicesVisualCaption { color: var(--home-muted); }
+.app.cultureHome.theme-light .voicesMapStates path { fill: #e9d6ad; stroke: #8a6c42; }
+.app.cultureHome.theme-light .voicesMapStates path:nth-child(3n) { fill: #d5e9e7; }
+.app.cultureHome.theme-light .voicesMapStates path:nth-child(4n) { fill: #f1dec9; }
+.app.cultureHome.theme-light .voicesIndiaMap { filter: drop-shadow(0 12px 18px rgba(56, 70, 74, .13)); }
+.app.cultureHome.theme-light .voicesVisualMandala {
+  border-color: rgba(146, 107, 47, .22);
+  background: repeating-conic-gradient(from 8deg, rgba(146, 107, 47, .15) 0deg 1deg, transparent 1deg 15deg);
+}
+.app.cultureHome.theme-light .heroMarquee {
+  background: linear-gradient(100deg, #f4ead5, #fffaf0 50%, #e7f0ef);
+  border-block-color: var(--home-line);
+  box-shadow: 0 8px 28px rgba(36, 56, 69, .08);
+}
+.app.cultureHome.theme-light .indiaMapSvg { background: radial-gradient(ellipse at center, #fffdf6, #e5edf0 80%); }
+.app.cultureHome.theme-light .mapHoverPopup {
+  background: #fffdf6;
+  box-shadow: 0 10px 24px rgba(33, 55, 69, .16), 0 0 0 3px rgba(146, 107, 47, .12);
+}
+.app.cultureHome.theme-light .homeIntroIcon { box-shadow: 0 6px 18px rgba(33, 55, 69, .06); }
+.app.cultureHome.theme-light .aiInsightsPopular { border-color: var(--home-soft-line); }
+.app.cultureHome.theme-light .aiInsightsChips button:hover { background: #e8eeee; border-color: var(--home-cyan); }
+.app.cultureHome.theme-light > footer {
+  background: linear-gradient(135deg, #f0e8d8, #e5edef);
+  color: var(--home-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app.cultureHome.theme-light :is(.voicesStat, .culturalGalleryCard, .indiaMapPanel, .mapDetail, .mapDetail .detailGrid > div, .mapPoliticsSummary, .homeIntroCard, .exploreHubCard, .aiInsightsComposer, .aiInsightsChips button):hover {
+    border-color: var(--home-gold-deep);
+    animation-name: cultureHomeDayCardGlow;
+  }
+}
+@keyframes cultureHomeDayCardGlow {
+  from { box-shadow: 0 12px 25px rgba(33, 55, 69, .12), 0 0 11px rgba(180, 133, 59, .14); }
+  to { box-shadow: 0 15px 32px rgba(33, 55, 69, .18), 0 0 23px rgba(43, 129, 150, .14); }
 }

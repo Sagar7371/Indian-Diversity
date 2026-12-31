@@ -1053,7 +1053,14 @@ function App() {
   const [compareB, setCompareB] = useState('Kerala');
   const [mapFocus, setMapFocus] = useState('Punjab');
   const [hoveredMapLabel, setHoveredMapLabel] = useState(null);
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState(() => {
+    try { return window.localStorage.getItem('indian-diversity-theme') === 'dark' ? 'dark' : 'light'; }
+    catch { return 'light'; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('indian-diversity-theme', theme); }
+    catch { /* Theme switching still works when browser storage is unavailable. */ }
+  }, [theme]);
   const [cricketOpen, setCricketOpen] = useState(false);
   const [selectedCricketer, setSelectedCricketer] = useState(null);
   const [selectedKnowledgeItem, setSelectedKnowledgeItem] = useState(null);

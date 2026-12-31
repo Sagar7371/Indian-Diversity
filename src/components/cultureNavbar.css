@@ -742,3 +742,71 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbar .cultureNavbarTheme svg { width: 14px; height: 14px; }
   .cultureNavbarThemeThumb { top: 4px; bottom: 4px; }
 }
+
+/* Ivory glass in daylight, midnight glass at night. Layout and interaction
+   are shared, so changing themes never changes the navbar's geometry. */
+.app.theme-light :is(.cultureNavbar, .cultureNavbarMobilePanel, .cultureNavbarDrawerLayer) {
+  --nav-navy: #fffdf7;
+  --nav-navy-raised: #e9f0ef;
+  --nav-cyan: #126e83;
+  --nav-cyan-border: rgba(18, 110, 131, .27);
+  --nav-text: #152b42;
+  --nav-muted: #38536a;
+  --nav-gold-light: #80551c;
+  --nav-gold: #946824;
+  --nav-gold-dark: #6e4813;
+  --nav-button: rgba(232, 240, 241, .75);
+  color-scheme: light;
+}
+.app.theme-light .cultureNavbar {
+  border-bottom-color: var(--nav-cyan-border);
+  box-shadow: 0 6px 24px rgba(33, 55, 69, .08);
+}
+.app.theme-light .cultureNavbar::before { background: linear-gradient(112deg, #fffdf7, #eaf2f3); }
+.app.theme-light .cultureNavbar.isScrolled { border-bottom-color: var(--nav-cyan-border); }
+.app.theme-light .cultureNavbar.isScrolled .cultureNavbarLink { color: var(--nav-muted); text-shadow: 0 1px 6px #fff; }
+.app.theme-light .cultureNavbarLink:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--nav-cyan); }
+.app.theme-light .cultureNavbarLink[aria-current="page"] { background: rgba(18, 110, 131, .07); }
+.app.theme-light .cultureNavbarBrand { color: var(--nav-text); }
+.app.theme-light .cultureNavbarBrandName { color: #80551c; animation-name: cultureNavbarDayColor; }
+@keyframes cultureNavbarDayColor {
+  0%, 100% { color: #80551c; text-shadow: 0 0 10px rgba(190, 144, 63, .16); }
+  34% { color: #126e83; text-shadow: 0 0 10px rgba(18, 110, 131, .14); }
+  67% { color: #604785; text-shadow: 0 0 10px rgba(96, 71, 133, .14); }
+}
+.app.theme-light .cultureNavbarIcon { color: var(--nav-cyan); }
+.app.theme-light .cultureNavbarIcon:hover { border-color: var(--nav-cyan); background: #e0edf0; }
+.app.theme-light .cultureNavbarPremium {
+  background: linear-gradient(145deg, #fff8de, #eee0b8);
+  border-color: #b28c46;
+  box-shadow: 0 3px 12px rgba(166, 121, 43, .14);
+}
+.app.theme-light .cultureNavbarPremium:hover { background: linear-gradient(145deg, #fff3ca, #e7d09b); }
+.app.theme-light .cultureNavbarPremiumLabel { background-image: linear-gradient(117deg, #82561a, #6e4813); }
+.app.theme-light .cultureNavbarSearch { background: #f0f6f6; border-color: var(--nav-cyan-border); }
+.app.theme-light .cultureNavbarSearch.isExpanded { background: linear-gradient(110deg, #ffffff, #eaf2f3); }
+.app.theme-light .cultureNavbarSearchTool { color: var(--nav-muted); }
+.app.theme-light :is(.cultureNavbarSearchFields, .cultureNavbarMobileForm) input:placeholder-shown {
+  color: var(--nav-cyan);
+  animation-name: cultureNavbarDayColor;
+}
+.app.theme-light .cultureNavbarSearchResults,
+.app.theme-light .cultureNavbarMobilePanel,
+.app.theme-light .cultureNavbarDrawer {
+  background: linear-gradient(145deg, #fffdf7, #edf3f3);
+  box-shadow: 0 15px 35px rgba(33, 55, 69, .17);
+  border-color: var(--nav-cyan-border);
+}
+.app.theme-light .cultureNavbarMobileForm { background: #fff; }
+.app.theme-light .cultureNavbarDrawerLinks button {
+  background: #fffdf8;
+  border-color: var(--nav-cyan-border);
+}
+.app.theme-light .cultureNavbarDrawerLinks button:hover { background: #e4eff0; border-color: var(--nav-cyan); }
+.app.theme-light .cultureNavbarDrawerLinks button svg { color: var(--nav-cyan); }
+.app.theme-light .cultureNavbar .cultureNavbarTheme {
+  background: linear-gradient(145deg, #d9e4e7, #f5f5ef);
+  border-color: #b28c46;
+  box-shadow: inset 0 2px 6px rgba(33, 55, 69, .10), 0 0 12px rgba(177, 138, 69, .12);
+}
+.app.theme-light .cultureNavbarThemeMoon { color: #536e80; }
