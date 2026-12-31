@@ -7,6 +7,7 @@ import './styles.css';
 import './components/cultureNavbar.css';
 import './components/cultureHome.css';
 import './components/cultureReadability.css';
+import HeritageNavigator from './components/HeritageNavigator.jsx';
 import { useCultureTheme } from './components/useCultureTheme.js';
 import { HeritageRegionMap, RegionExploreDialog, mapRegionChoices } from './components/HeritageRegionMap.jsx';
 import './bharat-ai/bharatAIPopup.css';
@@ -422,10 +423,25 @@ const homeIntroSections = [
   { title: 'Governance', label: 'How India works', description: 'Understand India’s Union and State governments, representatives and civic structure.', target: 'politics', Icon: Building2 }
 ];
 
+
+const heritageCollections = {
+  languages: { shortLabel: 'Languages', items: languageCards, kind: 'language' },
+  dresses: { shortLabel: 'Dress', items: dressCards, kind: 'dress' },
+  cuisine: { shortLabel: 'Food', items: cuisineCards, kind: 'cuisine' },
+  festivals: { shortLabel: 'Festivals', items: festivalCards, kind: 'festival' },
+  music: { shortLabel: 'Music & Dance', items: musicCards, kind: 'music' },
+  art: { shortLabel: 'Art & Craft', items: artCards, kind: 'art' },
+  heritage: { shortLabel: 'Architecture', items: heritageCards, kind: 'heritage' },
+  knowledge: { shortLabel: 'Knowledge', items: knowledgeCards, kind: 'knowledge' },
+};
+const heritageThemes = homeIntroSections
+  .filter(({ target }) => heritageCollections[target])
+  .map(theme => ({ ...theme, ...heritageCollections[theme.target] }));
+
 const viewForTarget = {
   home: 'home', 'newly-added': 'newly-added', states: 'states', languages: 'languages', sports: 'sports', politics: 'politics', about: 'about',
   dresses: 'languages', cuisine: 'languages', festivals: 'languages', music: 'languages', art: 'languages', heritage: 'languages',
-  knowledge: 'home', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home',
+  knowledge: 'languages', modern: 'home', map: 'home', compare: 'home', discover: 'home', quiz: 'home', gallery: 'home',
   museum: 'home', timeline: 'home', account: 'home'
 };
 
@@ -2361,37 +2377,14 @@ function App() {
               </div>
             </section>
 
-            <section className="unity">
-              <div className="unityArt">
-                <div className="orbit">LANGUAGES</div>
-                <div className="orbit o2">FOOD</div>
-                <div className="orbit o3">DRESS</div>
-                <div className="center">
-                  SHARED
-                  <br />
-                  <span>HERITAGE</span>
-                </div>
-              </div>
-
-              <div>
-                <div className="eyebrow dark">UNITY IN DIVERSITY</div>
-                <h2>
-                  Different paths.
-                  <br />
-                  One shared heritage.
-                </h2>
-                <p>
-                  Languages, cuisines, clothing, festivals, music, art and traditions can be different while communities participate in a shared civic and cultural life.
-                </p>
-                <div className="flow">
-                  <span>Different Cultures</span>
-                  <b>→</b>
-                  <span>Shared Heritage</span>
-                  <b>→</b>
-                  <span>Unity</span>
-                </div>
-              </div>
-            </section>
+            <HeritageNavigator
+              categories={heritageThemes}
+              onExplore={navScroll}
+              onOpenTopic={(target, item) => {
+                if (target === 'knowledge') setSelectedKnowledgeItem(item);
+                else setSelectedDetailItem(getDetailCardData(item, heritageCollections[target].kind));
+              }}
+            />
 
             <section id="quiz" className="section quiz">
               <div className="quizCard">
