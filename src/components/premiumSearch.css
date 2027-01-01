@@ -1,0 +1,175 @@
+/* Only the existing global search controls get the new treatment. Keep the
+   animation on the mounted shell, even when its desktop trigger is collapsed. */
+@property --premium-search-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes premiumSearchOrbit {
+  from { --premium-search-angle: 0deg; }
+  to { --premium-search-angle: 360deg; }
+}
+
+.premiumSearch {
+  --premium-search-gradient: conic-gradient(from var(--premium-search-angle),
+    #f5b747 0deg, #ed7735 42deg, #9854f5 105deg, #416ff5 160deg,
+    #6243e9 210deg, #c335dc 255deg, #f04a83 295deg, #f0873a 335deg, #f5b747 360deg);
+  animation: premiumSearchOrbit 3.2s linear infinite paused;
+}
+.premiumSearch[data-gradient-running="true"] { animation-play-state: running; }
+
+/* Two stationary pill layers: a softly blurred copy of the same gradient and
+   an opaque #080808 interior with the thin gradient visible only at its edge.
+   Nothing rotates geometrically, so every point on the rounded perimeter is
+   covered and inputs, controls, and the suggestion dropdown stay unclipped. */
+.app :is(.cultureNavbarSearch.isExpanded, .cultureNavbarMobileForm, .searchPageForm).premiumSearch {
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+.premiumSearch::before,
+.premiumSearchAura {
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.premiumSearch::before {
+  content: '';
+  z-index: -1;
+  inset: -1px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#080808, #080808) padding-box,
+    var(--premium-search-gradient) border-box;
+}
+.premiumSearchAura {
+  z-index: -2;
+  inset: -3px;
+  background: var(--premium-search-gradient);
+  filter: blur(8px);
+  opacity: .22;
+  transition: opacity .18s ease;
+}
+.premiumSearch:focus-within .premiumSearchAura { opacity: .36; }
+.premiumSearch.isCollapsed::before,
+.premiumSearch.isCollapsed .premiumSearchAura { visibility: hidden; }
+
+/* Reuse the same dark input and white submit, in either site theme. */
+.app:is(.theme-dark,.theme-light) .premiumSearch input {
+  min-width: 0;
+  flex: 1 1 0;
+  color: #fff;
+  caret-color: #a46aff;
+  font: 500 14px/1.4 'DM Sans', system-ui, sans-serif;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color-scheme: dark;
+}
+.app:is(.theme-dark,.theme-light) .premiumSearch input:placeholder-shown {
+  color: #bdbdc5;
+  animation: none;
+}
+.app:is(.theme-dark,.theme-light) .premiumSearch input::placeholder {
+  color: #bdbdc5;
+  opacity: 1;
+}
+.app .premiumSearch .cultureNavbarSearchTool {
+  width: 28px;
+  height: 30px;
+  flex: 0 0 28px;
+  color: #babac4;
+  background: transparent;
+}
+.app .premiumSearch .cultureNavbarSearchTool:hover {
+  color: #fff;
+  background: rgba(255,255,255,.12);
+}
+.app .premiumSearch .premiumSearchSubmit {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #111;
+  background: #fafafa;
+  box-shadow: 0 1px 5px rgba(0,0,0,.22);
+  cursor: pointer;
+  transition: background .16s ease;
+}
+.app .premiumSearch .premiumSearchSubmit:hover { background: #e8e5f0; }
+.app .premiumSearch .premiumSearchSubmit svg { color: #111; }
+.app .premiumSearch :is(.premiumSearchSubmit, .cultureNavbarSearchTool):focus-visible {
+  outline: 2px solid #c3a2ff;
+  outline-offset: 2px;
+}
+
+.premiumSearchSubmitIcon { display: none; }
+.app .premiumSearch .premiumSearchCompactSubmit { display: none; }
+.cultureNavbarSearch.isExpanded.premiumSearch { padding: 0 4px 0 13px; }
+.cultureNavbarSearch.isExpanded .cultureNavbarSearchFields { gap: 2px; }
+
+@media (min-width: 1280px) {
+  /* The existing navbar button stays the opener when collapsed and becomes
+     the round submit at the right end of the expanded desktop pill. */
+  .app .cultureNavbarSearch.isExpanded.premiumSearch .cultureNavbarSearchButton {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    margin-left: 3px;
+    background: #fafafa;
+    color: #111;
+    box-shadow: 0 1px 5px rgba(0,0,0,.22);
+    border-radius: 50%;
+  }
+  .app .cultureNavbarSearch.isExpanded.premiumSearch .cultureNavbarSearchButton:hover { background: #e8e5f0; }
+  .app .cultureNavbarSearch.isExpanded.premiumSearch .cultureNavbarSearchButton:focus-visible {
+    outline: 2px solid #c3a2ff;
+    outline-offset: 2px;
+  }
+  .cultureNavbarSearch.isExpanded .premiumSearchTriggerIcon { display: none; }
+  .cultureNavbarSearch.isExpanded .premiumSearchSubmitIcon { display: block; }
+}
+@media (min-width: 800px) and (max-width: 1279px) {
+  /* The compact desktop opener retains its original navbar position. */
+  .app .premiumSearch .premiumSearchCompactSubmit { display: inline-grid; margin-left: 3px; }
+}
+
+.cultureNavbarMobileForm.premiumSearch,
+.searchPageForm.premiumSearch {
+  position: relative;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px 5px 4px 15px;
+}
+.app .cultureNavbarMobileForm.premiumSearch input,
+.app .searchPageForm.premiumSearch input {
+  font-size: 16px; /* Avoid iOS focus zoom. */
+  padding: 7px 0;
+}
+.app .searchPageForm.premiumSearch {
+  min-height: 56px;
+  padding: 5px 6px 5px 20px;
+}
+.app .searchPageForm.premiumSearch .premiumSearchSubmit {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premiumSearch { animation: none !important; }
+  .premiumSearchAura,
+  .premiumSearch .premiumSearchSubmit { transition: none !important; }
+}

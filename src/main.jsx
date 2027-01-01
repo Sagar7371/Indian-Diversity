@@ -7,6 +7,8 @@ import './styles.css';
 import './components/cultureNavbar.css';
 import './components/cultureHome.css';
 import './components/cultureReadability.css';
+import './components/premiumSearch.css';
+import { useTypingGradient } from './components/useTypingGradient.js';
 import HeritageNavigator from './components/HeritageNavigator.jsx';
 import { useCultureTheme } from './components/useCultureTheme.js';
 import { HeritageRegionMap, RegionExploreDialog, mapRegionChoices } from './components/HeritageRegionMap.jsx';
@@ -974,7 +976,10 @@ function App() {
     return () => { active = false; };
   }, []);
   const [navSearch, setNavSearch] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
+  const desktopGradient = useTypingGradient();
+  const mobileGradient = useTypingGradient();
+  const { pause: pauseDesktopGradient } = desktopGradient;
+  const { pause: pauseMobileGradient } = mobileGradient;
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [desktopSearchHovered, setDesktopSearchHovered] = useState(false);
   const [desktopSearchActive, setDesktopSearchActive] = useState(false);
@@ -1008,6 +1013,7 @@ function App() {
     desktopSearchFocusFrame.current = requestAnimationFrame(() => desktopSearchRef.current?.focus());
   };
   const closeDesktopSearch = () => {
+    pauseDesktopGradient();
     window.clearTimeout(desktopSearchHoverTimer.current);
     cancelAnimationFrame(desktopSearchFocusFrame.current);
     setDesktopSearchHovered(false);
@@ -1018,6 +1024,8 @@ function App() {
   useEffect(() => {
     const desktop = window.matchMedia?.('(min-width: 800px)');
     const reset = () => {
+      pauseDesktopGradient();
+      pauseMobileGradient();
       if (!desktop?.matches) {
         window.clearTimeout(desktopSearchHoverTimer.current);
         cancelAnimationFrame(desktopSearchFocusFrame.current);
@@ -1031,14 +1039,18 @@ function App() {
       window.clearTimeout(desktopSearchHoverTimer.current);
       cancelAnimationFrame(desktopSearchFocusFrame.current);
     };
-  }, []);
+  }, [pauseDesktopGradient, pauseMobileGradient]);
   useEffect(() => {
-    if (!mobileSearchOpen) return undefined;
+    if (!mobileSearchOpen) {
+      pauseMobileGradient();
+      return undefined;
+    }
     const frame = requestAnimationFrame(() => mobileSearchRef.current?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [mobileSearchOpen]);
+  }, [mobileSearchOpen, pauseMobileGradient]);
   useEffect(() => {
     if (!desktopSearchOpen) {
+      pauseDesktopGradient();
       setDesktopPlaceholder('');
       return undefined;
     }
@@ -1055,7 +1067,7 @@ function App() {
       if (index >= text.length) window.clearInterval(timer);
     }, 55);
     return () => window.clearInterval(timer);
-  }, [desktopSearchOpen]);
+  }, [desktopSearchOpen, pauseDesktopGradient]);
   const startVoiceSearch = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) { window.alert('Voice search is not supported in this browser.'); return; }
@@ -1380,6 +1392,8 @@ function App() {
   const openSearchPage = () => {
     const query = navSearch.trim();
     if (!query) return;
+    pauseDesktopGradient();
+    pauseMobileGradient();
     setNavSearch('');
     navigate(`/search?q=${encodeURIComponent(query)}`);
   };
@@ -1434,28 +1448,17 @@ function App() {
             onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDesktopSearchActive(false); }}
             onKeyDown={(event) => { if (event.key === 'Escape' && desktopSearchOpen) { event.preventDefault(); closeDesktopSearch(); } }}
           >
-            <div className={`cultureNavbarSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}${desktopSearchOpen && navSearch.trim() ? ' hasResults' : ''}`}>
-              <button
-                ref={desktopSearchButtonRef}
-                className="cultureNavbarIcon cultureNavbarSearchButton"
-                type="button"
-                onClick={() => desktopSearchActive && navSearch.trim() ? openSearchPage() : engageDesktopSearch()}
-                aria-label={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
-                aria-expanded={desktopSearchOpen}
-                aria-controls="culture-desktop-search"
-                title={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
-              >
-                <Search size={19} strokeWidth={1.8} />
-              </button>
+            <div ref={desktopGradient.ref} className={`cultureNavbarSearch premiumSearch ${desktopSearchOpen ? 'isExpanded' : 'isCollapsed'}${desktopSearchOpen && navSearch.trim() ? ' hasResults' : ''}`}>
+              <span className="premiumSearchAura" aria-hidden="true" />
               <div id="culture-desktop-search" className="cultureNavbarSearchFields">
                 <input
                   ref={desktopSearchRef}
                   value={navSearch}
-                  onChange={(e) => setNavSearch(e.target.value)}
+                  onChange={(e) => { setNavSearch(e.target.value); desktopGradient.activity(); }}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') openSearchPage();
                   }}
-                  placeholder={desktopPlaceholder} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                  placeholder={desktopPlaceholder} onBlur={pauseDesktopGradient}
                   aria-label="Search Indian culture"
                 />
                 <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={18} strokeWidth={1.8}/></button>
@@ -1468,7 +1471,23 @@ function App() {
                 >
                   <X size={18} strokeWidth={1.8} />
                 </button>
+                <button className="premiumSearchSubmit premiumSearchCompactSubmit" type="button" onClick={openSearchPage} aria-label="Submit search" title="Search">
+                  <ArrowRight size={19} strokeWidth={2.6} />
+                </button>
               </div>
+              <button
+                ref={desktopSearchButtonRef}
+                className="cultureNavbarIcon cultureNavbarSearchButton"
+                type="button"
+                onClick={() => desktopSearchOpen && navSearch.trim() ? openSearchPage() : engageDesktopSearch()}
+                aria-label={desktopSearchOpen && navSearch.trim() ? 'Search' : 'Open search'}
+                aria-expanded={desktopSearchOpen}
+                aria-controls="culture-desktop-search"
+                title={desktopSearchOpen && navSearch.trim() ? 'Search' : 'Open search'}
+              >
+                <Search className="premiumSearchTriggerIcon" size={19} strokeWidth={1.8} />
+                <ArrowRight className="premiumSearchSubmitIcon" size={19} strokeWidth={2.6} />
+              </button>
               {desktopSearchOpen && navSearch.trim() && (
                 <div className="cultureNavbarSearchResults">
                   {globalResults.length > 0 ? globalResults.map((result) => (
@@ -1518,11 +1537,12 @@ function App() {
       </header>
 
       <div id="culture-mobile-search" className={`cultureNavbarMobilePanel ${mobileSearchOpen ? 'isOpen' : 'isClosed'}`} aria-hidden={!mobileSearchOpen}>
-        <form className="cultureNavbarMobileForm" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
-          <Search size={19} aria-hidden="true" strokeWidth={1.8}/>
-          <input ref={mobileSearchRef} value={navSearch} onChange={(event) => setNavSearch(event.target.value)} placeholder="Search anything..." onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onKeyDown={(event) => { if (event.key === 'Escape') { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); } }} aria-label="Search Indian culture"/>
+        <form ref={mobileGradient.ref} className="cultureNavbarMobileForm premiumSearch" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
+          <span className="premiumSearchAura" aria-hidden="true" />
+          <input ref={mobileSearchRef} value={navSearch} onChange={(event) => { setNavSearch(event.target.value); mobileGradient.activity(); }} placeholder="Search anything..." onBlur={pauseMobileGradient} onKeyDown={(event) => { if (event.key === 'Escape') { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); } }} aria-label="Search Indian culture"/>
           <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={19} strokeWidth={1.8}/></button>
           <button className="cultureNavbarSearchTool" type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); }} aria-label="Close search"><X size={18} strokeWidth={1.8}/></button>
+          <button className="premiumSearchSubmit" type="submit" aria-label="Submit search" title="Search"><ArrowRight size={19} strokeWidth={2.6}/></button>
         </form>
         {navSearch.trim() && <div className="cultureNavbarSearchResults">{globalResults.length ? globalResults.map((result) => <button key={`${result.type}-${result.title}`} type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}><span className="cultureNavbarResultType">{result.type}</span><strong>{result.title}</strong><small>{result.detail}</small></button>) : <div className="cultureNavbarSearchEmpty">No matching culture found</div>}{globalResults.length > 0 && <button className="cultureNavbarSearchAll" type="button" onClick={() => { openSearchPage(); setMobileSearchOpen(false); }}>View all results <ArrowRight size={15}/></button>}</div>}
       </div>
@@ -2780,6 +2800,7 @@ function SearchResultsPage() {
   const navigate = useNavigate();
   const query = searchParams.get('q') || '';
   const [searchInput, setSearchInput] = useState(query);
+  const gradient = useTypingGradient();
   const results = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return [];
@@ -2788,6 +2809,7 @@ function SearchResultsPage() {
 
   const submitSearch = (event) => {
     event.preventDefault();
+    gradient.pause();
     const nextQuery = searchInput.trim();
     if (nextQuery) navigate(`/search?q=${encodeURIComponent(nextQuery)}`);
   };
@@ -2817,10 +2839,10 @@ function SearchResultsPage() {
         <div className="eyebrow dark">INDIAN CULTURE EXPLORER</div>
         <h1>Search results</h1>
         <p className="searchPageIntro">Choose a result to open the exact state profile or culture section.</p>
-        <form className="searchPageForm" onSubmit={submitSearch}>
-          <Search size={19} />
-          <input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search across India..." autoFocus />
-          <button type="submit">Search <ArrowRight size={16} /></button>
+        <form ref={gradient.ref} className="searchPageForm premiumSearch" onSubmit={submitSearch}>
+          <span className="premiumSearchAura" aria-hidden="true" />
+          <input value={searchInput} onChange={(event) => { setSearchInput(event.target.value); gradient.activity(); }} onBlur={gradient.pause} placeholder="Search across India..." aria-label="Search across India" autoFocus />
+          <button className="premiumSearchSubmit" type="submit" aria-label="Search" title="Search"><ArrowRight size={22} strokeWidth={2.6} /></button>
         </form>
         {query && <div className="searchResultCount">{results.length} results for <strong>“{query}”</strong></div>}
         <div className="searchResultGrid">
