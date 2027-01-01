@@ -187,3 +187,26 @@
 .festivalCalendarPage .festivalDetailModal{overflow:hidden;box-sizing:border-box;}
 .festivalCalendarPage .festivalDetailModal > .festivalModalInner{max-height:calc(100dvh - 34px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:inherit;scrollbar-gutter:stable;}
 @media(max-width:530px){.festivalCalendarPage .festivalDetailModal > .festivalModalInner{max-height:calc(100dvh - 17px);}}
+
+/* Full-width Bharat AI discovery, matching the festival explorer theme. */
+.festivalCalendarPage .regionalFestivalAI{width:100%;margin:16px 0;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;border:1px solid var(--fc-line);border-radius:18px;background:linear-gradient(115deg,var(--fc-surface),var(--fc-soft));box-shadow:var(--fc-shadow);color:var(--fc-ink)}
+.festivalCalendarPage .regionalFestivalAIHeader{grid-column:1;align-items:center;gap:14px}
+.festivalCalendarPage .regionalFestivalAIIcon{width:52px;height:52px;flex:0 0 52px;background:var(--fc-soft);border:1px solid var(--fc-line);color:var(--fc-gold)}
+.festivalCalendarPage .regionalFestivalAIEyebrow{color:var(--fc-gold);letter-spacing:1.4px}
+.festivalCalendarPage .regionalFestivalAIHeader h2{font:700 clamp(20px,2.3vw,29px)/1.2 Georgia,serif;color:var(--fc-ink);margin:4px 0}
+.festivalCalendarPage .regionalFestivalAIHeader p{color:var(--fc-muted);font-size:13px}
+.festivalCalendarPage .regionalFestivalAIControls{grid-column:2;display:flex;flex-direction:row;align-items:center;gap:10px;margin:0}
+.festivalCalendarPage .regionalFestivalAIControls label{flex:1;min-width:0;background:var(--fc-surface);border-color:var(--fc-line)}
+.festivalCalendarPage .regionalFestivalAIControls select{color:var(--fc-ink);min-width:0;background:var(--fc-surface)}
+.festivalCalendarPage .regionalFestivalAIControls button{background:var(--fc-gold);color:#182238;border:1px solid var(--fc-gold);min-height:44px;white-space:normal}
+.festivalCalendarPage .regionalFestivalLocalDates,.festivalCalendarPage .regionalFestivalAIAnswer,.festivalCalendarPage .regionalFestivalAIStatus,.festivalCalendarPage .regionalFestivalAIError{grid-column:1/-1;margin:0}
+.festivalCalendarPage .regionalFestivalLocalDates{border-top:1px solid var(--fc-line);padding-top:14px}
+.festivalCalendarPage .regionalFestivalLocalDates>strong,.festivalCalendarPage .regionalFestivalAIAnswer>strong{color:var(--fc-gold);font-size:13px}
+.festivalCalendarPage .regionalFestivalLocalDates>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.festivalCalendarPage .regionalFestivalLocalDates span{background:var(--fc-surface);color:var(--fc-ink);border-color:var(--fc-line);font-size:12px;padding:10px;overflow-wrap:anywhere}
+.festivalCalendarPage .regionalFestivalAIAnswer{background:var(--fc-surface);border-color:var(--fc-line);padding:16px}
+.festivalCalendarPage .regionalFestivalAIAnswer p{color:var(--fc-ink);font-size:13px;line-height:1.7;margin-top:8px}
+.festivalCalendarPage .regionalFestivalAIError{color:var(--fc-muted);font-size:12px}
+@media(max-width:900px){.festivalCalendarPage .regionalFestivalAI{grid-template-columns:1fr}.festivalCalendarPage .regionalFestivalAIControls{grid-column:1}.festivalCalendarPage .regionalFestivalLocalDates>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:530px){.festivalCalendarPage .regionalFestivalAI{padding:14px;gap:12px}.festivalCalendarPage .regionalFestivalAIControls{flex-direction:column;align-items:stretch}.festivalCalendarPage .regionalFestivalLocalDates>div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.regionalFestivalAISpin{animation:none}}
