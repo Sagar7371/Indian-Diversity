@@ -156,11 +156,11 @@ export default function FestivalCalendarPage(){
     {loadingFeed&&<p className="festivalFilterHint" role="status">Loading external calendar entries…</p>}{feedError&&<p className="festivalFilterHint" role="status">External feed unavailable; the curated catalogue is still available.</p>}
    </section>
    <section className="festivalStateExplorer"><div className="festivalFilterHeading"><h2><MapPin size={17}/> Explore by state</h2><button type="button" className="festivalTextButton" aria-expanded={statesExpanded} onClick={()=>setStatesExpanded(v=>!v)}>{statesExpanded?'Show less':'All 36 states & UTs'} <ChevronDown size={15}/></button></div><div className="festivalStateChips">{(statesExpanded?festivalStates:['Bihar','Uttar Pradesh','Uttarakhand','Rajasthan','Gujarat','Maharashtra','West Bengal','Kerala','Punjab','Assam']).map(s=><button key={s} type="button" aria-pressed={state===s} onClick={()=>chooseState(state===s?'':s)}>{s}<span>{stateCounts[s]}</span></button>)}</div></section>
+   <RegionalFestivalAI/>
    <div className="festivalExplorerLayout">
     <aside className="festivalCalendarSidebar">
      <CalendarPanel year={year} month={month} selectedDate={selectedDate} today={today} records={filtered} onMonth={moveMonth} onDay={date=>{setSelectedDate(date);changeScope('day');}} onToday={jumpToday}/>
      <section className="festivalQuickUpcoming"><div className="festivalPanelHead"><div><h2>Coming up</h2><span>Listed dates only</span></div><PartyPopper size={18}/></div>{upcoming.length?upcoming.map(e=><QuickFestival key={e.festival.id+e.occurrence.startDate} entry={e} onOpen={openDetails}/>):<p className="festivalMuted">No upcoming dates for these filters.</p>}</section>
-     <section className="festivalAICard"><RegionalFestivalAI/></section>
     </aside>
     <section className="festivalCatalogue" ref={resultsRef} aria-labelledby="festivalResultsTitle">
      <div className="festivalCatalogueHeader"><div><span className="festivalEyebrow">{state||region||'EXPLORE INDIA'}</span><h2 id="festivalResultsTitle">{scope==='saved'?'My Festivals':scope==='day'?formatDate(selectedDate,{day:'numeric',month:'long',year:'numeric'}):scope==='month'?monthNames[month]+' '+year:'Festivals of '+year}</h2><p aria-live="polite">{entries.length} listed {entries.length===1?'festival':'festivals'} · {datedCount} with published dates</p></div><label className="festivalSort"><span>Sort</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="date">Date</option><option value="name">A–Z</option></select></label></div>
