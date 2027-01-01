@@ -1479,11 +1479,11 @@ function App() {
                 ref={desktopSearchButtonRef}
                 className="cultureNavbarIcon cultureNavbarSearchButton"
                 type="button"
-                onClick={() => desktopSearchOpen && navSearch.trim() ? openSearchPage() : engageDesktopSearch()}
-                aria-label={desktopSearchOpen && navSearch.trim() ? 'Search' : 'Open search'}
+                onClick={() => desktopSearchActive && navSearch.trim() ? openSearchPage() : engageDesktopSearch()}
+                aria-label={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
                 aria-expanded={desktopSearchOpen}
                 aria-controls="culture-desktop-search"
-                title={desktopSearchOpen && navSearch.trim() ? 'Search' : 'Open search'}
+                title={desktopSearchActive && navSearch.trim() ? 'Search' : 'Open search'}
               >
                 <Search className="premiumSearchTriggerIcon" size={19} strokeWidth={1.8} />
                 <ArrowRight className="premiumSearchSubmitIcon" size={19} strokeWidth={2.6} />
