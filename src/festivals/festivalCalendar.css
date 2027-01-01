@@ -1,576 +1,184 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
-
+/* Festival explorer: the existing Indian Diversity navy/gold identity with a compact directory. */
 .festivalCalendarPage {
-  --fc-bg: #f7f5ef; --fc-surface: #fff; --fc-ink: #253347; --fc-muted: #718096;
-  --fc-line: #e7e3d9; --fc-accent: #b76532; --fc-soft: #f7e9dc;
-  min-height: 100vh; background: var(--fc-bg); color: var(--fc-ink);
-  font: 15px/1.55 'DM Sans', sans-serif;
+ --fc-bg:#f5f1e8;--fc-surface:#fffdf8;--fc-ink:#192c3e;--fc-muted:#657582;--fc-line:#ded5c5;--fc-gold:#92601c;--fc-soft:#f1e9da;--fc-accent:#ba893b;--fc-navy:#111f38;--fc-shadow:0 8px 28px #27354b0a;--fc-green:#267853;
+ min-height:100vh;background:var(--fc-bg);color:var(--fc-ink);font:14px/1.5 'DM Sans',system-ui,sans-serif;
 }
-.festivalCalendarPage * { box-sizing: border-box; }
-.festivalCalendarEntryCta { display:inline-flex; align-items:center; gap:8px; margin-top:8px; padding:10px 15px; border:0; border-radius:9px; background:#b76532; color:#fff; font-weight:700; cursor:pointer; }
-.festivalCalendarEntryCta:hover { background:#96502a; }
-.festivalCalendarPage button, .festivalCalendarPage input, .festivalCalendarPage select { font: inherit; }
-.festivalCalendarPage button { color: inherit; cursor: pointer; }
-.festivalCalendarPage .visuallyHidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-.theme-dark.festivalCalendarPage { --fc-bg:#17202b; --fc-surface:#222e3b; --fc-ink:#edf1f4; --fc-muted:#acb8c5; --fc-line:#394756; --fc-accent:#eda36e; --fc-soft:#49382e; }
-.festivalCalendarNav { height:72px; padding:0 max(24px,calc((100vw - 1200px)/2)); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--fc-line); background:var(--fc-surface); }
-.festivalBrand,.festivalNavActions,.festivalBackButton,.festivalThemeButton,.festivalEyebrow,.festivalToday,.festivalTodayList button,.festivalCardMeta,.festivalCardRegion,.festivalDetailsButton,.festivalFavoritesFilter,.festivalCalendarLegend,.festivalSectionHeading,.festivalDetailMeta,.festivalModalActions,.festivalSources a { display:flex; align-items:center; }
-.festivalBrand { border:0; background:none; gap:10px; font-weight:700; font-size:17px; }
-.festivalBrandMark { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; color:#fff; background:var(--fc-accent); }
-.festivalNavActions { gap:12px; }.festivalBackButton,.festivalThemeButton { border:1px solid var(--fc-line); border-radius:10px; background:var(--fc-surface); padding:9px 12px; gap:8px; }
-.festivalThemeButton { padding:10px; }.festivalCalendarMain { max-width:1200px; margin:auto; padding:42px 24px 80px; }
-.festivalPageHeading { text-align:center; margin:4px auto 30px; }.festivalEyebrow { gap:7px; color:var(--fc-accent); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.festivalPageHeading .festivalEyebrow { justify-content:center; }.festivalPageHeading h1,.festivalMonthLabel h2,.festivalSectionHeading h2 { font-family:'Playfair Display',serif; }
-.festivalPageHeading h1 { margin:10px 0 6px; font-size:clamp(32px,5vw,48px); line-height:1.15; }.festivalPageHeading p { margin:0; color:var(--fc-muted); }
-.festivalToday { gap:14px; padding:16px 20px; border:1px solid #edd8c6; border-radius:14px; background:var(--fc-soft); margin-bottom:22px; }.festivalTodayIcon { display:grid; place-items:center; flex:0 0 42px; height:42px; border-radius:50%; color:var(--fc-accent); background:var(--fc-surface); }.festivalTodayCopy { min-width:0; }.festivalTodayCopy>span { font-weight:700; }.festivalTodayCopy p { margin:3px 0 0; color:var(--fc-muted); }.festivalTodayList { display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; }.festivalTodayList button { border:0; background:transparent; color:var(--fc-accent); font-weight:600; gap:5px; padding:0; }
-.festivalFilters { display:grid; grid-template-columns:minmax(210px,1.5fr) repeat(4,minmax(120px,1fr)) auto; gap:10px; align-items:end; padding:15px; background:var(--fc-surface); border:1px solid var(--fc-line); border-radius:14px; }.festivalFilters label:not(.festivalSearch) { display:grid; gap:5px; color:var(--fc-muted); font-size:11px; font-weight:700; }.festivalFilters select,.festivalSearch { height:42px; border:1px solid var(--fc-line); border-radius:9px; background:var(--fc-surface); color:var(--fc-ink); }.festivalFilters select { width:100%; padding:0 9px; font-size:13px; }.festivalSearch { display:flex; align-items:center; gap:8px; padding:0 11px; color:var(--fc-muted); }.festivalSearch input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--fc-ink); }.festivalFavoritesFilter { height:42px; white-space:nowrap; gap:7px; padding:0 12px; border:1px solid var(--fc-line); border-radius:9px; background:var(--fc-surface); }.festivalFavoritesFilter.is-active { color:var(--fc-accent); border-color:var(--fc-accent); }.festivalFavoritesFilter span { padding:1px 6px; border-radius:12px; background:var(--fc-bg); }
-.festivalTagFilters { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:13px 2px 26px; color:var(--fc-muted); font-size:12px; }.festivalTagFilters>span { margin-right:4px; font-weight:700; }.festivalTagFilters button { padding:6px 12px; border:1px solid var(--fc-line); border-radius:99px; background:var(--fc-surface); font-size:12px; }.festivalTagFilters button.is-active { color:#fff; border-color:var(--fc-accent); background:var(--fc-accent); }.festivalTagFilters .festivalClearFilters { margin-left:auto; border:0; color:var(--fc-accent); background:transparent; }
-.festivalCalendarToolbar,.festivalSectionHeading { display:flex; justify-content:space-between; align-items:center; gap:16px; }.festivalMonthLabel h2 { margin:3px 0 0; font-size:28px; }.festivalMonthControls { display:flex; align-items:center; gap:8px; }.festivalTodayButton,.festivalSelectLabel select,.festivalArrowButton { height:39px; border:1px solid var(--fc-line); border-radius:9px; background:var(--fc-surface); color:var(--fc-ink); }.festivalTodayButton { padding:0 13px; }.festivalSelectLabel select { padding:0 10px; }.festivalArrowButton { display:grid; place-items:center; width:39px; }.festivalArrowButton:hover,.festivalTodayButton:hover { border-color:var(--fc-accent); color:var(--fc-accent); }
-.festivalCalendarLayout { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr); gap:18px; margin-top:14px; align-items:start; }.festivalCalendarPanel,.festivalDatePanel,.festivalStatsGrid,.festivalUpcomingCard { background:var(--fc-surface); border:1px solid var(--fc-line); border-radius:14px; }.festivalCalendarPanel { padding:16px; }.festivalWeekdays,.festivalCalendarGrid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }.festivalWeekdays { margin-bottom:5px; color:var(--fc-muted); font-size:11px; font-weight:700; text-align:center; }.festivalWeekdays span { padding:7px 0; }.festivalCalendarGrid { gap:5px; }.festivalCalendarBlank,.festivalCalendarDay { min-height:66px; }.festivalCalendarDay { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; padding:8px; border:1px solid transparent; border-radius:9px; background:transparent; text-align:left; }.festivalCalendarDay:hover { border-color:var(--fc-line); background:var(--fc-bg); }.festivalCalendarDay.is-today .festivalDayNumber { color:var(--fc-accent); font-weight:800; }.festivalCalendarDay.is-selected { border-color:var(--fc-accent); background:var(--fc-soft); }.festivalDayMarker { display:flex; align-items:center; gap:5px; color:var(--fc-accent); }.festivalDayMarker i,.festivalCalendarLegend i { width:7px; height:7px; border-radius:50%; background:var(--fc-accent); }.festivalDayMarker b { font-size:10px; }.festivalCalendarLegend { flex-wrap:wrap; gap:14px; margin-top:13px; color:var(--fc-muted); font-size:10px; }.festivalCalendarLegend span { display:flex; align-items:center; gap:5px; }.festivalCalendarLegend .legendToday { background:#477d75; }.festivalCalendarLegend .legendEvent { background:var(--fc-accent); }
-.festivalDatePanel { overflow:hidden; }.festivalDatePanelHeading { padding:17px 18px 12px; border-bottom:1px solid var(--fc-line); }.festivalDatePanelHeading h2 { margin:5px 0 0; font-size:20px; }.festivalDatePanelHeading p { margin:2px 0 0; color:var(--fc-muted); font-size:12px; }.festivalResultList { display:grid; gap:10px; padding:12px; max-height:650px; overflow:auto; }.festivalResultCard { overflow:hidden; border:1px solid var(--fc-line); border-radius:11px; }.festivalCardImage { position:relative; height:115px; background:var(--fc-bg); }.festivalCardImage img { width:100%; height:100%; object-fit:cover; }.festivalCategoryTag,.festivalModalHero>span { position:absolute; left:10px; bottom:9px; padding:4px 8px; border-radius:99px; background:var(--fc-surface); color:var(--fc-accent); font-size:10px; font-weight:700; }.festivalCardContent { padding:11px 13px; }.festivalCardMeta,.festivalCardRegion { gap:6px; color:var(--fc-muted); font-size:11px; }.festivalCardContent h3 { margin:6px 0 2px; font-size:16px; }.festivalCardRegion { margin:2px 0 6px; }.festivalCardDescription { margin:0; color:var(--fc-muted); font-size:12px; }.festivalDetailsButton { gap:5px; padding:8px 0 0; border:0; background:none; color:var(--fc-accent); font-weight:700; font-size:12px; }.festivalEmpty,.festivalLoading,.festivalError { display:grid; justify-items:center; gap:5px; padding:35px 18px; color:var(--fc-muted); text-align:center; }.festivalEmpty svg { color:var(--fc-accent); }.festivalEmpty strong { color:var(--fc-ink); }.festivalError strong { color:#bd3d36; }.festivalSpinner { width:22px; height:22px; border:2px solid var(--fc-line); border-top-color:var(--fc-accent); border-radius:50%; animation:fcSpin .8s linear infinite; }@keyframes fcSpin { to { transform:rotate(360deg); } }
-.festivalStatsSection,.festivalUpcomingSection { margin-top:34px; }.festivalSectionHeading { margin-bottom:12px; }.festivalSectionHeading h2 { margin:3px 0 0; font-size:25px; }.festivalSectionHeading>span { color:var(--fc-muted); font-size:12px; }.festivalStatsGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); overflow:hidden; }.festivalStat { min-width:0; padding:17px; border-right:1px solid var(--fc-line); }.festivalStat:last-child { border:0; }.festivalStat span,.festivalStat small { display:block; color:var(--fc-muted); font-size:11px; }.festivalStat strong { display:block; overflow:hidden; margin:5px 0; font-size:22px; text-overflow:ellipsis; white-space:nowrap; }.festivalUpcomingGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }.festivalUpcomingCard { display:grid; justify-items:start; gap:4px; padding:14px; text-align:left; }.festivalUpcomingCard:hover { border-color:var(--fc-accent); transform:translateY(-2px); }.festivalUpcomingDate { color:var(--fc-accent); font-weight:700; }.festivalUpcomingCard strong { font-size:14px; }.festivalUpcomingCard>span:not(.festivalUpcomingDate),.festivalUpcomingCard small { color:var(--fc-muted); font-size:11px; }
-.festivalMonthFestivals { margin-top:28px; }.festivalMonthFestivalGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }.festivalMonthFestivalGrid .festivalCardImage { height:140px; }.festivalMonthEmpty { border:1px dashed var(--fc-line); border-radius:12px; background:var(--fc-surface); }
-.festivalModalBackdrop { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:20px; background:#111923b8; }.festivalDetailModal { position:relative; width:min(850px,100%); max-height:90vh; overflow:auto; border-radius:16px; background:var(--fc-surface); box-shadow:0 24px 90px #0004; }.festivalModalClose { position:absolute; z-index:2; top:12px; right:12px; display:grid; place-items:center; width:38px; height:38px; border:0; border-radius:50%; background:var(--fc-surface); }.festivalModalHero { position:relative; height:220px; background:var(--fc-bg); }.festivalModalHero img { width:100%; height:100%; object-fit:cover; }.festivalModalContent { padding:24px; }.festivalModalContent h2 { margin:4px 0 10px; font:600 30px 'Playfair Display',serif; }.festivalDetailMeta { flex-wrap:wrap; gap:15px; color:var(--fc-muted); font-size:12px; }.festivalDetailMeta span { display:flex; align-items:center; gap:6px; }.festivalModalActions { gap:9px; margin:16px 0; }.festivalSaveButton,.festivalReminderButton { display:flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid var(--fc-line); border-radius:9px; background:var(--fc-surface); }.festivalSaveButton { color:var(--fc-accent); }.festivalReminderMessage { color:#347260; font-size:13px; }.festivalDetailColumns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px; }.festivalDetailColumns section { padding:9px 0; border-top:1px solid var(--fc-line); }.festivalDetailColumns h3,.festivalSources h3 { margin:0 0 5px; font-size:14px; }.festivalDetailColumns p,.festivalDetailColumns ul { margin:0; padding-left:0; color:var(--fc-muted); font-size:13px; }.festivalDetailColumns ul { padding-left:19px; }.festivalRelatedLinks { display:flex; flex-wrap:wrap; gap:7px; }.festivalRelatedLinks button { display:flex; align-items:center; gap:4px; padding:5px 8px; border:1px solid var(--fc-line); border-radius:8px; background:var(--fc-surface); color:var(--fc-accent); font-size:11px; }.festivalSources { display:grid; gap:7px; padding-top:12px; border-top:1px solid var(--fc-line); }.festivalSources a { width:max-content; gap:5px; color:var(--fc-accent); font-size:12px; }
-@media(max-width:900px) { .festivalFilters { grid-template-columns:repeat(3,minmax(0,1fr)); }.festivalSearch { grid-column:span 2; }.festivalCalendarLayout { grid-template-columns:1fr; }.festivalResultList { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:none; }.festivalUpcomingGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }.festivalMonthFestivalGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:600px) { .festivalCalendarNav { height:60px; padding:0 14px; }.festivalBrand { font-size:14px; }.festivalBackButton { padding:8px; font-size:0; }.festivalBackButton svg { width:17px; }.festivalCalendarMain { padding:27px 14px 55px; }.festivalPageHeading { margin-bottom:22px; }.festivalPageHeading p { font-size:13px; }.festivalFilters { grid-template-columns:repeat(2,minmax(0,1fr)); padding:11px; }.festivalSearch { grid-column:span 2; }.festivalFilters label:not(.festivalSearch) { min-width:0; }.festivalFavoritesFilter { grid-column:span 2; justify-content:center; }.festivalTagFilters { padding-bottom:20px; }.festivalTagFilters .festivalClearFilters { margin-left:0; }.festivalCalendarToolbar { align-items:flex-start; flex-direction:column; }.festivalMonthControls { width:100%; gap:6px; }.festivalMonthControls .festivalTodayButton { margin-right:auto; }.festivalSelectLabel select { max-width:115px; }.festivalCalendarPanel { padding:9px; }.festivalCalendarGrid { gap:2px; }.festivalCalendarDay,.festivalCalendarBlank { min-height:49px; }.festivalCalendarDay { padding:6px; font-size:12px; }.festivalCalendarLegend { gap:8px; }.festivalResultList,.festivalMonthFestivalGrid { grid-template-columns:1fr; }.festivalStatsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }.festivalStat:nth-child(2) { border-right:0; }.festivalStat:nth-child(-n+2) { border-bottom:1px solid var(--fc-line); }.festivalUpcomingGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }.festivalSectionHeading { align-items:flex-start; }.festivalSectionHeading h2 { font-size:21px; }.festivalSectionHeading>span { text-align:right; }.festivalDetailColumns { grid-template-columns:1fr; }.festivalModalContent { padding:18px; }.festivalModalHero { height:170px; } }
-
-/* Festival colors and animation cues for month controls, weekdays, and date cells. */
-.festivalCalendarPage:not(.theme-dark) { --fc-bg:#fff8ee; --fc-surface:#fffefd; --fc-ink:#26334b; --fc-muted:#687b9b; --fc-line:#f0dfca; --fc-accent:#c34d35; --fc-soft:#fff0dc; }
-.festivalCalendarPage:not(.theme-dark) .festivalToday { border-color:#f2c990; background:linear-gradient(110deg,#fff0cf,#ffe1d6 55%,#fce6f4); }
-.festivalCalendarPage:not(.theme-dark) .festivalTodayIcon { color:#e08724; }
-.festivalCalendarPage:not(.theme-dark) .festivalPageHeading .festivalEyebrow { color:#d26935; }
-.festivalCalendarPage:not(.theme-dark) .festivalWeekdays span:nth-child(7n+1) { color:#d35d51; }
-.festivalCalendarPage:not(.theme-dark) .festivalWeekdays span:nth-child(7n) { color:#5276b7; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay { transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay:hover { transform:translateY(-2px); border-color:#f4bd81; background:#fff5e7; box-shadow:0 5px 14px #b7653218; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay.is-selected { color:#8e3e2b; border-color:#eaa66c; background:linear-gradient(145deg,#fff1d8,#ffe5df); box-shadow:inset 0 0 0 1px #f6d5b5; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay.is-today .festivalDayNumber { display:grid; place-items:center; min-width:26px; height:26px; margin:-4px; border-radius:50%; color:white; background:#d7653e; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay.has-festival .festivalDayMarker i { box-shadow:0 0 0 3px #fbe2c9; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarLegend .legendToday { background:#d7653e; }
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarLegend .legendEvent { background:#e4a32d; }
-.festivalCalendarPage:not(.theme-dark) .festivalSelectLabel select,.festivalCalendarPage:not(.theme-dark) .festivalTodayButton,.festivalCalendarPage:not(.theme-dark) .festivalArrowButton,.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter,.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button,.festivalCalendarPage:not(.theme-dark) .festivalSaveButton,.festivalCalendarPage:not(.theme-dark) .festivalReminderButton { transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background-color .16s ease; }
-.festivalCalendarPage:not(.theme-dark) .festivalSelectLabel select:hover,.festivalCalendarPage:not(.theme-dark) .festivalTodayButton:hover,.festivalCalendarPage:not(.theme-dark) .festivalArrowButton:hover,.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter:hover,.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:hover,.festivalCalendarPage:not(.theme-dark) .festivalSaveButton:hover,.festivalCalendarPage:not(.theme-dark) .festivalReminderButton:hover { transform:translateY(-2px); border-color:#e4a32d; box-shadow:0 5px 13px #b765321a; }
-.festivalCalendarPage:not(.theme-dark) .festivalArrowButton:active,.festivalCalendarPage:not(.theme-dark) .festivalTodayButton:active,.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:active { transform:scale(.96); }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button.is-active { color:#fff; border-color:#b94e3b; background:linear-gradient(110deg,#bd4c3a,#dc7540); }
-.festivalCalendarPage:not(.theme-dark) .festivalMonthLabel h2,.festivalCalendarPage:not(.theme-dark) .festivalDatePanelHeading h2,.festivalCalendarPage:not(.theme-dark) .festivalSectionHeading h2 { color:#29395b; }
-.festivalCalendarPage:not(.theme-dark) .festivalUpcomingCard { transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
-.festivalCalendarPage:not(.theme-dark) .festivalUpcomingCard:hover { border-color:#efa66c; box-shadow:0 7px 18px #b7653218; }
-.festivalCalendarPage:not(.theme-dark) .festivalUpcomingDate { color:#cf6341; }
-.festivalCalendarPage button:focus-visible,.festivalCalendarPage select:focus-visible,.festivalCalendarPage input:focus-visible { outline:3px solid #e9a84d; outline-offset:2px; }
-@media(prefers-reduced-motion:reduce) { .festivalCalendarPage *, .festivalCalendarPage *::before, .festivalCalendarPage *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
-
-/* Festival calendar dashboard inspired by the supplied reference. */
-.festivalCalendarPage:not(.theme-dark) { --fc-bg:#fff9f0; --fc-surface:#fff; --fc-ink:#192d4d; --fc-muted:#75839b; --fc-line:#f1e3d5; --fc-accent:#f05b2b; --fc-soft:#fff0dd; background:#fff9f0; }
-.festivalCalendarMain { width:100%; max-width:none; padding:0 7.1vw 44px; }
-.festivalPageHeading { position:relative; display:grid; align-content:center; justify-items:center; min-height:118px; margin:0 calc(50% - 50vw) 0; padding:12px 24px 14px; overflow:hidden; text-align:center; background:linear-gradient(90deg,#fff0dc 0%,#fffaf2 23%,#fffaf2 76%,#ffedd8 100%); border-bottom:1px solid #f2d9bd; }
-.festivalPageHeading::before,.festivalPageHeading::after { position:absolute; content:""; bottom:-30px; width:34%; height:130px; opacity:.72; background:linear-gradient(0deg,#f0b16f66,transparent 72%); clip-path:polygon(0 100%,0 60%,8% 60%,8% 48%,15% 48%,15% 35%,23% 35%,23% 55%,30% 55%,30% 23%,38% 23%,38% 10%,43% 10%,43% 23%,51% 23%,51% 59%,60% 59%,60% 40%,67% 40%,67% 58%,76% 58%,76% 31%,83% 31%,83% 46%,92% 46%,92% 63%,100% 63%,100% 100%); }
-.festivalPageHeading::before { left:0; }
-.festivalPageHeading::after { right:0; transform:scaleX(-1); }
-.festivalPageHeading .festivalEyebrow { z-index:1; gap:7px; margin-bottom:0; color:#e7492c; font-size:10px; text-transform:uppercase; letter-spacing:.15em; }
-.festivalPageHeading h1 { z-index:1; margin:0; color:#142747; font:700 clamp(27px,3vw,39px)/1.15 'Playfair Display',serif; letter-spacing:-.035em; }
-.festivalPageHeading h1 em { color:#e84e32; font-style:normal; }
-.festivalPageHeading p { z-index:1; margin:2px 0 0; color:#7787a0; font-size:12px; }
-.festivalHeroLandmarks { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 2.5vw; pointer-events:none; }
-.festivalHeroLandmarks span { font-size:40px; filter:drop-shadow(0 4px 6px #7d543333); opacity:.82; }
-.festivalHeroLandmarks span:nth-child(2),.festivalHeroLandmarks span:nth-child(3) { font-size:32px; }
-.festivalToday,.festivalFilters,.festivalTagFilters,.festivalCalendarLayout,.festivalStatsSection,.festivalUpcomingSection,.festivalMonthFestivals { width:min(100%,1104px); margin-left:auto; margin-right:auto; }
-.festivalToday { min-height:58px; margin-top:0; margin-bottom:13px; padding:8px 17px; border:1px solid #ffc66f; border-radius:14px; box-shadow:0 6px 18px #b7653210; }
-.festivalTodayIcon { width:38px; height:38px; flex:0 0 38px; border-radius:50%; }
-.festivalTodayCopy>span { font-size:13px; }
-.festivalTodayCopy p { margin:0; font-size:11px; }
-.festivalFilters { grid-template-columns:minmax(200px,1.7fr) repeat(4,minmax(110px,.8fr)) auto; gap:8px; margin-top:0; padding:0; border:0; background:transparent; }
-.festivalFilters label:not(.festivalSearch) { min-width:0; position:relative; padding:4px 9px 2px 30px; border:1px solid var(--fc-line); border-radius:9px; background:#fff; }
-.festivalFilters label:not(.festivalSearch)::before { position:absolute; left:10px; top:11px; color:#f26937; font-size:13px; content:'▦'; }
-.festivalFilters label:nth-of-type(3)::before { content:'▧'; }
-.festivalFilters label:nth-of-type(4)::before { content:'♜'; }
-.festivalFilters label:nth-of-type(5)::before { content:'♟'; }
-.festivalFilters label:not(.festivalSearch)>span { font-size:9px; line-height:1.2; text-transform:capitalize; }
-.festivalFilters select { height:23px; padding:0; border:0; font-size:11px; font-weight:700; }
-.festivalSearch { height:42px; border:1px solid var(--fc-line); border-radius:9px; background:white; }
-.festivalFavoritesFilter { height:42px; font-size:11px; }
-.festivalTagFilters { gap:7px; padding:12px 4px 15px; font-size:11px; }
-.festivalTagFilters button { padding:6px 11px; font-size:10px; }
-.festivalCalendarLayout { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(260px,.78fr) minmax(275px,.87fr); gap:12px; margin-top:0; align-items:stretch; }
-.festivalCalendarPanel,.festivalDatePanel,.festivalQuickUpcoming { min-width:0; overflow:hidden; border:1px solid #f1e3d5; border-radius:13px; background:white; box-shadow:0 5px 18px #a75a1710; }
-.festivalCalendarPanel { padding:12px; }
-.festivalCalendarToolbar { align-items:center; margin-bottom:5px; }
-.festivalMonthLabel h2 { margin:0; font:700 23px/1.2 'Playfair Display',serif; }
-.festivalMonthControls { gap:5px; }
-.festivalTodayButton,.festivalArrowButton { height:32px; }
-.festivalArrowButton { width:32px; }
-.festivalCalendarGrid { gap:2px; }
-.festivalCalendarDay,.festivalCalendarBlank { min-height:43px; }
-.festivalCalendarDay { padding:5px; font-size:11px; }
-.festivalCalendarLegend { margin-top:8px; gap:10px; font-size:9px; }
-.festivalQuickUpcoming { padding:12px 10px; }
-.festivalQuickHeading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 0 8px; }
-.festivalQuickHeading h2 { margin:0; color:#1b2b48; font:700 14px 'Playfair Display',serif; }
-.festivalQuickHeading button { display:flex; align-items:center; gap:4px; flex:0 0 auto; border:0; background:none; color:#e94d2e; font-size:10px; }
-.festivalQuickList { display:grid; gap:6px; }
-.festivalQuickCard { min-width:0; display:flex; align-items:center; gap:8px; padding:5px; border:1px solid #f3e7dc; border-radius:10px; background:#fff; text-align:left; transition:transform .16s ease,border-color .16s ease; }
-.festivalQuickCard:hover { transform:translateY(-1px); border-color:#f2b77b; }
-.festivalQuickCard>img { width:60px; height:49px; flex:0 0 60px; border-radius:7px; object-fit:cover; }
-.festivalQuickInfo { min-width:0; flex:1; display:grid; gap:2px; }
-.festivalQuickInfo strong { overflow:hidden; color:#20334f; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
-.festivalQuickInfo small { display:flex; align-items:center; gap:4px; overflow:hidden; color:#78859b; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
-.festivalQuickInfo small svg { flex:0 0 auto; }
-.festivalQuickCard>svg { flex:0 0 auto; color:#687b9b; }
-.festivalDatePanel { position:relative; min-height:300px; padding:13px; }
-.festivalDatePanel::before { position:absolute; z-index:0; top:80px; right:0; left:0; height:115px; content:""; background:linear-gradient(180deg,#fff0d2aa,#ffffff00),url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=75') center 46%/cover; opacity:.72; clip-path:polygon(0 45%,8% 43%,13% 30%,20% 38%,29% 34%,37% 48%,47% 25%,58% 38%,64% 31%,72% 48%,81% 35%,88% 44%,100% 31%,100% 100%,0 100%); }
-.festivalDatePanelHeading,.festivalDatePanel>.festivalResultList,.festivalDatePanel>.festivalEmpty,.festivalDatePanel>.festivalLoading,.festivalDatePanel>.festivalError { position:relative; z-index:1; }
-.festivalDatePanelHeading { padding:0 0 8px; border:0; }
-.festivalDatePanelHeading h2 { color:#203452; font:700 18px 'Playfair Display',serif; }
-.festivalDatePanelHeading .festivalEyebrow { color:#ef5933; font-size:10px; }
-.festivalDatePanel .festivalResultList { max-height:150px; margin-top:100px; padding:0; overflow:auto; }
-.festivalDatePanel .festivalEmpty { min-height:160px; align-content:end; padding:100px 8px 12px; color:#687b9b; }
-.festivalDatePanel .festivalEmpty strong { font-size:11px; }
-.festivalDatePanel .festivalEmpty span { font-size:10px; }
-.festivalMonthFestivals,.festivalStatsSection,.festivalUpcomingSection { margin-top:25px; }
-.festivalMonthFestivals { display:none; }
-.festivalStatsSection { display:none; }
-.festivalUpcomingSection { display:none; }
-.festivalTodayList button { font-size:11px; }
-@media(max-width:1000px) { .festivalCalendarMain { padding-right:4vw; padding-left:4vw; }.festivalCalendarLayout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.festivalDatePanel { grid-column:1/-1; min-height:210px; }.festivalDatePanel::before { top:65px; }.festivalDatePanel .festivalResultList { margin-top:95px; }.festivalFilters { grid-template-columns:repeat(3,minmax(0,1fr)); }.festivalSearch { grid-column:span 2; } }
-@media(max-width:650px) { .festivalCalendarMain { padding:0 12px 32px; }.festivalPageHeading { min-height:130px; padding:12px 14px; }.festivalPageHeading h1 { font-size:27px; }.festivalPageHeading p { max-width:300px; line-height:1.35; }.festivalHeroLandmarks { padding:0 10px; opacity:.38; }.festivalHeroLandmarks span { font-size:27px; }.festivalHeroLandmarks span:nth-child(2),.festivalHeroLandmarks span:nth-child(3) { font-size:24px; }.festivalToday { align-items:flex-start; margin-bottom:10px; padding:8px 10px; }.festivalTodayCopy>span { font-size:11px; }.festivalTodayCopy p { font-size:10px; }.festivalFilters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }.festivalSearch { grid-column:1/-1; }.festivalFilters label:not(.festivalSearch) { min-height:43px; }.festivalFavoritesFilter { grid-column:1/-1; justify-content:center; }.festivalTagFilters { gap:6px; padding:10px 0 12px; }.festivalTagFilters>span { flex-basis:100%; }.festivalTagFilters button { padding:5px 8px; font-size:9px; }.festivalTagFilters .festivalClearFilters { margin-left:0; }.festivalCalendarLayout { grid-template-columns:1fr; gap:9px; }.festivalCalendarPanel { padding:10px; }.festivalCalendarToolbar { align-items:center; }.festivalMonthLabel h2 { font-size:21px; }.festivalMonthControls { width:auto; }.festivalMonthControls .festivalTodayButton { margin:0; padding:0 8px; font-size:11px; }.festivalCalendarDay,.festivalCalendarBlank { min-height:43px; }.festivalQuickUpcoming { padding:11px; }.festivalQuickCard>img { width:58px; flex-basis:58px; }.festivalDatePanel { grid-column:auto; min-height:230px; }.festivalDatePanel .festivalResultList { grid-template-columns:1fr; margin-top:96px; }.festivalDatePanel .festivalEmpty { min-height:165px; }.festivalCalendarLegend { font-size:8px; } }
-.festivalCultureFooter { width:100vw; min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:20px; margin:10px 0 0 calc(50% - 50vw); padding:6px max(7.1vw,20px); border-top:1px solid #f5d5ae; background:linear-gradient(100deg,#fff1dc,#ffe4cf 53%,#fff6e9); }
-.festivalCultureFact { display:flex; align-items:center; gap:10px; min-width:0; }
-.festivalCultureFact>span { font-size:23px; }
-.festivalCultureFact strong { color:#743d27; font-family:'Playfair Display',serif; font-size:13px; }
-.festivalCultureFact p { margin:0; color:#7b6f69; font-size:10px; }
-.festivalFooterPhotos { display:flex; gap:7px; }
-.festivalFooterPhotos button { width:82px; height:46px; overflow:hidden; padding:0; border:0; border-radius:7px; background:#f4dfce; }
-.festivalFooterPhotos img { width:100%; height:100%; object-fit:cover; transition:transform .2s ease; }
-.festivalFooterPhotos button:hover img { transform:scale(1.06); }
-@media(max-width:650px) { .festivalCultureFooter { align-items:flex-start; flex-direction:column; gap:8px; padding:9px 14px; }.festivalCultureFact p { max-width:300px; }.festivalFooterPhotos { width:100%; }.festivalFooterPhotos button { flex:1; height:52px; } }
-/* Use the available viewport, then flow into a readable month-by-month catalogue. */
-.festivalCalendarMain { padding-right:clamp(18px,4vw,68px); padding-left:clamp(18px,4vw,68px); }
-.festivalToday,.festivalFilters,.festivalTagFilters,.festivalCalendarLayout,.festivalStatsSection,.festivalUpcomingSection,.festivalMonthFestivals,.festivalYearOverview { width:min(100%,1660px); }
-.festivalCalendarLayout { grid-template-columns:minmax(0,1.08fr) minmax(300px,.82fr) minmax(300px,.88fr); gap:14px; }
-.festivalYearOverview { margin:30px auto 0; }
-.festivalYearHeading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:17px; padding-bottom:13px; border-bottom:1px solid var(--fc-line); }
-.festivalYearHeading h2 { margin:3px 0 4px; color:#1c3152; font:700 clamp(23px,2vw,31px)/1.2 'Playfair Display',serif; }
-.festivalYearHeading p { max-width:720px; margin:0; color:var(--fc-muted); font-size:13px; }
-.festivalYearCount { flex:0 0 auto; padding:6px 11px; border:1px solid #f3d7bd; border-radius:99px; background:#fff; color:#b64a32; font-size:12px; font-weight:700; }
-.festivalYearMonths { display:grid; gap:20px; }
-.festivalYearMonth { min-width:0; }
-.festivalYearMonth>h3 { display:flex; align-items:center; gap:8px; margin:0 0 10px; color:#243956; font:700 19px 'Playfair Display',serif; }
-.festivalYearMonth>h3 span { display:grid; place-items:center; min-width:22px; height:22px; padding:0 5px; border-radius:50px; background:#fff0dc; color:#bb5639; font:700 11px 'DM Sans',sans-serif; }
-.festivalYearCards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.festivalYearCard { min-width:0; overflow:hidden; border:1px solid var(--fc-line); border-radius:12px; background:var(--fc-surface); box-shadow:0 5px 16px #51321b0b; transition:transform .18s ease,box-shadow .18s ease; }
-.festivalYearCard:hover { transform:translateY(-3px); box-shadow:0 10px 22px #51321b18; }
-.festivalYearImageButton { display:block; width:100%; height:clamp(120px,13vw,190px); overflow:hidden; padding:0; border:0; background:var(--fc-soft); }
-.festivalYearImageButton img { width:100%; height:100%; object-fit:cover; transition:transform .3s ease; }
-.festivalYearCard:hover .festivalYearImageButton img { transform:scale(1.045); }
-.festivalYearCardBody { padding:12px 13px 13px; }
-.festivalYearDate { color:#c55b3c; font-size:10px; font-weight:700; }
-.festivalYearCardBody h4 { margin:4px 0 2px; color:var(--fc-ink); font:700 16px/1.3 'Playfair Display',serif; }
-.festivalYearCardBody p { overflow:hidden; margin:0 0 10px; color:var(--fc-muted); font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
-.festivalKnowMore { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 0 0; border:0; border-top:1px solid var(--fc-line); background:transparent; color:#d44f30; font-size:12px; font-weight:700; }
-.festivalKnowMore svg { transition:transform .16s ease; }
-.festivalKnowMore:hover svg { transform:translateX(4px); }
-.theme-dark .festivalYearHeading h2,.theme-dark .festivalYearMonth>h3 { color:var(--fc-ink); }
-.theme-dark .festivalYearCount { border-color:var(--fc-line); background:var(--fc-surface); color:var(--fc-accent); }
-@media(max-width:1100px) { .festivalCalendarLayout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.festivalDatePanel { grid-column:1/-1; }.festivalYearCards { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:700px) { .festivalCalendarMain { padding-right:12px; padding-left:12px; }.festivalCalendarLayout { grid-template-columns:1fr; }.festivalDatePanel { grid-column:auto; }.festivalYearOverview { margin-top:22px; }.festivalYearHeading { align-items:flex-start; flex-direction:column; gap:8px; }.festivalYearHeading p { font-size:12px; }.festivalYearMonths { gap:16px; }.festivalYearMonth>h3 { font-size:17px; }.festivalYearCards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.festivalYearImageButton { height:clamp(105px,36vw,170px); }.festivalYearCardBody { padding:9px; }.festivalYearCardBody h4 { font-size:14px; }.festivalYearCardBody p { font-size:10px; }.festivalKnowMore { font-size:11px; } }
-@media(max-width:390px) { .festivalYearCards { grid-template-columns:1fr; }.festivalYearImageButton { height:190px; } }
-/* Animated festival tiles with a soft box shadow. */
-.festivalYearCard { position:relative; animation:festivalCardEnter .48s cubic-bezier(.2,.75,.25,1) both; box-shadow:0 5px 16px rgba(53,40,26,.10); transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease; }
-.festivalYearCard:nth-child(4n + 2) { animation-delay:55ms; }
-.festivalYearCard:nth-child(4n + 3) { animation-delay:110ms; }
-.festivalYearCard:nth-child(4n + 4) { animation-delay:165ms; }
-.festivalYearCard:hover,.festivalYearCard:focus-within { z-index:1; transform:translateY(-5px) scale(1.012); border-color:#efb27c; box-shadow:0 15px 30px rgba(105,60,30,.20); }
-.festivalYearCard:active { transform:translateY(-1px) scale(.99); }
-@keyframes festivalCardEnter { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
-@media(prefers-reduced-motion:reduce) { .festivalYearCard { animation:none; transition:none; } .festivalYearCard:hover,.festivalYearCard:focus-within,.festivalYearCard:active { transform:none; } }
-/* Keep the festival-card shadow alive even when the pointer is elsewhere. */
-.festivalYearCard { animation:festivalCardEnter .48s ease both,festivalCardShadow 3.2s ease-in-out .5s infinite; box-shadow:0 6px 18px rgba(53,40,26,.13); }
-@keyframes festivalCardEnter { from { opacity:0; } to { opacity:1; } }
-@keyframes festivalCardShadow { 0%,100% { box-shadow:0 6px 18px rgba(53,40,26,.12); } 50% { box-shadow:0 9px 23px rgba(105,60,30,.2); } }
-@media(prefers-reduced-motion:reduce) { .festivalYearCard { animation:none; box-shadow:0 6px 18px rgba(53,40,26,.15); } }
-/* Stronger always-visible card edge and shadow. */
-.festivalYearCard { border:2px solid #e7c4a0; box-shadow:0 8px 22px rgba(81,48,24,.2); }
-@keyframes festivalCardShadow { 0%,100% { box-shadow:0 8px 22px rgba(81,48,24,.18); } 50% { box-shadow:0 12px 30px rgba(105,60,30,.28); } }
-.festivalYearCard:hover,.festivalYearCard:focus-within { border-color:#e68c54; box-shadow:0 16px 34px rgba(105,60,30,.3); }
-.theme-dark .festivalYearCard { border-color:#69513f; box-shadow:0 8px 22px rgba(0,0,0,.34); }
-/* Editorial month rows and image-led festival cards. */
-.festivalYearMonths { gap:23px; }
-.festivalYearMonth { position:relative; padding:15px 16px 17px; border:1px solid #f3dfc7; border-radius:16px; background:linear-gradient(180deg,#fffaf1,#fff7e9); box-shadow:0 8px 24px rgba(123,76,32,.09); }
-.festivalYearMonthHeading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 1px 11px; }
-.festivalYearMonthHeading>div:first-child { min-width:0; }
-.festivalYearMonthHeading h3 { display:flex; align-items:center; gap:8px; margin:0; color:#183452; font:700 25px/1.1 'Playfair Display',serif; }
-.festivalYearMonthHeading h3 span { display:grid; place-items:center; width:21px; height:21px; border-radius:50%; background:#ffd19a; color:#d85e2d; font:700 12px 'DM Sans',sans-serif; }
-.festivalYearMonthHeading p { margin:2px 0 0; color:#6e8196; font-size:11px; }
-.festivalYearMonthHeading>div:first-child::after { display:inline-block; width:145px; height:9px; margin-left:12px; vertical-align:middle; content:""; background:linear-gradient(90deg,#f3a560,#f6d5aa 22%,transparent 23%,transparent 27%,#f3a560 28%,transparent 31%,#f3a560 32%,transparent 35%); clip-path:polygon(0 50%,10% 50%,14% 15%,19% 50%,24% 25%,29% 50%,100% 50%,100% 65%,29% 65%,24% 90%,19% 65%,14% 90%,10% 65%,0 65%); }
-.festivalMonthBrowse { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
-.festivalMonthBrowse button { display:grid; place-items:center; width:35px; height:35px; border:1px solid #f5d8bd; border-radius:50%; background:#fffdfa; color:#b64b2d; box-shadow:0 3px 8px rgba(100,62,37,.1); transition:transform .16s ease,box-shadow .16s ease; }
-.festivalMonthBrowse button:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(100,62,37,.18); }
-.festivalMonthBrowse .festivalMonthViewAll { display:flex; width:auto; height:31px; gap:5px; padding:0 13px; border-radius:99px; background:#fff0e4; color:#d74a26; font-size:10px; font-weight:700; }
-.festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:#e9b17f transparent; }
-.festivalYearCard { min-width:0; scroll-snap-align:start; overflow:hidden; border:1px solid #f1e2d2; border-radius:12px; background:#fff; box-shadow:0 8px 22px rgba(81,48,24,.18); }
-.festivalYearImageButton { position:relative; height:clamp(110px,10vw,150px); }
-.festivalYearImageButton::after { position:absolute; inset:35% 0 0; content:""; background:linear-gradient(transparent,rgba(29,31,38,.26)); pointer-events:none; }
-.festivalYearImageButton img { display:block; }
-.festivalImageDate { position:absolute; z-index:1; left:10px; bottom:-1px; display:flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px 8px 0 0; background:#fff; color:#df4e2b; font-size:9px; font-weight:700; }
-.festivalYearCardBody { position:relative; min-height:116px; padding:11px 13px 10px; }
-.festivalYearCardBody::after { position:absolute; right:14px; bottom:31px; color:#f1bd86; content:"❋"; font-size:56px; line-height:1; opacity:.32; pointer-events:none; }
-.festivalYearCardBody h4 { position:relative; z-index:1; margin:0 0 5px; color:#1e3654; font:700 16px/1.2 'Playfair Display',serif; }
-.festivalCardBadges { position:relative; z-index:1; display:flex; gap:5px; margin-bottom:7px; }
-.festivalBadge { padding:3px 9px; border-radius:99px; background:#e5efff; color:#2767b7; font-size:9px; line-height:1.2; }
-.festivalBadge-religious { background:#ffe0eb; color:#c52d65; }
-.festivalBadge-cultural,.festivalBadge-folk { background:#eee5ff; color:#6b42bd; }
-.festivalBadge-national { background:#dfedff; color:#2767b7; }
-.festivalBadge-harvest { background:#e5f2d9; color:#527f2e; }
-.festivalYearCardBody .festivalYearRegion { position:relative; z-index:1; display:flex; align-items:center; gap:4px; margin:0 0 8px; color:#677c91; font-size:10px; }
-.festivalYearCardBody .festivalYearRegion svg { flex:0 0 auto; color:#e7472e; }
-.festivalKnowMore { position:relative; z-index:1; display:inline-flex; justify-content:center; width:auto; gap:10px; padding:5px 11px; border:1px solid #ffb28e; border-radius:99px; background:#fff4eb; color:#df4e2b; font-size:10px; }
-.festivalKnowMore:hover { background:#ffe9da; }
-.festivalYearCard { animation:festivalCardEnter .48s ease both,festivalCardShadow 3.2s ease-in-out .5s infinite; }
-.festivalYearCard:hover,.festivalYearCard:focus-within { border-color:#eea56f; transform:translateY(-4px); box-shadow:0 16px 34px rgba(105,60,30,.3); }
-@media(max-width:700px) { .festivalYearMonth { padding:12px 10px; }.festivalYearMonthHeading { align-items:flex-start; }.festivalYearMonthHeading h3 { font-size:21px; }.festivalYearMonthHeading>div:first-child::after { display:none; }.festivalMonthBrowse { gap:4px; }.festivalMonthBrowse button { width:30px; height:30px; }.festivalMonthBrowse .festivalMonthViewAll { height:28px; padding:0 9px; }.festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(235px,82%)); grid-auto-flow:column; grid-auto-columns:82%; grid-template-rows:1fr; }.festivalYearImageButton { height:145px; }.festivalYearCardBody { min-height:112px; } }
-@media(max-width:380px) { .festivalMonthBrowse { gap:3px; }.festivalMonthBrowse button { width:27px; height:27px; }.festivalMonthBrowse .festivalMonthViewAll { font-size:9px; padding:0 7px; }.festivalYearCards { grid-auto-columns:92%; grid-template-columns:repeat(auto-fit,minmax(230px,92%)); } }
-@media(prefers-reduced-motion:reduce) { .festivalYearCard { animation:none; box-shadow:0 8px 22px rgba(81,48,24,.18); transition:none; }.festivalYearCard:hover,.festivalYearCard:focus-within { transform:none; }.festivalYearCards { scroll-behavior:auto; } }
-/* Match the reference festival-card proportions: compact image and detail box. */
-.festivalYearMonth { width:min(100%,1200px); margin-right:auto; margin-left:auto; }
-.festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:14px; }
-.festivalYearImageButton { height:112px; }
-.festivalYearCardBody { min-height:116px; padding:10px 12px 9px; }
-.festivalYearCardBody h4 { font-size:15px; }
-.festivalYearCardBody .festivalYearRegion { margin-bottom:7px; }
-@media(max-width:700px) { .festivalYearMonth { width:100%; }.festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(235px,82%)); grid-auto-flow:column; grid-auto-columns:82%; grid-template-rows:1fr; }.festivalYearImageButton { height:132px; } }
-/* Keep cards at a consistent width when a month has only one or two entries. */
-.festivalYearCards { grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr)); justify-content:start; }
-.festivalYearCard { width:100%; max-width:100%; }
-.festivalMonthBrowse button:disabled { cursor:not-allowed; opacity:.4; box-shadow:none; transform:none; }
-.festivalYearCards { overflow-x:hidden; }
-@media(max-width:700px) { .festivalYearCards { grid-template-columns:repeat(auto-fit,minmax(235px,82%)); grid-auto-flow:column; grid-auto-columns:82%; } }
-@media(max-width:700px) { .festivalYearCards:not(.is-expanded) { overflow-x:auto; }.festivalYearCards.is-expanded { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; } }
-@media(max-width:380px) { .festivalYearCards.is-expanded { grid-template-columns:1fr; } }
-
-
-/* Soft light-blue and pink theme for the India Festival Calendar. */
-.festivalCalendarPage:not(.theme-dark) {
-  --fc-bg:#edf6ff;
-  --fc-surface:#ffffff;
-  --fc-ink:#263653;
-  --fc-muted:#71819c;
-  --fc-line:#dce8f7;
-  --fc-accent:#c64f91;
-  --fc-soft:#fceaf4;
-  background:linear-gradient(135deg,#eaf5ff 0%,#f5efff 48%,#ffeaf3 100%);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarNav {
-  background:linear-gradient(100deg,#e4f2ff,#fbeaf5);
-  border-color:#e5dff2;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalPageHeading {
-  padding:22px 16px;
-  border:1px solid #e4e8fb;
-  border-radius:20px;
-  background:linear-gradient(110deg,#e2f1ff 0%,#f0eaff 52%,#ffe8f2 100%);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalToday {
-  border-color:#e8cce4;
-  background:linear-gradient(110deg,#e1f1ff,#f2eaff 52%,#ffe6f1);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters,
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarPanel,
-.festivalCalendarPage:not(.theme-dark) .festivalDatePanel,
-.festivalCalendarPage:not(.theme-dark) .festivalStatsGrid,
-.festivalCalendarPage:not(.theme-dark) .festivalUpcomingCard {
-  border-color:#dce6f5;
-  background:linear-gradient(145deg,#ffffff,#f8faff);
-  box-shadow:0 7px 22px rgba(93,111,157,.08);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalYearMonth {
-  border-color:#e5d8f0;
-  background:linear-gradient(115deg,#eaf5ff 0%,#f4efff 52%,#fff0f6 100%);
-  box-shadow:0 8px 24px rgba(119,105,164,.10);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalYearCard {
-  border-color:#e5d9f1;
-  background:linear-gradient(155deg,#ffffff,#f7faff 65%,#fff5fa);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay:hover {
-  border-color:#d7c4ed;
-  background:linear-gradient(135deg,#e7f4ff,#fceaf4);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalCalendarDay.is-selected {
-  color:#8c3e78;
-  border-color:#d99ac5;
-  background:linear-gradient(135deg,#e4f2ff,#fbe5f1);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button.is-active,
-.festivalCalendarPage:not(.theme-dark) .festivalKnowMore {
-  border-color:#c65b9b;
-  background:linear-gradient(100deg,#77b8ed,#d875ad);
-  color:#fff;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalCultureFooter {
-  border-color:#d9dff2;
-  background:linear-gradient(100deg,#e4f3ff,#f2eaff 52%,#ffe8f2);
-}
-@media(prefers-reduced-motion:reduce) {
-  .festivalCalendarPage:not(.theme-dark) * { scroll-behavior:auto; }
-}
-
-
-/* Distinct, colourful filter controls */
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch) {
-  border:1.5px solid #c9dff7;
-  border-radius:12px;
-  padding:7px 10px 6px 30px;
-  box-shadow:0 4px 12px rgba(92,125,180,.08);
-  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(2) {
-  border-color:#8fc5f2;
-  background:linear-gradient(145deg,#e9f5ff,#dceeff);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(3) {
-  border-color:#e6a9cf;
-  background:linear-gradient(145deg,#fff0f7,#fce2f0);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(4) {
-  border-color:#b9aceb;
-  background:linear-gradient(145deg,#f4f0ff,#eae5ff);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(5) {
-  border-color:#9ed8cc;
-  background:linear-gradient(145deg,#eafff8,#ddf5ee);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(2)::before { color:#368bd0; }
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(3)::before { color:#cf5b9d; }
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(4)::before { color:#8067c9; }
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:nth-of-type(5)::before { color:#319985; }
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch):focus-within,
-.festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch):hover {
-  transform:translateY(-2px);
-  box-shadow:0 7px 16px rgba(92,125,180,.14);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters select {
-  width:100%;
-  min-width:0;
-  height:26px;
-  padding:2px 22px 2px 4px;
-  border:1px solid rgba(118,143,184,.35);
-  border-radius:7px;
-  background-color:rgba(255,255,255,.82);
-  color:#263653;
-  font-weight:700;
-  cursor:pointer;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters select option {
-  background:#fff;
-  color:#263653;
-  padding:8px;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFilters select:focus {
-  outline:2px solid #9bc9ef;
-  outline-offset:1px;
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter {
-  border:1.5px solid #e5a4cb;
-  border-radius:12px;
-  background:linear-gradient(130deg,#fff0f7,#f4eaff);
-  color:#a74683;
-  box-shadow:0 4px 12px rgba(181,91,151,.10);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalFavoritesFilter.is-active {
-  border-color:#c34d91;
-  background:linear-gradient(120deg,#d66aa7,#9b83dc);
-  color:#fff;
-}
-.festivalCardTopline { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.festivalCardLike {
-  display:grid;
-  place-items:center;
-  flex:0 0 34px;
-  width:34px;
-  height:34px;
-  margin:-5px -4px 0 0;
-  border:1.5px solid #d9c9ed;
-  border-radius:50%;
-  background:linear-gradient(135deg,#edf6ff,#fff0f7);
-  color:#9b70b8;
-  cursor:pointer;
-  transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
-}
-.festivalCardLike:hover { transform:scale(1.1); box-shadow:0 4px 12px rgba(190,83,145,.18); }
-.festivalCardLike.is-liked {
-  border-color:#d95c9f;
-  background:linear-gradient(135deg,#f5a0c9,#d77bd0);
-  color:#fff;
-  box-shadow:0 3px 10px rgba(204,83,151,.22);
-}
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(1) { border-color:#9ac9ed; background:#edf7ff; color:#397eae; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(2) { border-color:#e6a4c9; background:#fff0f7; color:#b34f88; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(3) { border-color:#9fd7c7; background:#edfbf6; color:#398c78; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(4) { border-color:#c3b5ed; background:#f4f0ff; color:#7863b4; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(5) { border-color:#edc28b; background:#fff7e9; color:#b17a32; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(6) { border-color:#e7a9b8; background:#fff0f2; color:#b75e77; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button:nth-of-type(7) { border-color:#a9c7e8; background:#eef5ff; color:#587db0; }
-.festivalCalendarPage:not(.theme-dark) .festivalTagFilters button.is-active {
-  border-color:#b65c9d;
-  background:linear-gradient(110deg,#77b8ed,#d875ad);
-  color:#fff;
-}
-@media(max-width:650px) {
-  .festivalCalendarPage:not(.theme-dark) .festivalFilters label:not(.festivalSearch) { padding-left:27px; }
-  .festivalCalendarPage:not(.theme-dark) .festivalFilters select { font-size:10px; }
-}
-
-/* Custom dropdown option menu styling */
-.festivalFilters .festivalDropdown{position:relative;z-index:5;min-width:0;min-height:43px;padding:6px 9px 5px;border:1.5px solid #8fc5f2;border-radius:12px;background:linear-gradient(145deg,#e9f5ff,#dceeff);box-shadow:0 4px 12px #5c7db414}
-.festivalFilters .festivalDropdown-pink{border-color:#e6a9cf;background:linear-gradient(145deg,#fff0f7,#fce2f0)}
-.festivalFilters .festivalDropdown-purple{border-color:#b9aceb;background:linear-gradient(145deg,#f4f0ff,#eae5ff)}
-.festivalFilters .festivalDropdown-green{border-color:#9ed8cc;background:linear-gradient(145deg,#eafff8,#ddf5ee)}
-.festivalDropdownLabel{display:block;margin-bottom:3px;color:#71819c;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:.04em}
-.festivalDropdownTrigger{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;min-height:24px;padding:2px 7px;border:1px solid #aabbd055;border-radius:7px;background:#ffffffdf;color:#263653;font-size:11px;font-weight:750;text-align:left;cursor:pointer}
-.festivalDropdownTrigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.festivalDropdownTrigger svg{flex:0 0 auto;transition:transform .18s}
-.festivalDropdown.is-open{z-index:30}.festivalDropdown.is-open .festivalDropdownTrigger svg{transform:rotate(180deg)}
-.festivalDropdownMenu{position:absolute;top:calc(100% + 8px);left:0;width:max(100%,210px);max-height:270px;overflow-y:auto;padding:7px;border:1.5px solid #c8d9f0;border-radius:13px;background:linear-gradient(145deg,#fafdff,#fff7fc);box-shadow:0 14px 32px #35457033;z-index:100;overscroll-behavior:contain}
-.festivalDropdownOption{display:flex;align-items:center;gap:9px;width:100%;min-height:35px;margin:3px 0;padding:7px 9px;border:1px solid #dce8f7;border-radius:8px;background:#f1f8ff;color:#344765;font-size:11px;font-weight:650;text-align:left;cursor:pointer;transition:transform .14s,box-shadow .14s}
-.festivalDropdownOption:nth-child(6n + 2){border-color:#f0c4dc;background:#fff0f7;color:#a34478}
-.festivalDropdownOption:nth-child(6n + 3){border-color:#d3c8f1;background:#f4f0ff;color:#705da9}
-.festivalDropdownOption:nth-child(6n + 4){border-color:#bce4d8;background:#edfbf6;color:#347f70}
-.festivalDropdownOption:nth-child(6n + 5){border-color:#f0d5a9;background:#fff8eb;color:#986d2c}
-.festivalDropdownOption:nth-child(6n + 6){border-color:#c8d9f0;background:#eff5ff;color:#4e6e9c}
-.festivalDropdownOption:hover{transform:translateX(2px);border-color:#9b9be0;box-shadow:0 3px 9px #696fad22}
-.festivalDropdownOption.is-selected{border-color:#c65b9b;background:linear-gradient(100deg,#dff0ff,#fbe5f2);color:#913d78;font-weight:850}
-.festivalDropdownOption>svg{margin-left:auto}
-.festivalDropdownOptionDot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#70aee0}
-.festivalDropdownOption:nth-child(6n + 2) .festivalDropdownOptionDot{background:#d875ad}
-.festivalDropdownOption:nth-child(6n + 3) .festivalDropdownOptionDot{background:#927bd4}
-.festivalDropdownOption:nth-child(6n + 4) .festivalDropdownOptionDot{background:#58ae96}
-.festivalDropdownOption:nth-child(6n + 5) .festivalDropdownOptionDot{background:#d9a34d}
-.festivalDropdownOption:nth-child(6n + 6) .festivalDropdownOptionDot{background:#6f94ca}
-@media(max-width:1000px){.festivalFilters .festivalDropdown{min-width:0}.festivalDropdownMenu{width:max(100%,190px)}}
-@media(max-width:650px){.festivalFilters .festivalDropdown{min-height:43px;padding:6px 7px 5px}.festivalDropdownMenu{width:max(100%,180px);max-height:230px}.festivalDropdownOption{min-height:34px;font-size:10px}}
-
-
-/* Single navigation control for leaving the Festival Calendar section */
-.festivalBackButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 18px;
-  padding: 10px 17px;
-  border: 1px solid rgba(59, 130, 246, 0.28);
-  border-radius: 999px;
-  background: linear-gradient(110deg, #e0f2fe, #fce7f3);
-  color: #24476d;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 5px 16px rgba(79, 112, 160, 0.10);
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-.festivalBackButton:hover {
-  transform: translateX(-3px);
-  box-shadow: 0 8px 20px rgba(79, 112, 160, 0.16);
-}
-.festivalBackButton:focus-visible {
-  outline: 3px solid rgba(59, 130, 246, 0.35);
-  outline-offset: 3px;
-}
-
-
-/* Full-screen state-wise annual festival results */
-.stateFestivalOverlay {
-  position: fixed; inset: 0; z-index: 1200;
-  display: flex; align-items: stretch; justify-content: center;
-  padding: 0; background: rgba(13, 25, 48, .68);
-  backdrop-filter: blur(8px);
-}
-.stateFestivalPopup {
-  display: flex; flex-direction: column; width: 100%; height: 100%;
-  overflow: hidden; color: #20324d;
-  background: linear-gradient(145deg, #eff8ff 0%, #fff3f8 52%, #f5f1ff 100%);
-}
-.stateFestivalHeader {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding: 25px clamp(18px, 4vw, 54px) 20px;
-  border-bottom: 1px solid #d9e4f3; background: rgba(255,255,255,.82);
-}
-.stateFestivalHeader h2 { margin: 5px 0; color: #203653; font-size: clamp(25px, 4vw, 38px); }
-.stateFestivalHeader p { margin: 0; color: #71809a; }
-.stateFestivalClose {
-  display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
-  border: 1px solid #d6dfec; border-radius: 50%; background: #fff; color: #334967; cursor: pointer;
-}
-.stateFestivalStats {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  padding: 18px clamp(18px, 4vw, 54px);
-}
-.stateFestivalStats > div {
-  display: flex; flex-direction: column; gap: 3px; padding: 13px 16px;
-  border: 1px solid #dbe6f4; border-radius: 15px; background: rgba(255,255,255,.8);
-}
-.stateFestivalStats strong { color: #397db8; font-size: 25px; }
-.stateFestivalStats span { color: #6c7b94; font-size: 12px; font-weight: 650; }
-.stateFestivalBody { flex: 1; overflow-y: auto; padding: 4px clamp(18px, 4vw, 54px) 38px; }
-.stateFestivalMonth { margin: 0 0 25px; }
-.stateFestivalMonthTitle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.stateFestivalMonthTitle h3 { margin: 0; color: #304967; font-size: 21px; }
-.stateFestivalMonthTitle span { color: #8290a5; font-size: 12px; }
-.stateFestivalCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 13px; }
-.stateFestivalCard {
-  display: grid; grid-template-columns: 112px minmax(0,1fr); min-height: 145px; overflow: hidden;
-  border: 1px solid #dce5f1; border-radius: 16px; background: rgba(255,255,255,.9);
-  box-shadow: 0 7px 20px rgba(72, 98, 140, .07);
-}
-.stateFestivalCardImage img { width: 100%; height: 100%; min-height: 145px; object-fit: cover; }
-.stateFestivalCardInfo { min-width: 0; padding: 12px 13px; }
-.stateFestivalCardMeta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.stateFestivalCardMeta span { padding: 4px 8px; border-radius: 99px; background: #e5f6ed; color: #25835b; font-size: 10px; font-weight: 800; }
-.stateFestivalCardMeta span.is-past { background: #f0eaff; color: #7960ad; }
-.stateFestivalCardMeta small { color: #8490a3; font-size: 10px; }
-.stateFestivalCardInfo h4 { margin: 8px 0 4px; color: #293d59; font-size: 15px; }
-.stateFestivalCardInfo p { display: -webkit-box; overflow: hidden; margin: 0 0 8px; color: #738198; font-size: 11px; line-height: 1.45; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.stateFestivalCardInfo button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: #397fba; font-size: 11px; font-weight: 800; cursor: pointer; }
-.stateFestivalNoResults { display: grid; justify-items: center; gap: 8px; padding: 65px 20px; color: #7e8da5; text-align: center; }
-.stateFestivalNoResults h3 { margin: 5px 0 0; color: #304967; }
-.stateFestivalNoResults p { margin: 0; }
-@media(max-width: 600px) {
-  .stateFestivalHeader { padding: 18px 16px 14px; }
-  .stateFestivalStats { gap: 7px; padding: 12px 14px; }
-  .stateFestivalStats > div { padding: 10px 8px; }
-  .stateFestivalStats strong { font-size: 21px; }
-  .stateFestivalStats span { font-size: 10px; }
-  .stateFestivalBody { padding: 4px 14px 25px; }
-  .stateFestivalCard { grid-template-columns: 88px minmax(0,1fr); }
-  .stateFestivalCardInfo { padding: 10px; }
-}
-
-.stateFestivalHeaderActions { display:flex; align-items:center; gap:12px; }
-.stateFestivalYearPicker { display:flex; align-items:center; gap:8px; color:#71809a; font-size:12px; font-weight:750; }
-.stateFestivalYearPicker select { padding:9px 12px; border:1px solid #cddbeb; border-radius:10px; background:#fff; color:#304967; font:inherit; font-weight:750; }
-@media(max-width:600px) {
-  .stateFestivalHeaderActions { gap:7px; }
-  .stateFestivalYearPicker { flex-direction:column; align-items:flex-start; gap:3px; font-size:10px; }
-  .stateFestivalYearPicker select { padding:7px 8px; }
-}
-
-
-/* Festival-specific Commons photo placeholders and image sizing */
-.festivalImagePlaceholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-height: 115px;
-  padding: 14px;
-  color: var(--fc-muted, #718096);
-  background: linear-gradient(135deg, #e9f2ff, #fce8f1);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-}
-.festivalCardImage .festivalImagePlaceholder { position: absolute; inset: 0; }
-.festivalYearImageButton .festivalImagePlaceholder { min-height: 100%; }
-.stateFestivalCardImage .festivalImagePlaceholder { min-height: 145px; }
-.festivalQuickCard .festivalImagePlaceholder { flex: 0 0 64px; width: 64px; height: 64px; min-height: 64px; border-radius: 9px; font-size: 9px; }
-.festivalModalHero .festivalImagePlaceholder { min-height: 230px; }
+.festivalCalendarPage.theme-dark {--fc-bg:#0a1324;--fc-surface:#111e32;--fc-ink:#f4eee4;--fc-muted:#acb9cb;--fc-line:#344156;--fc-gold:#f0c575;--fc-soft:#1c2b41;--fc-accent:#d2a45d;--fc-navy:#0c172c;--fc-shadow:0 8px 28px #0003;--fc-green:#8cd5ad;color-scheme:dark}
+.festivalCalendarPage *{box-sizing:border-box}
+.festivalCalendarPage button,.festivalCalendarPage input,.festivalCalendarPage select{font:inherit}
+.festivalCalendarPage button{cursor:pointer}
+.festivalCalendarPage button:disabled{cursor:not-allowed;opacity:.55}
+.festivalCalendarPage button:focus-visible,.festivalCalendarPage input:focus-visible,.festivalCalendarPage select:focus-visible,.festivalCalendarPage a:focus-visible{outline:2px solid var(--fc-accent);outline-offset:2px}
+.festivalCalendarPage h1,.festivalCalendarPage h2,.festivalCalendarPage h3,.festivalCalendarPage h4,.festivalCalendarPage p{margin:0}
+.festivalCalendarEntryCta {display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:10px 15px;border:0;border-radius:9px;background:#b76532;color:#fff;font-weight:700;cursor:pointer}
+.festivalCalendarEntryCta:hover{background:#96502a}
+.festivalThemeToolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px clamp(16px,4vw,64px);min-height:60px;border-bottom:1px solid #af89464f;background:linear-gradient(120deg,#112039,#182943 72%,#111d31);color:#fff9e8;box-shadow:0 4px 16px #09142526}
+.festivalThemeToolbar button{display:inline-flex;align-items:center;gap:8px;border:1px solid #b9ab8259;color:#fff6e6;background:#ffffff08;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:650;white-space:nowrap}
+.festivalThemeToolbar button:hover{border-color:#f2c76c;color:#f2c76c}
+.festivalThemeToolbar .festivalBrand{border:0;background:none;color:#f2ce84;font:700 clamp(13px,1.7vw,20px) Georgia,serif;letter-spacing:.04em}
+.festivalBrand span{color:#f5d490;font-size:19px}
+.festivalCalendarMain{display:block;width:min(1640px,100%);margin:0 auto;padding:23px clamp(14px,4vw,56px) 45px}
+.festivalPageHeading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:166px;padding:24px 28px;border:1px solid #ae884f66;border-radius:18px;color:#f9f2e7;background:radial-gradient(circle at 80% 10%,#34445e 0,transparent 45%),linear-gradient(112deg,#11213d,#172a43 57%,#0e1c35);overflow:hidden}
+.festivalPageHeading>div:first-child{position:relative;z-index:1}
+.festivalEyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--fc-gold);font-size:10px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.festivalPageHeading .festivalEyebrow{color:#efd19a}
+.festivalPageHeading h1{font:700 clamp(29px,4vw,49px)/1.08 Georgia,'Playfair Display',serif;color:#fff7e5;letter-spacing:-.025em;margin:7px 0 5px}
+.festivalPageHeading h1 em{font-style:normal;color:#eec275}
+.festivalPageHeading p{color:#d2dbea;font-size:13px;max-width:540px}
+.festivalHeroStats{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:13px;font-size:12px;color:#c7d1df}
+.festivalHeroStats strong{font-size:15px;color:#f5d08b;margin-right:3px}
+.festivalHeroPhotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:34%;max-width:360px;flex:none}
+.festivalHeroPhotos .festivalPhoto{height:120px;transform:rotate(-3deg);border:1px solid #edbd7490;border-radius:12px;box-shadow:0 5px 16px #0006}
+.festivalHeroPhotos .festivalPhoto:nth-child(2){transform:rotate(2deg)}
+.festivalHeroPhotos .festivalPhoto:nth-child(3){transform:rotate(5deg)}
+.festivalPhoto{position:relative;overflow:hidden;background:var(--fc-soft);border-radius:8px;min-width:0;min-height:0}
+.festivalPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.festivalPhotoFallback{height:100%;width:100%;display:grid;place-content:center;justify-items:center;gap:3px;padding:7px;background:linear-gradient(140deg,var(--fc-soft),var(--fc-surface));color:var(--fc-muted);text-align:center;font-size:9px;line-height:1.2}
+.festivalToday{display:flex;align-items:center;gap:11px;padding:11px 14px;background:var(--fc-surface);border:1px solid var(--fc-line);border-radius:12px;margin:13px 0;box-shadow:var(--fc-shadow)}
+.festivalTodayIcon{width:37px;height:37px;display:grid;place-items:center;flex:none;background:var(--fc-soft);color:var(--fc-gold);border-radius:50%}
+.festivalToday>div:nth-child(2){flex:1;min-width:0}
+.festivalToday b{font-size:12px;color:var(--fc-gold)}
+.festivalToday p,.festivalMuted{font-size:12px;color:var(--fc-muted)}
+.festivalToday>button,.festivalTextButton{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--fc-gold);font-weight:700;font-size:12px;padding:5px 0;text-align:left}
+.festivalTodayList{display:flex;flex-wrap:wrap;gap:5px}
+.festivalTodayList button{display:flex;align-items:center;gap:5px;background:var(--fc-soft);border:1px solid var(--fc-line);color:var(--fc-ink);border-radius:6px;padding:3px 7px;font-size:11px}
+.festivalCalendarPanel,.festivalQuickUpcoming,.festivalAICard,.festivalStateExplorer,.festivalCatalogue{border:1px solid var(--fc-line);background:var(--fc-surface);border-radius:15px;box-shadow:var(--fc-shadow);min-width:0}
+.festivalFilters{padding:14px;margin-bottom:12px}
+.festivalFilterHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.festivalFilterHeading h2{display:flex;align-items:center;gap:7px;font-weight:750;font-size:14px}
+.festivalFilterHeading h2 svg{color:var(--fc-gold)}
+.festivalFilterGrid{display:grid;grid-template-columns:minmax(170px,1.5fr) minmax(120px,1fr) minmax(155px,1.25fr) minmax(140px,1.1fr) minmax(78px,.5fr) minmax(115px,.7fr);gap:8px}
+.festivalFilterGrid>label,.festivalMoreFilters>label:not(.festivalCheck),.festivalSort{display:grid;align-content:start;gap:4px;min-width:0}
+.festivalFilterGrid>label>span,.festivalMoreFilters>label>span,.festivalSort>span{font-size:10px;font-weight:700;color:var(--fc-muted)}
+.festivalFilterGrid select,.festivalMoreFilters select,.festivalSort select,.regionalFestivalAI select{width:100%;height:38px;border:1px solid var(--fc-line);border-radius:8px;padding:0 8px;color:var(--fc-ink);background:var(--fc-soft);font-size:12px;min-width:0}
+.festivalSearch>div{height:38px;border:1px solid var(--fc-line);border-radius:8px;display:flex;gap:6px;align-items:center;padding:0 9px;background:var(--fc-soft);color:var(--fc-gold)}
+.festivalSearch input{background:none;border:0;outline:none!important;color:var(--fc-ink);width:100%;min-width:0;font-size:12px}
+.festivalSearch input::placeholder{color:var(--fc-muted)}
+.festivalSearch button{padding:0;display:grid;place-items:center;border:none;background:none;color:var(--fc-muted)}
+.festivalFilterBottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.festivalTagFilters,.festivalStateChips,.festivalScope{display:flex;flex-wrap:wrap;gap:6px}
+.festivalTagFilters button,.festivalStateChips button,.festivalScope button{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--fc-line);border-radius:99px;background:var(--fc-surface);color:var(--fc-ink);padding:5px 10px;font-size:11px;font-weight:650}
+.festivalTagFilters button:hover,.festivalStateChips button:hover,.festivalScope button:hover{border-color:var(--fc-accent)}
+.festivalTagFilters button[aria-pressed=true],.festivalStateChips button[aria-pressed=true],.festivalScope button[aria-pressed=true]{border-color:var(--fc-accent);color:var(--fc-gold);background:var(--fc-soft)}
+.festivalMoreFilters{display:flex;align-items:end;flex-wrap:wrap;gap:10px 16px;padding-top:12px;border-top:1px solid var(--fc-line);margin-top:10px}
+.festivalMoreFilters label:not(.festivalCheck){min-width:140px}
+.festivalCheck{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--fc-muted);padding:5px}
+.festivalCheck input{accent-color:var(--fc-accent)}
+.festivalFilterHint{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px!important;font-size:11px;color:var(--fc-muted)}
+.festivalStateExplorer{padding:12px 14px;margin-bottom:13px}
+.festivalStateChips button span{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:99px;background:var(--fc-soft);color:var(--fc-gold);font-size:10px}
+.festivalExplorerLayout{display:grid;grid-template-columns:minmax(245px,310px) minmax(0,1fr);gap:14px;align-items:start}
+.festivalCalendarSidebar{display:grid;gap:12px;min-width:0}
+.festivalCalendarSidebar>.festivalCalendarPanel,.festivalQuickUpcoming,.festivalAICard{padding:13px}
+.festivalPanelHead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:10px}
+.festivalPanelHead h2{font:700 19px/1.2 Georgia,serif}
+.festivalPanelHead>div>span{font-size:11px;color:var(--fc-muted)}
+.festivalPanelHead>svg{color:var(--fc-gold)}
+.festivalCalendarArrows{display:flex;gap:4px}
+.festivalCalendarArrows button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--fc-line);border-radius:8px;background:var(--fc-soft);color:var(--fc-ink)}
+.festivalCalendarWeek,.festivalCalendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.festivalCalendarWeek{font-size:10px;font-weight:700;color:var(--fc-muted);margin-bottom:4px}
+.festivalCalendarDay{position:relative;min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--fc-ink);font-size:11px;font-weight:600}
+.festivalCalendarDay:hover{background:var(--fc-soft);border-color:var(--fc-line)}
+.festivalCalendarDay.has-festival{background:var(--fc-soft)}
+.festivalCalendarDay.is-selected{border:1px solid var(--fc-accent);box-shadow:inset 0 0 0 1px var(--fc-accent);color:var(--fc-gold)}
+.festivalCalendarDay.is-today{color:var(--fc-gold);font-weight:800}
+.festivalCalendarDay i{font-style:normal;min-width:13px;height:13px;line-height:13px;background:#bd8b40;color:#fff;border-radius:99px;font-size:8px}
+.festivalCalendarLegend{display:flex;justify-content:space-between;gap:4px;margin-top:8px;color:var(--fc-muted);font-size:10px}
+.festivalCalendarLegend span{display:flex;align-items:center;gap:4px}
+.festivalCalendarLegend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bd8b40}
+.festivalCalendarLegend button{border:0;background:none;padding:0;color:var(--fc-gold);font-size:10px;font-weight:700}
+.festivalQuickUpcoming{display:grid;gap:6px}
+.festivalQuickUpcoming .festivalPanelHead{margin-bottom:2px}
+.festivalQuickCard{display:flex;gap:8px;align-items:center;min-width:0;border:1px solid var(--fc-line);border-radius:9px;padding:5px;background:var(--fc-surface);color:var(--fc-ink);text-align:left}
+.festivalQuickCard .festivalPhoto{width:50px;height:43px;flex:none}
+.festivalQuickCard>span{min-width:0;flex:1;display:grid;gap:2px}
+.festivalQuickCard strong{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.festivalQuickCard small{font-size:10px;color:var(--fc-muted)}
+.festivalQuickCard>svg{flex:none;color:var(--fc-gold)}
+.festivalCatalogue{padding:15px;scroll-margin-top:80px}
+.festivalCatalogueHeader{display:flex;align-items:flex-end;justify-content:space-between;gap:9px;margin-bottom:12px}
+.festivalCatalogueHeader h2{font:700 clamp(22px,2.7vw,30px)/1.15 Georgia,serif;margin:3px 0 4px;overflow-wrap:anywhere}
+.festivalCatalogueHeader p{font-size:12px;color:var(--fc-muted)}
+.festivalSort{min-width:88px;flex:none}
+.festivalSort select{height:32px}
+.festivalScope{padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid var(--fc-line)}
+.festivalScope button{padding:7px 12px;font-size:12px}
+.festivalResultGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.compactFestivalCard{display:grid;grid-template-columns:minmax(80px,33%) minmax(0,1fr);min-width:0;min-height:135px;border:1px solid var(--fc-line);background:var(--fc-surface);border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.compactFestivalCard:hover{border-color:var(--fc-accent);box-shadow:var(--fc-shadow)}
+.festivalCardPhotoButton{display:block;width:100%;height:100%;min-height:100%;padding:5px 0 5px 5px;border:0;background:none;text-align:left;overflow:hidden}
+.festivalCardPhotoButton .festivalPhoto{height:100%;min-height:124px;width:100%}
+.festivalCardPhotoButton img{transition:transform .25s}
+.compactFestivalCard:hover img{transform:scale(1.035)}
+.festivalCardCopy{min-width:0;padding:8px 9px 8px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.festivalCardTop{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%}
+.festivalStatus{display:inline-block;border:1px solid var(--fc-line);border-radius:4px;background:var(--fc-soft);color:var(--fc-muted);font-size:9px;line-height:1.2;font-weight:750;padding:3px 5px;white-space:nowrap}
+.festivalStatus.now,.festivalStatus.future{color:var(--fc-green)}
+.festivalCardLike{width:23px;height:23px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--fc-soft);color:var(--fc-muted);padding:0}
+.festivalCardLike[aria-pressed=true]{color:#c84c62}
+.festivalCardTitle{display:block;max-width:100%;border:0;background:none;padding:0;color:var(--fc-ink);text-align:left;font:700 16px/1.12 Georgia,serif;overflow-wrap:anywhere}
+.festivalCardTitle:hover{color:var(--fc-gold)}
+.festivalCardLocation,.festivalCardDate{display:flex;align-items:center;gap:4px;color:var(--fc-muted);font-size:10px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.festivalCardLocation svg,.festivalCardDate svg{flex:none;color:var(--fc-gold)}
+.festivalCardCopy p{font-size:10px;line-height:1.25;color:var(--fc-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.festivalCardLink{display:flex;align-items:center;gap:5px;border:0;background:none;padding:3px 0 0;color:var(--fc-gold);font-size:10px;font-weight:750;margin-top:auto}
+.festivalPrimaryButton,.festivalSecondaryButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border:1px solid var(--fc-accent);border-radius:8px;background:var(--fc-soft);color:var(--fc-gold);font-weight:700;font-size:12px}
+.festivalPrimaryButton{color:#181b23;background:linear-gradient(120deg,#f3d58b,#d0a052)}
+.festivalMoreResults{display:grid;justify-items:center;gap:7px;padding:16px 0 7px}
+.festivalMoreResults small,.festivalCatalogueNote{color:var(--fc-muted);font-size:11px}
+.festivalCatalogueNote{border-top:1px solid var(--fc-line);margin-top:15px!important;padding-top:11px}
+.festivalEmpty{display:grid;justify-items:center;gap:9px;padding:42px 15px;color:var(--fc-muted);text-align:center}
+.festivalEmpty svg{color:var(--fc-gold)}
+.festivalEmpty h3{font-size:16px;color:var(--fc-ink)}
+/* Detail stays spacious but cards stay small; the native dialog handles focus and Escape. */
+.festivalDetailModal{border:1px solid var(--fc-line);border-radius:19px;width:min(850px,calc(100% - 26px));max-height:calc(100dvh - 32px);padding:0;background:var(--fc-surface);color:var(--fc-ink);box-shadow:0 24px 90px #0007;overflow:auto}
+.festivalDetailModal::backdrop{background:#080f1fbb;backdrop-filter:blur(4px)}
+.festivalModalHeader{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 17px;background:var(--fc-surface);border-bottom:1px solid var(--fc-line)}
+.festivalModalHeader>span{display:flex;align-items:center;gap:8px;color:var(--fc-gold);font-size:12px;font-weight:700}
+.festivalModalClose{border:1px solid var(--fc-line);color:var(--fc-ink);background:var(--fc-soft);width:33px;height:33px;border-radius:50%;display:grid;place-items:center}
+.festivalModalHero{padding:18px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:18px;border-bottom:1px solid var(--fc-line)}
+.festivalModalHero figure{margin:0;min-width:0}
+.festivalModalHero figure .festivalPhoto{border:1px solid var(--fc-line);border-radius:12px}
+.festivalModalHero figure img,.festivalModalHero figure .festivalPhotoFallback{height:200px}
+.festivalPhotoCredit{padding:7px 8px;line-height:1.35;font-size:10px;color:var(--fc-muted);overflow-wrap:anywhere}
+.festivalPhotoCredit a{color:var(--fc-gold);text-decoration:underline;display:inline-flex;align-items:center;gap:3px}
+.festivalModalHero h2{font:700 clamp(26px,4vw,37px)/1.13 Georgia,serif;overflow-wrap:anywhere;margin:6px 0;color:var(--fc-ink)}
+.festivalModalHero p{font-size:13px;color:var(--fc-muted);margin:7px 0}
+.festivalDetailMeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.festivalDetailMeta>span:not(.festivalStatus){display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--fc-ink)}
+.festivalDetailMeta svg{color:var(--fc-gold)}
+.festivalModalHero .festivalDateNote{font-size:10px}
+.festivalModalActions{display:flex;gap:6px;flex-wrap:wrap}
+.festivalReminderMessage{color:var(--fc-green)!important;font-size:11px!important}
+.festivalModalBody{padding:18px}
+.festivalDetailFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.festivalDetailFacts>div,.festivalDetailBlock{padding:10px;border-radius:10px;border:1px solid var(--fc-line);background:var(--fc-soft);min-width:0}
+.festivalDetailFacts span{display:block;color:var(--fc-gold);font-size:10px;font-weight:700}
+.festivalDetailFacts b{display:block;font-size:12px;line-height:1.4;font-weight:650;overflow-wrap:anywhere}
+.festivalDetailColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.festivalDetailBlock h3,.festivalRelated h3,.festivalSources h3{font:700 16px/1.2 Georgia,serif;color:var(--fc-ink);margin-bottom:6px}
+.festivalDetailBlock p,.festivalDetailBlock li{font-size:12px;color:var(--fc-ink);line-height:1.6;overflow-wrap:anywhere}
+.festivalDetailBlock ul{margin:0;padding-left:17px}
+.festivalRelated,.festivalSources{border-top:1px solid var(--fc-line);padding-top:12px;margin-top:12px}
+.festivalRelated>div{display:flex;flex-wrap:wrap;gap:6px}
+.festivalRelated button,.festivalSources a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--fc-line);border-radius:7px;padding:6px 8px;color:var(--fc-gold);background:var(--fc-soft);font-size:11px;font-weight:650;text-decoration:none}
+.festivalSources a{margin:0 6px 6px 0;max-width:100%;overflow-wrap:anywhere}
+.festivalNotice{color:var(--fc-muted);background:var(--fc-soft);border-radius:8px;padding:8px;margin-bottom:10px!important}
+.regionalFestivalAIHeader{display:flex;gap:8px;align-items:flex-start}
+.regionalFestivalAIIcon{width:32px;height:32px;flex:none;display:grid;place-items:center;color:var(--fc-gold);background:var(--fc-soft);border-radius:8px}
+.regionalFestivalAIEyebrow{font-size:9px;font-weight:700;color:var(--fc-gold)}
+.regionalFestivalAIHeader h2{font:700 17px/1.2 Georgia,serif}
+.regionalFestivalAIHeader p,.regionalFestivalAIStatus,.regionalFestivalAIError{font-size:11px;color:var(--fc-muted);margin-top:3px}
+.regionalFestivalAIControls{display:grid;gap:7px;margin-top:9px}
+.regionalFestivalAIControls label{display:flex;align-items:center;gap:5px;color:var(--fc-gold)}
+.regionalFestivalAIControls button{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--fc-accent);background:var(--fc-soft);color:var(--fc-gold);padding:8px;border-radius:7px;font-size:11px;font-weight:700}
+.regionalFestivalAILocalDates{margin-top:8px;font-size:10px;color:var(--fc-muted)}
+.regionalFestivalAILocalDates strong{display:flex;align-items:center;gap:5px;color:var(--fc-ink)}
+.regionalFestivalAILocalDates>div{display:grid;gap:3px;margin-top:5px}
+.regionalFestivalAIAnswer{margin-top:8px;border:1px solid var(--fc-line);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:1450px){.festivalResultGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1080px){.festivalFilterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.festivalExplorerLayout{grid-template-columns:minmax(225px,275px) minmax(0,1fr)}.festivalResultGrid{grid-template-columns:1fr}.compactFestivalCard{grid-template-columns:118px minmax(0,1fr);min-height:124px}}
+@media(max-width:750px){.festivalCalendarMain{padding:12px 12px 30px}.festivalThemeToolbar{padding:8px 10px;min-height:52px}.festivalThemeToolbar button{padding:7px;font-size:11px}.festivalThemeButton span{display:none}.festivalPageHeading{padding:15px;min-height:140px;gap:10px}.festivalHeroPhotos{width:25%;grid-template-columns:1fr}.festivalHeroPhotos .festivalPhoto{height:78px}.festivalHeroPhotos .festivalPhoto:not(:first-child){display:none}.festivalHeroStats{font-size:10px;gap:8px}.festivalHeroStats strong{font-size:12px}.festivalToday{padding:9px}.festivalToday>button{font-size:10px}.festivalTodayIcon{width:31px;height:31px}.festivalToday p{font-size:11px}.festivalExplorerLayout{grid-template-columns:1fr}.festivalCalendarSidebar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.festivalAICard{grid-column:1/-1}.festivalResultGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.compactFestivalCard{grid-template-columns:minmax(65px,33%) minmax(0,1fr)}.festivalFilterGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.festivalFilterBottom{align-items:flex-start;flex-wrap:wrap}.festivalFilterBottom>.festivalTextButton{margin-left:auto}.festivalModalHero{gap:10px}.festivalModalHero figure img,.festivalModalHero figure .festivalPhotoFallback{height:175px}.festivalDetailFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:530px){.festivalBrand{font-size:11px!important}.festivalBrand span{font-size:13px}.festivalThemeToolbar .festivalBackButton{font-size:0;gap:0}.festivalThemeToolbar .festivalBackButton svg{width:18px}.festivalPageHeading{min-height:125px}.festivalHeroPhotos{display:none}.festivalToday>button{white-space:nowrap}.festivalCalendarSidebar{grid-template-columns:1fr}.festivalAICard{grid-column:auto}.festivalCalendarDay{min-height:35px}.festivalResultGrid{grid-template-columns:1fr}.compactFestivalCard{grid-template-columns:100px minmax(0,1fr);min-height:120px}.festivalCardPhotoButton .festivalPhoto{min-height:110px}.festivalCatalogue{padding:11px}.festivalScope button{font-size:10px;padding:6px 9px}.festivalCardTitle{font-size:15px}.festivalModalHero{grid-template-columns:1fr;padding:12px}.festivalModalHero figure img,.festivalModalHero figure .festivalPhotoFallback{height:170px}.festivalModalBody{padding:12px}.festivalDetailColumns{grid-template-columns:1fr}.festivalModalActions button{font-size:11px;padding:7px}.festivalDetailModal{width:calc(100% - 14px);max-height:calc(100dvh - 15px)}}
+@media(prefers-reduced-motion:reduce){.festivalCalendarPage *{transition:none!important}}

@@ -17,6 +17,7 @@ import { HeritageRegionMap, RegionExploreDialog } from './components/HeritageReg
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
 import IndiaDashboard from './features/dashboard/IndiaDashboard.jsx';
+import FestivalHomePreview from './festivals/FestivalHomePreview.jsx';
 import { recordProfileExplored } from './features/dashboard/exploredProgress.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
@@ -1810,36 +1811,7 @@ function App() {
               </div>
             </section>
 
-            <section id="festivals" className="section festivalSection">
-              <div className="sectionHead">
-                <div>
-                  <div className="eyebrow dark">FESTIVALS</div>
-                  <h2>Celebrations across communities</h2>
-                  <p>Festivals bring communities together and also reflect local rituals and seasonal rhythms.</p>
-                  <button className="festivalCalendarEntryCta" type="button" onClick={() => navigate('/festivals')}>
-                    Open the Festival Calendar <ArrowRight size={16} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="cardGrid">
-                {festivalCards.map((festival) => (
-                  <article key={festival.name} className="featureCard">
-                    <CardImage className="featureCardMedia" keyword={festival.image?.searchKeyword} title={festival.name} stateName={festival.region} alt={festival.name} />
-                    <div className="featureText">
-                      <span>{festival.region}</span>
-                      <h3>{festival.name}</h3>
-                      <p><b>Season:</b> {festival.season}</p>
-                      <p>{festival.significance}</p>
-                      <small>{festival.celebration}</small>
-                      <button type="button" className="viewMoreDetailsButton" onClick={(event) => { event.preventDefault(); setSelectedDetailItem(getDetailCardData(festival, 'festival')); }}>
-                        View more details <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <FestivalHomePreview onOpen={(query='')=>navigate('/festivals'+query)} />
 
             <section id="music" className="section musicSection">
               <div className="sectionHead">

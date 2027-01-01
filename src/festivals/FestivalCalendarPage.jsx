@@ -1,649 +1,175 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Check, ExternalLink, Heart, MapPin, Moon, Search, Sun, X } from 'lucide-react';
-import { festivalRecords, festivalYears } from './festivalData.js';
-import { festivalService } from './festivalService.js';
-import './festivalCalendar.css';
-import { useCultureTheme } from '../components/useCultureTheme.js';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {useNavigate,useSearchParams} from 'react-router-dom';
+import {ArrowLeft,ArrowRight,Bell,CalendarDays,ChevronDown,ChevronLeft,ChevronRight,ExternalLink,Heart,ImageOff,MapPin,Moon,Search,SlidersHorizontal,Sun,X,BookOpen,PartyPopper,Compass,Download,Share2} from 'lucide-react';
+import {festivalRecords,festivalYears} from './festivalData.js';
+import {festivalService} from './festivalService.js';
+import {festivalStates,festivalRegions,monthNames,indiaToday,isoDate,formatDate,occurrenceOn,occurrenceLabel,occurrencesFor,filterFestivals,yearEntries,sortEntries,getUpcoming,entryStatus,localRegions,isNational} from './festivalUtils.js';
+import {useCultureTheme} from '../components/useCultureTheme.js';
+import {states as stateProfiles} from '../stateData.js';
 import RegionalFestivalAI from './RegionalFestivalAI.jsx';
+import FestivalPhoto from './FestivalPhoto.jsx';
+import './festivalCalendar.css';
 
-const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const indianStatesAndUTs = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
-  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
-  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
-  'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
-  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
-  'Ladakh', 'Lakshadweep', 'Puducherry'
-];
-const tagFilters = [
-  { value: 'Harvest', label: '🌿 Harvest' },
-  { value: 'Religious', label: 'ॐ Religious' },
-  { value: 'National', label: '🇮🇳 National' },
-  { value: 'Tribal', label: '🔺 Tribal' },
-  { value: 'Seasonal', label: '☀️ Seasonal' },
-  { value: 'Cultural', label: '🎭 Cultural' },
-  { value: 'Folk', label: '🎭 Folk' }
-];
-const festivalImageCache = new Map();
-
-async function findFestivalImage(festival) {
-  const cacheKey = String(festival.name || '').trim().toLowerCase();
-  if (!cacheKey) return null;
-  if (festivalImageCache.has(cacheKey)) return festivalImageCache.get(cacheKey);
-
-  const searchTerms = `${festival.name} festival India`;
-  const params = new URLSearchParams({
-    action: 'query',
-    generator: 'search',
-    gsrsearch: searchTerms,
-    gsrnamespace: '6',
-    gsrlimit: '8',
-    prop: 'imageinfo',
-    iiprop: 'url|extmetadata',
-    iiurlwidth: '1000',
-    format: 'json',
-    origin: '*'
-  });
-  const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
-  if (!response.ok) throw new Error('Festival image search failed');
-  const payload = await response.json();
-  const pages = Object.values(payload.query?.pages || {});
-  const candidates = pages
-    .filter((page) => page.imageinfo?.[0]?.thumburl && /^image\/(jpeg|png|webp)/i.test(page.imageinfo[0].mime || ''))
-    .map((page) => {
-      const info = page.imageinfo[0];
-      const metadata = info.extmetadata || {};
-      const clean = (value) => String(value?.value || '').replace(/<[^>]*>/g, '').trim();
-      return {
-        url: info.thumburl,
-        sourceUrl: info.descriptionurl,
-        author: clean(metadata.Artist) || clean(metadata.Credit) || 'Wikimedia Commons contributor',
-        license: clean(metadata.LicenseShortName) || 'See file page for licence',
-        title: page.title
-      };
-    });
-  const result = candidates[0] || null;
-  festivalImageCache.set(cacheKey, result);
-  return result;
+const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const regionGroups=[...new Set(Object.values(festivalRegions))];
+const pageSize=12;
+const tagOptions=['Harvest','Religious','National','Tribal','Seasonal','Cultural','Folk','Arts'];
+const statusClass={Upcoming:'future','Happening now':'now',Past:'past','Date not announced':'unknown'};
+function regionText(f){const regions=localRegions(f);return isNational(f)?'Across India':regions.slice(0,2).join(' · ')||f.regions?.join(' · ')||'India';}
+function FestivalCard({entry,today,favorite,onFavorite,onOpen}){
+ const {festival:f,occurrence}=entry;const status=entryStatus(occurrence,today);
+ return <article className="festivalResultCard compactFestivalCard">
+  <button className="festivalCardPhotoButton" type="button" onClick={()=>onOpen(entry)} aria-label={'View '+f.name}><FestivalPhoto festival={f}/></button>
+  <div className="festivalCardCopy">
+   <div className="festivalCardTop"><span className={'festivalStatus '+statusClass[status]}>{occurrence?status:'Seasonal'}</span><button type="button" className="festivalCardLike" aria-label={favorite?'Remove '+f.name+' from My Festivals':'Save '+f.name+' to My Festivals'} aria-pressed={favorite} onClick={()=>onFavorite(f.id)}><Heart size={16} fill={favorite?'currentColor':'none'}/></button></div>
+   <button type="button" className="festivalCardTitle" onClick={()=>onOpen(entry)}>{f.name}</button>
+   <span className="festivalCardLocation"><MapPin size={12}/>{regionText(f)}</span>
+   <span className="festivalCardDate"><CalendarDays size={12}/>{occurrence?occurrenceLabel(occurrence):f.seasonLabel||'Date varies'}</span>
+   <p>{f.shortDescription}</p>
+   <button className="festivalCardLink" type="button" onClick={()=>onOpen(entry)}>Explore festival <ArrowRight size={13}/></button>
+  </div>
+ </article>;
 }
-
-function FestivalImage({ festival, alt = festival.name, className }) {
-  const [image, setImage] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setImage(null);
-    setFailed(false);
-    findFestivalImage(festival)
-      .then((result) => { if (active) { setImage(result); setFailed(!result); } })
-      .catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
-  }, [festival.id, festival.name]);
-
-  if (!image) return <span className={`festivalImagePlaceholder${className ? ` ${className}` : ''}`}>{failed ? 'Festival photo unavailable' : 'Finding festival photo…'}</span>;
-  const credit = `Photo: ${image.author} · ${image.license} · Wikimedia Commons`;
-  return <img className={className} src={image.url} alt={alt} title={credit} loading="lazy" data-source={image.sourceUrl} />;
+function QuickFestival({entry,onOpen}){
+ return <button className="festivalQuickCard" type="button" onClick={()=>onOpen(entry)}><FestivalPhoto festival={entry.festival}/><span><strong>{entry.festival.name}</strong><small>{occurrenceLabel(entry.occurrence)}</small></span><ChevronRight size={15}/></button>;
 }
-
-function toISODate(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+function CalendarPanel({year,month,selectedDate,today,records,onMonth,onDay,onToday}){
+ const days=new Date(year,month+1,0).getDate(),first=new Date(year,month,1).getDay();
+ const cells=Array.from({length:Math.ceil((first+days)/7)*7},(_,i)=>i-first+1);
+ return <section className="festivalCalendarPanel" aria-label={monthNames[month]+' '+year+' calendar'}>
+  <div className="festivalPanelHead"><div><h2>{monthNames[month]} {year}</h2><span>Choose a date</span></div><div className="festivalCalendarArrows"><button type="button" onClick={()=>onMonth(-1)} aria-label="Previous month"><ChevronLeft size={18}/></button><button type="button" onClick={()=>onMonth(1)} aria-label="Next month"><ChevronRight size={18}/></button></div></div>
+  <div className="festivalCalendarWeek">{weekdays.map(d=><span key={d}>{d}</span>)}</div>
+  <div className="festivalCalendarGrid">{cells.map((day,i)=>{
+   if(day<1||day>days)return <span key={'blank'+i} aria-hidden="true"/>;
+   const date=isoDate(year,month,day),count=records.filter(f=>occurrenceOn(f,date)).length;
+   return <button type="button" key={date} className={['festivalCalendarDay',date===selectedDate?'is-selected':'',date===today?'is-today':'',count?'has-festival':''].join(' ')} aria-label={formatDate(date)+(count?', '+count+' festival'+(count===1?'':'s'):'')} aria-pressed={selectedDate===date} aria-current={today===date?'date':undefined} onClick={()=>onDay(date)}><span>{day}</span>{count>0&&<i>{count}</i>}</button>
+  })}</div>
+  <div className="festivalCalendarLegend"><span><i/>Festival date</span><button type="button" onClick={onToday}>Jump to today</button></div>
+ </section>;
 }
-
-function fromISODate(value) {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
+function DetailBlock({title,items,text}){
+ if(!text&&!items?.length)return null;
+ return <section className="festivalDetailBlock"><h3>{title}</h3>{text&&<p>{text}</p>}{items?.length>0&&<ul>{items.map((item,i)=><li key={item+i}>{item}</li>)}</ul>}</section>;
 }
-
-function formatDate(value, options = { month: 'long', day: 'numeric', year: 'numeric' }) {
-  return fromISODate(value).toLocaleDateString('en-IN', options);
-}
-
-function formatOccurrence(occurrence) {
-  if (!occurrence) return 'Date not listed for this year';
-  if (occurrence.startDate === occurrence.endDate) return formatDate(occurrence.startDate);
-  return `${formatDate(occurrence.startDate, { month: 'short', day: 'numeric' })} – ${formatDate(occurrence.endDate, { month: 'short', day: 'numeric', year: 'numeric' })}`;
-}
-
-function getOccurrenceOnDate(festival, date) {
-  return festival.dates.find((occurrence) => occurrence.startDate <= date && occurrence.endDate >= date);
-}
-
-function FestivalDropdown({ label, value, options, placeholder, onChange, tone }) {
-  const [open, setOpen] = useState(false);
-  const selected = options.find((option) => option.value === value);
-  return (
-    <div className={`festivalDropdown festivalDropdown-${tone}${open ? ' is-open' : ''}`}>
-      <span className="festivalDropdownLabel">{label}</span>
-      <button type="button" className="festivalDropdownTrigger" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        <span>{selected?.label || placeholder}</span><ChevronDown size={15} />
-      </button>
-      {open && <div className="festivalDropdownMenu" role="listbox" aria-label={label}>
-        {options.map((option, index) => <button type="button" role="option" aria-selected={value === option.value} key={option.value || 'all'} className={`festivalDropdownOption option-tone-${index % 6}${value === option.value ? ' is-selected' : ''}`} onClick={() => { onChange(option.value); setOpen(false); }}>
-          <span className="festivalDropdownOptionDot" />{option.label}{value === option.value && <Check size={14} />}
-        </button>)}
-      </div>}
+function FestivalDetail({entry,today,year,isFavorite,onFavorite,onClose,onOpen,onState,records}){
+ const {festival:f,occurrence}=entry;const dialogRef=useRef(null);
+ const [message,setMessage]=useState('');
+ useEffect(()=>{const dialog=dialogRef.current;dialog.showModal();const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prev;};},[]);
+ useEffect(()=>{setMessage('');dialogRef.current?.scrollTo(0,0);},[f.id]);
+ const related=[...new Set(f.relatedFestivals||[])].map(id=>records.find(r=>r.id===id)).filter(Boolean);
+ const stat=entryStatus(occurrence,today);
+ const saveCalendar=()=>{
+  if(!occurrence)return;
+  festivalService.setReminder({festivalId:f.id,festivalDate:occurrence.startDate,reminderPreference:'local-calendar'});
+  const next=new Date(occurrence.endDate+'T12:00:00Z');next.setUTCDate(next.getUTCDate()+1);
+  const safe=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Indian Diversity//Festival Calendar//EN','BEGIN:VEVENT','UID:'+f.id+'-'+occurrence.startDate+'@indian-diversity','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART;VALUE=DATE:'+occurrence.startDate.replace(/-/g,''),'DTEND;VALUE=DATE:'+next.toISOString().slice(0,10).replace(/-/g,''),'SUMMARY:'+safe(f.name),'DESCRIPTION:'+safe(f.shortDescription||f.name),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));const link=document.createElement('a');link.href=url;link.download=f.id+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage('Calendar file downloaded. Import it into your calendar to enable notifications.');
+ };
+ const copy=async()=>{try{await navigator.clipboard.writeText(window.location.href);setMessage('Festival link copied.');}catch{setMessage('Copy the festival URL from your address bar.');}};
+ return <dialog ref={dialogRef} className="festivalDetailModal" aria-labelledby="festivalModalTitle" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===dialogRef.current)onClose();}}>
+  <div className="festivalModalInner">
+   <header className="festivalModalHeader"><span><BookOpen size={16}/> Festival details</span><button className="festivalModalClose" type="button" onClick={onClose} aria-label="Close festival details" autoFocus><X size={21}/></button></header>
+   <div className="festivalModalHero"><figure><FestivalPhoto festival={f} credit/></figure><div><span className="festivalEyebrow">{f.category} · {f.traditionType}</span><h2 id="festivalModalTitle">{f.name}</h2><p>{f.shortDescription}</p><div className="festivalDetailMeta"><span><CalendarDays size={16}/>{occurrence?occurrenceLabel(occurrence):f.seasonLabel||'Date varies'}</span><span><MapPin size={16}/>{regionText(f)}</span><span className={'festivalStatus '+statusClass[stat]}>{stat}</span></div><p className="festivalDateNote">{f.dateNote}{!occurrence?' No confirmed date for '+year+'.':''}</p><div className="festivalModalActions"><button type="button" className="festivalPrimaryButton" onClick={()=>onFavorite(f.id)}><Heart size={16} fill={isFavorite?'currentColor':'none'}/>{isFavorite?'Saved to My Festivals':'Save festival'}</button><button type="button" disabled={!occurrence} className="festivalSecondaryButton" onClick={saveCalendar}><Download size={16}/> Add to calendar</button><button type="button" className="festivalSecondaryButton" onClick={copy}><Share2 size={15}/> Copy link</button></div>{message&&<p className="festivalReminderMessage" role="status">{message}</p>}</div></div>
+   <div className="festivalModalBody">
+    <div className="festivalDetailFacts"><div><span>Usual season</span><b>{f.seasonLabel||'Varies'}</b></div><div><span>Duration</span><b>{f.duration||'Varies by community'}</b></div><div><span>Category</span><b>{f.category}</b></div><div><span>Celebrated in</span><b>{isNational(f)?'Across India':localRegions(f).join(', ')||regionText(f)}</b></div></div>
+    {f.isLiveCalendarEntry&&<p className="festivalNotice">This is a calendar-feed entry. Cultural details have not yet been independently curated.</p>}
+    <div className="festivalDetailColumns">
+     <DetailBlock title="About the festival" text={f.description}/>
+     <DetailBlock title="Cultural significance & origin" text={f.significance||f.history}/>
+     {f.history&&f.history!==f.significance&&<DetailBlock title="History & origin" text={f.history}/>}
+     <DetailBlock title="How it is celebrated" items={f.traditions}/>
+     <DetailBlock title="Rituals & customs" items={f.rituals}/>
+     <DetailBlock title="Traditional food" items={f.traditionalFoods}/>
+     <DetailBlock title="Traditional clothing" items={f.traditionalClothing}/>
+     <DetailBlock title="Music & dance" items={[...(f.music||[]),...(f.dances||[])]}/>
+     <DetailBlock title="Best places to experience it" items={f.bestPlaces}/>
     </div>
-  );
+    {localRegions(f).length>0&&<section className="festivalRelated"><h3>Explore these states & territories</h3><div>{localRegions(f).map(state=><button type="button" key={state} onClick={()=>onState(state)}>{state}<ArrowRight size={13}/></button>)}</div></section>}
+    {related.length>0&&<section className="festivalRelated"><h3>Related festivals</h3><div>{related.map(item=><button key={item.id} type="button" onClick={()=>onOpen({festival:item,occurrence:occurrencesFor(item,year)[0]||null})}>{item.name}<ArrowRight size={13}/></button>)}</div></section>}
+    {f.sources?.length>0&&<section className="festivalSources"><h3>Sources & further reading</h3>{f.sources.map(source=><a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={13}/></a>)}</section>}
+   </div>
+  </div>
+ </dialog>
 }
 
-function FestivalCard({ festival, occurrence, onDetails, isFavorite, onToggleFavorite }) {
-  return (
-    <article className="festivalResultCard">
-      <div className="festivalCardImage">
-        <FestivalImage festival={festival} alt={festival.name} />
-        <span className="festivalCategoryTag">{festival.category}</span>
-      </div>
-      <div className="festivalCardContent">
-        <div className="festivalCardTopline"><div className="festivalCardMeta"><CalendarDays size={15} />{formatOccurrence(occurrence)}</div><button className={`festivalCardLike${isFavorite ? " is-liked" : ""}`} type="button" aria-label={isFavorite ? `Remove ${festival.name} from My Festivals` : `Like ${festival.name}`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(festival)}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button></div>
-        <h3>{festival.name}</h3>
-        <p className="festivalCardRegion"><MapPin size={14} />{festival.regions.filter((region) => region !== 'Pan India').join(' · ') || 'Across India'}</p>
-        <p className="festivalCardDescription">{festival.shortDescription}</p>
-        <button className="festivalDetailsButton" type="button" onClick={() => onDetails(festival, occurrence)}>View details <ArrowRight size={15} /></button>
-      </div>
-    </article>
-  );
-}
-
-function StatTile({ label, value, detail }) {
-  return <div className="festivalStat"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>;
-}
-
-export default function FestivalCalendarPage() {
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [theme, setTheme] = useCultureTheme();
-  const [viewMonth, setViewMonth] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
-  const [search, setSearch] = useState('');
-  const [stateFilter, setStateFilter] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [scaleFilter, setScaleFilter] = useState('');
-  const [tagFilter, setTagFilter] = useState('');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState(() => festivalService.getFavorites());
-  const [festivals, setFestivals] = useState([]);
-  const [stateFestivalRecords, setStateFestivalRecords] = useState([]);
-  const [stateFestivalLoading, setStateFestivalLoading] = useState(false);
-  const [todayFestivals, setTodayFestivals] = useState([]);
-  const [upcoming, setUpcoming] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [selectedFestival, setSelectedFestival] = useState(null);
-  const [selectedOccurrence, setSelectedOccurrence] = useState(null);
-  const [reminderMessage, setReminderMessage] = useState('');
-  const [festivalMonthPages, setFestivalMonthPages] = useState({});
-  const [expandedFestivalMonths, setExpandedFestivalMonths] = useState({});
-
-  const year = viewMonth.getFullYear();
-  const month = viewMonth.getMonth();
-  const today = toISODate(new Date());
-  const stateOptions = indianStatesAndUTs;
-  const categories = useMemo(() => [...new Set(festivalRecords.map((festival) => festival.category))].sort(), []);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError('');
-    festivalService.list({
-      year,
-      state: stateFilter,
-      category: categoryFilter,
-      type: typeFilter,
-      scale: scaleFilter,
-      tag: tagFilter,
-      search,
-      favoriteIds: favoritesOnly ? favoriteIds : undefined
-    }).then((records) => {
-      if (active) setFestivals(favoritesOnly ? records.filter((festival) => favoriteIds.includes(festival.id)) : records);
-    }).catch((loadError) => {
-      if (active) setError(loadError.message || 'Festival dates could not be loaded.');
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
-  }, [year, stateFilter, categoryFilter, typeFilter, scaleFilter, tagFilter, search, favoritesOnly, favoriteIds]);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([festivalService.getByDate(today, stateFilter), festivalService.getUpcoming(today, 5, { state: stateFilter })])
-      .then(([todayRecords, upcomingRecords]) => {
-        if (!active) return;
-        setTodayFestivals(todayRecords);
-        setUpcoming(upcomingRecords);
-      })
-      .catch(() => {
-        if (active) {
-          setTodayFestivals([]);
-          setUpcoming([]);
-        }
-      });
-    return () => { active = false; };
-  }, [today, stateFilter]);
-
-  useEffect(() => {
-    if (!selectedFestival) return undefined;
-    const onKeyDown = (event) => { if (event.key === 'Escape') closeDetails(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedFestival]);
-
-  useEffect(() => {
-    const festivalId = searchParams.get('festival');
-    if (!festivalId) return;
-    let active = true;
-    festivalService.getById(festivalId).then((festival) => {
-      if (!active || !festival) return;
-      const occurrence = festival.dates.find((item) => item.year === new Date().getFullYear()) || festival.dates[0];
-      if (occurrence) {
-        setViewMonth(new Date(occurrence.year, Number(occurrence.startDate.slice(5, 7)) - 1, 1));
-        setSelectedDate(occurrence.startDate);
-      }
-      setSelectedOccurrence(occurrence || null);
-      setSelectedFestival(festival);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [searchParams]);
-
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const leadingDays = new Date(year, month, 1).getDay();
-  const calendarCellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
-  const calendarCells = Array.from({ length: calendarCellCount }, (_, index) => {
-    const dayNumber = index - leadingDays + 1;
-    return dayNumber > 0 && dayNumber <= daysInMonth ? dayNumber : null;
-  });
-
-  const selectedFestivals = useMemo(() => festivals
-    .map((festival) => ({ festival, occurrence: getOccurrenceOnDate(festival, selectedDate) }))
-    .filter((item) => item.occurrence), [festivals, selectedDate]);
-
-  const annualFestivalMonths = useMemo(() => Array.from({ length: 12 }, (_, monthIndex) => ({
-    monthIndex,
-    festivals: festivals.flatMap((festival) => festival.dates
-      .filter((occurrence) => occurrence.year === year && Number(occurrence.startDate.slice(5, 7)) - 1 === monthIndex)
-      .map((occurrence) => ({ festival, occurrence })))
-      .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate))
-  })).filter((monthItem) => monthItem.festivals.length), [year, festivals]);
-
-  const monthFestivals = useMemo(() => festivals
-    .map((festival) => ({
-      festival,
-      occurrence: festival.dates.find((item) => item.year === year && item.startDate <= `${year}-${String(month + 1).padStart(2, '0')}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}` && item.endDate >= `${year}-${String(month + 1).padStart(2, '0')}-01`)
-    }))
-    .filter((item) => item.occurrence)
-    .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate)), [festivals, year, month]);
-
-  const searchResults = useMemo(() => search.trim()
-    ? festivals.map((festival) => ({ festival, occurrence: festival.dates.find((item) => item.year === year) })).filter((item) => item.occurrence)
-    : [], [festivals, search, year]);
-
-  const stats = useMemo(() => {
-    const monthStart = `${year}-${String(month + 1).padStart(2, '0')}-01`;
-    const monthEnd = `${year}-${String(month + 1).padStart(2, '0')}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}`;
-    const monthRecords = festivals.filter((festival) => festival.dates.some((occurrence) => occurrence.startDate <= monthEnd && occurrence.endDate >= monthStart));
-    const regionCounts = new Map();
-    const uniqueStates = new Set();
-    const monthCategories = new Set();
-    for (const festival of monthRecords) {
-      monthCategories.add(festival.category);
-      for (const state of festival.states) if (state !== 'Pan India') uniqueStates.add(state);
-      for (const region of festival.regions) if (region !== 'Pan India') regionCounts.set(region, (regionCounts.get(region) || 0) + 1);
-    }
-    const mostCelebrated = [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
-    return { total: new Set(monthRecords.map((festival) => festival.id)).size, states: uniqueStates.size, categories: monthCategories.size, mostCelebrated };
-  }, [festivals, year, month]);
-
-  const nextMajor = upcoming.find(({ festival }) => festival.scale === 'Major');
-
-  const changeMonth = (offset) => {
-    const nextMonth = new Date(year, month + offset, 1);
-    setViewMonth(nextMonth);
-    setSelectedDate(toISODate(nextMonth));
-  };
-
-  const selectMonth = (nextMonth) => {
-    const next = new Date(year, Number(nextMonth), 1);
-    setViewMonth(next);
-    setSelectedDate(toISODate(next));
-  };
-
-  const selectYear = (nextYear) => {
-    const next = new Date(Number(nextYear), month, 1);
-    setViewMonth(next);
-    setSelectedDate(toISODate(next));
-  };
-
-  const showToday = () => {
-    const current = new Date();
-    setViewMonth(new Date(current.getFullYear(), current.getMonth(), 1));
-    setSelectedDate(toISODate(current));
-  };
-
-  const openDetails = async (festival, occurrence) => {
-    setSelectedOccurrence(occurrence);
-    setReminderMessage('');
-    try {
-      setSelectedFestival(await festivalService.getById(festival.id) || festival);
-    } catch {
-      setSelectedFestival(festival);
-    }
-  };
-
-  const closeDetails = () => {
-    setSelectedFestival(null);
-    if (searchParams.has('festival')) {
-      const next = new URLSearchParams(searchParams);
-      next.delete('festival');
-      setSearchParams(next, { replace: true });
-    }
-  };
-
-  const toggleFavorite = (festival) => {
-    const isFavorite = favoriteIds.includes(festival.id);
-    setFavoriteIds(festivalService.setFavorite(festival.id, !isFavorite));
-  };
-
-  const addReminder = (festival, occurrence) => {
-    const date = occurrence?.startDate || selectedDate;
-    festivalService.setReminder({ festivalId: festival.id, festivalDate: date, reminderPreference: 'local-calendar' });
-    setReminderMessage(`Reminder saved on this device for ${formatDate(date)}.`);
-  };
-
-  const [stateResultsOpen, setStateResultsOpen] = useState(false);
-
-  const handleStateChange = (nextState) => {
-    setStateFilter(nextState);
-    setStateResultsOpen(Boolean(nextState));
-  };
-
-  useEffect(() => {
-    if (!stateFilter || !stateResultsOpen) {
-      setStateFestivalRecords([]);
-      return undefined;
-    }
-    let active = true;
-    setStateFestivalLoading(true);
-    festivalService.list({ year, state: stateFilter })
-      .then((records) => { if (active) setStateFestivalRecords(records); })
-      .catch(() => { if (active) setStateFestivalRecords([]); })
-      .finally(() => { if (active) setStateFestivalLoading(false); });
-    return () => { active = false; };
-  }, [stateFilter, stateResultsOpen, year]);
-
-  const stateFestivalResults = useMemo(() => {
-    if (!stateFilter) return [];
-    return stateFestivalRecords.flatMap((festival) => (festival.dates || [])
-      .filter((occurrence) => Number(occurrence.year) === year)
-      .map((occurrence) => ({ festival, occurrence, monthIndex: Number(occurrence.startDate.slice(5, 7)) - 1 })))
-      .sort((a, b) => a.occurrence.startDate.localeCompare(b.occurrence.startDate));
-  }, [stateFilter, year, stateFestivalRecords]);
-
-  const stateFestivalSummary = useMemo(() => ({
-    total: stateFestivalResults.length,
-    past: stateFestivalResults.filter(({ occurrence }) => occurrence.endDate < today).length,
-    upcoming: stateFestivalResults.filter(({ occurrence }) => occurrence.endDate >= today).length
-  }), [stateFestivalResults, today]);
-
-  const stateFestivalMonths = useMemo(() => monthNames.map((name, monthIndex) => ({
-    name,
-    monthIndex,
-    items: stateFestivalResults.filter((item) => item.monthIndex === monthIndex)
-  })).filter((item) => item.items.length), [stateFestivalResults]);
-
-  useEffect(() => {
-    if (!stateResultsOpen) return undefined;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setStateResultsOpen(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stateResultsOpen]);
-
-  const goBackToPreviousSection = () => {
-    if (window.history.state?.idx > 0) navigate(-1);
-    else navigate('/');
-  };
-
-  const toggleTag = (tag) => setTagFilter((current) => current === tag ? '' : tag);
-  const clearFilters = () => {
-    setSearch('');
-    setStateFilter('');
-    setCategoryFilter('');
-    setTypeFilter('');
-    setScaleFilter('');
-    setTagFilter('');
-    setFavoritesOnly(false);
-  };
-
-  return (
-    <div className={`festivalCalendarPage theme-${theme}`}>
-      <main className="festivalCalendarMain">
-        <div className="festivalThemeToolbar">
-          <button className="festivalBackButton" type="button" onClick={goBackToPreviousSection}>
-            <ArrowLeft size={17} /> Back
-          </button>
-          <button className="festivalThemeButton" type="button" aria-pressed={theme === 'dark'}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}>
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
-        </div>
-        <div className="festivalPageHeading">
-          <div className="festivalEyebrow"><CalendarDays size={15} />Indian Culture · Year-round</div>
-          <h1>Festival Calendar of <em>India</em></h1>
-          <p>Explore the festivals, traditions and celebrations of India throughout the year.</p>
-          <div className="festivalHeroLandmarks" aria-hidden="true"><span>🛕</span><span>🪷</span><span>💃</span><span>🐘</span><span>🏰</span></div>
-        </div>
-
-        <section className="festivalToday" aria-labelledby="festivalTodayTitle">
-          <div className="festivalTodayIcon"><Sun size={21} /></div>
-          <div className="festivalTodayCopy">
-            <span id="festivalTodayTitle">Today in Indian Culture · {formatDate(today)}</span>
-            {todayFestivals.length ? (
-              <div className="festivalTodayList">{todayFestivals.map((festival) => <button type="button" key={festival.id} onClick={() => openDetails(festival, getOccurrenceOnDate(festival, today))}>{festival.name}<ArrowRight size={14} /></button>)}</div>
-            ) : <p>No major festival is listed for this date.</p>}
-          </div>
-        </section>
-
-        <RegionalFestivalAI />
-
-        <section className="festivalFilters" aria-label="Festival filters">
-          <label className="festivalSearch"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search festivals..." aria-label="Search festivals" /></label>
-          <FestivalDropdown label="State / Region" tone="blue" value={stateFilter} onChange={handleStateChange} placeholder="All regions" options={[{ value: '', label: 'All regions' }, ...stateOptions.map((state) => ({ value: state, label: state }))]} />
-          <FestivalDropdown label="Category" tone="pink" value={categoryFilter} onChange={setCategoryFilter} placeholder="All categories" options={[{ value: '', label: 'All categories' }, ...categories.map((category) => ({ value: category, label: category }))]} />
-          <FestivalDropdown label="Tradition" tone="purple" value={typeFilter} onChange={setTypeFilter} placeholder="Religious & cultural" options={[{ value: '', label: 'Religious & cultural' }, { value: 'Religious', label: 'Religious' }, { value: 'Cultural', label: 'Cultural' }, { value: 'Civic', label: 'Civic / national' }]} />
-          <FestivalDropdown label="Scale" tone="green" value={scaleFilter} onChange={setScaleFilter} placeholder="Major & minor" options={[{ value: '', label: 'Major & minor' }, { value: 'Major', label: 'Major' }, { value: 'Minor', label: 'Minor' }]} />
-          <button className={`festivalFavoritesFilter${favoritesOnly ? ' is-active' : ''}`} type="button" onClick={() => setFavoritesOnly((current) => !current)}><Heart size={16} fill={favoritesOnly ? 'currentColor' : 'none'} />My Festivals <span>{favoriteIds.length}</span></button>
-        </section>
-
-        <div className="festivalTagFilters" aria-label="Festival themes">
-          <span>Explore by theme</span>
-          {tagFilters.map(({ value, label }) => <button type="button" className={tagFilter === value ? 'is-active' : ''} aria-pressed={tagFilter === value} key={value} onClick={() => toggleTag(value)}>{label}</button>)}
-          {(search || stateFilter || categoryFilter || typeFilter || scaleFilter || tagFilter || favoritesOnly) && <button className="festivalClearFilters" type="button" onClick={clearFilters}>Clear filters</button>}
-        </div>
-
-        <div className="festivalCalendarLayout">
-          <section className="festivalCalendarPanel" aria-label={`${monthNames[month]} ${year} calendar`}>
-            <div className="festivalCalendarToolbar">
-              <div className="festivalMonthLabel"><h2>{monthNames[month]} {year}</h2></div>
-              <div className="festivalMonthControls">
-                <button type="button" className="festivalArrowButton" onClick={() => changeMonth(-1)} aria-label="Previous month"><ChevronLeft size={20} /></button>
-                <button type="button" className="festivalTodayButton" onClick={showToday}>Today</button>
-                <button type="button" className="festivalArrowButton" onClick={() => changeMonth(1)} aria-label="Next month"><ChevronRight size={20} /></button>
-              </div>
-            </div>
-            <div className="festivalWeekdays">{weekDays.map((day) => <span key={day}>{day}</span>)}</div>
-            <div className="festivalCalendarGrid">
-              {calendarCells.map((day, index) => {
-                if (!day) return <span className="festivalCalendarBlank" key={`blank-${index}`} aria-hidden="true" />;
-                const date = toISODate(new Date(year, month, day));
-                const dayFestivals = festivals.filter((festival) => getOccurrenceOnDate(festival, date));
-                const isToday = date === today;
-                const isSelected = date === selectedDate;
-                return (
-                  <button type="button" key={date} className={`festivalCalendarDay${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}${dayFestivals.length ? ' has-festival' : ''}`} aria-label={`${formatDate(date)}${dayFestivals.length ? `, ${dayFestivals.length} festival${dayFestivals.length === 1 ? '' : 's'}` : ''}`} aria-pressed={isSelected} aria-current={isToday ? 'date' : undefined} onClick={() => setSelectedDate(date)}>
-                    <span className="festivalDayNumber">{day}</span>
-                    {dayFestivals.length > 0 && <span className="festivalDayMarker"><i />{dayFestivals.length > 1 ? <b>{dayFestivals.length}</b> : null}</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="festivalCalendarLegend"><span><i className="legendToday" />Today</span><span><i className="legendEvent" />Festival date</span><span>Number indicates multiple festivals</span></div>
-          </section>
-
-          <aside className="festivalQuickUpcoming" aria-labelledby="festivalQuickUpcomingTitle">
-            <div className="festivalQuickHeading"><h2 id="festivalQuickUpcomingTitle">Festivals on {formatDate(selectedDate)}</h2><button type="button" onClick={() => document.getElementById('festivalUpcomingTitle')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>View all <ArrowRight size={14} /></button></div>
-            {upcoming.length ? <div className="festivalQuickList">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button className="festivalQuickCard" type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)}><FestivalImage festival={festival} alt={festival.name} /><span className="festivalQuickInfo"><strong>{festival.name}</strong><small><CalendarDays size={12} />{formatOccurrence(occurrence)}</small><small><MapPin size={12} />{festival.regions.filter((region) => region !== 'Pan India').join(', ') || 'Pan India'}</small></span><ChevronRight size={16} /></button>)}</div> : <div className="festivalEmpty"><CalendarDays size={23} /><strong>No upcoming festivals listed.</strong></div>}
-          </aside>
-
-          <aside className="festivalDatePanel" aria-live="polite">
-            <div className="festivalDatePanelHeading">
-              <span className="festivalEyebrow">{search.trim() ? 'SEARCH RESULTS' : 'SELECTED DATE'}</span>
-              <h2>{search.trim() ? `${searchResults.length} matching festivals` : formatDate(selectedDate)}</h2>
-              {!search.trim() && <p>{selectedFestivals.length ? `${selectedFestivals.length} festival${selectedFestivals.length === 1 ? '' : 's'} on this date` : 'Indian Culture Explorer calendar'}</p>}
-            </div>
-            {loading ? <div className="festivalLoading"><span className="festivalSpinner" />Loading festival dates</div>
-              : error ? <div className="festivalError" role="alert"><strong>Calendar unavailable</strong><p>{error}</p></div>
-                : (search.trim() ? searchResults : selectedFestivals).length ? (
-                  <div className="festivalResultList">{(search.trim() ? searchResults : selectedFestivals).map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} isFavorite={favoriteIds.includes(festival.id)} onToggleFavorite={toggleFavorite} />)}</div>
-                ) : <div className="festivalEmpty"><CalendarDays size={23} /><strong>No major festival is listed for this date.</strong><span>Try another date, month, or filter.</span></div>}
-          </aside>
-        </div>
-
-        <section className="festivalCultureFooter" aria-label="Festival calendar fact">
-          <div className="festivalCultureFact"><span aria-hidden="true">💡</span><div><strong>Did you know?</strong><p>India celebrates over 2,000 festivals across regions, languages and communities throughout the year.</p></div></div>
-          <div className="festivalFooterPhotos">{upcoming.slice(0, 4).map(({ festival, occurrence }) => <button type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => openDetails(festival, occurrence)} aria-label={`Explore ${festival.name}`}><FestivalImage festival={festival} alt={festival.name} /></button>)}</div>
-        </section>
-
-        <section className="festivalYearOverview" aria-labelledby="festivalYearOverviewTitle">
-          <div className="festivalYearHeading"><div><span className="festivalEyebrow">PLAN AHEAD</span><h2 id="festivalYearOverviewTitle">Festivals of {year}, month by month</h2><p>Browse every festival listed for this year. Open any card to learn about its traditions, food and regional celebrations.</p></div><span className="festivalYearCount">{annualFestivalMonths.reduce((count, monthItem) => count + monthItem.festivals.length, 0)} festivals</span></div>
-          <div className="festivalYearMonths">{annualFestivalMonths.map(({ monthIndex, festivals: monthItems }) => {
-            const pageIndex = festivalMonthPages[monthIndex] || 0;
-            const isExpanded = Boolean(expandedFestivalMonths[monthIndex]);
-            const totalPages = Math.ceil(monthItems.length / 4);
-            const visibleMonthItems = isExpanded ? monthItems : monthItems.slice(pageIndex * 4, pageIndex * 4 + 4);
-            return <section className="festivalYearMonth" key={monthIndex} aria-labelledby={`festival-month-${monthIndex}`}>
-            <div className="festivalYearMonthHeading"><div><h3 id={`festival-month-${monthIndex}`}>{monthNames[monthIndex]} <span>{monthItems.length}</span></h3><p>Festivals and celebrations in {monthNames[monthIndex]}</p></div><div className="festivalMonthBrowse">{monthItems.length > 4 && <><button className="festivalMonthViewAll" type="button" onClick={() => setExpandedFestivalMonths((current) => ({ ...current, [monthIndex]: !isExpanded }))}>{isExpanded ? 'Show less' : 'View All'} <ArrowRight size={14} /></button>{!isExpanded && <><button type="button" aria-label={`Previous ${monthNames[monthIndex]} festivals`} disabled={pageIndex === 0} onClick={() => setFestivalMonthPages((current) => ({ ...current, [monthIndex]: Math.max(0, pageIndex - 1) }))}><ChevronLeft size={17} /></button><button type="button" aria-label={`More ${monthNames[monthIndex]} festivals`} disabled={pageIndex >= totalPages - 1} onClick={() => setFestivalMonthPages((current) => ({ ...current, [monthIndex]: Math.min(totalPages - 1, pageIndex + 1) }))}><ChevronRight size={17} /></button></>}</>}</div></div>
-            <div className={`festivalYearCards${isExpanded ? ' is-expanded' : ''}`} id={`festival-cards-${monthIndex}`}>{visibleMonthItems.map(({ festival, occurrence }) => <article className="festivalYearCard" key={`${festival.id}-${occurrence.startDate}`}>
-              <button className="festivalYearImageButton" type="button" onClick={() => openDetails(festival, occurrence)} aria-label={`Know more about ${festival.name}`}><FestivalImage festival={festival} alt={festival.name} /><span className="festivalImageDate"><CalendarDays size={12} />{formatOccurrence(occurrence)}</span></button>
-              <div className="festivalYearCardBody"><h4>{festival.name}</h4><div className="festivalCardBadges">{festival.tags.slice(0, 2).map((tag) => <span className={`festivalBadge festivalBadge-${tag.toLowerCase()}`} key={tag}>{tag}</span>)}</div><p className="festivalYearRegion"><MapPin size={12} />{festival.regions.filter((region) => region !== 'Pan India').join(' · ') || 'Across India'}</p><button className="festivalKnowMore" type="button" onClick={() => openDetails(festival, occurrence)}>Know More <ArrowRight size={15} /></button></div>
-            </article>)}</div>
-          </section>;
-          })}</div>
-        </section>
-
-        <section className="festivalMonthFestivals" aria-labelledby="festivalMonthFestivalsTitle">
-          <div className="festivalSectionHeading">
-            <div><span className="festivalEyebrow">BROWSE BY MONTH</span><h2 id="festivalMonthFestivalsTitle">Festivals in {monthNames[month]} {year}</h2></div>
-            <span>{monthFestivals.length} {monthFestivals.length === 1 ? 'festival' : 'festivals'}</span>
-          </div>
-          {monthFestivals.length ? <div className="festivalMonthFestivalGrid">
-            {monthFestivals.map(({ festival, occurrence }) => <FestivalCard key={festival.id} festival={festival} occurrence={occurrence} onDetails={openDetails} isFavorite={favoriteIds.includes(festival.id)} onToggleFavorite={toggleFavorite} />)}
-          </div> : <div className="festivalEmpty festivalMonthEmpty"><CalendarDays size={23} /><strong>No festivals match this month.</strong><span>Choose another month or clear some filters.</span></div>}
-        </section>
-
-        <section className="festivalStatsSection" aria-labelledby="festivalStatsTitle">
-          <div className="festivalSectionHeading"><div><span className="festivalEyebrow">A QUICK LOOK</span><h2 id="festivalStatsTitle">This Month in Indian Culture</h2></div><span>{monthNames[month]} {year}</span></div>
-          <div className="festivalStatsGrid">
-            <StatTile label="Festivals this month" value={stats.total} detail="Matching current filters" />
-            <StatTile label="States represented" value={stats.states} detail="Across the listed celebrations" />
-            <StatTile label="Categories" value={stats.categories} detail="In this month’s calendar" />
-            <StatTile label="Most represented region" value={stats.mostCelebrated} detail={nextMajor ? `Next major: ${nextMajor.festival.name}` : 'No upcoming major date listed'} />
-          </div>
-        </section>
-
-        <section className="festivalUpcomingSection" aria-labelledby="festivalUpcomingTitle">
-          <div className="festivalSectionHeading"><div><span className="festivalEyebrow">WHAT’S NEXT</span><h2 id="festivalUpcomingTitle">Upcoming Festivals</h2></div><span>Next 5 listed dates</span></div>
-          {upcoming.length ? <div className="festivalUpcomingGrid">{upcoming.map(({ festival, occurrence }) => {
-            const daysRemaining = Math.max(0, Math.ceil((fromISODate(occurrence.startDate) - fromISODate(today)) / 86400000));
-            return <button className="festivalUpcomingCard" type="button" key={`${festival.id}-${occurrence.startDate}`} onClick={() => { setViewMonth(new Date(Number(occurrence.year), Number(occurrence.startDate.slice(5, 7)) - 1, 1)); setSelectedDate(occurrence.startDate); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-              <span className="festivalUpcomingDate">{formatDate(occurrence.startDate, { month: 'short', day: 'numeric' })}</span><strong>{festival.name}</strong><span>{festival.regions.filter((region) => region !== 'Pan India').join(' · ') || 'Across India'}</span><small>{daysRemaining === 0 ? 'Happening now' : `${daysRemaining} days remaining`}</small>
-            </button>;
-          })}</div> : <div className="festivalEmpty festivalUpcomingEmpty">No upcoming festivals are listed for the selected data set.</div>}
-        </section>
-      </main>
-
-      {stateResultsOpen && stateFilter && (
-        <div className="stateFestivalOverlay" role="presentation" onClick={() => setStateResultsOpen(false)}>
-          <section className="stateFestivalPopup" role="dialog" aria-modal="true" aria-labelledby="stateFestivalTitle" onClick={(event) => event.stopPropagation()}>
-            <header className="stateFestivalHeader">
-              <div>
-                <span className="festivalEyebrow">STATE FESTIVAL EXPLORER · {year}</span>
-                <h2 id="stateFestivalTitle">Festivals of {stateFilter}</h2>
-                <p>Live yearly festival schedule, grouped month-wise. Dates may vary slightly by local observance.</p>
-              </div>
-              <div className="stateFestivalHeaderActions">
-                <label className="stateFestivalYearPicker">Year
-                  <select value={year} onChange={(event) => setViewMonth(new Date(Number(event.target.value), month, 1))}>
-                    {[2026, 2027, 2028, 2029, 2030].map((availableYear) => <option key={availableYear} value={availableYear}>{availableYear}</option>)}
-                  </select>
-                </label>
-                <button type="button" className="stateFestivalClose" onClick={() => setStateResultsOpen(false)} aria-label="Close state festival results"><X size={23} /></button>
-              </div>
-            </header>
-            <div className="stateFestivalStats">
-              <div><strong>{stateFestivalSummary.total}</strong><span>Total festivals</span></div>
-              <div><strong>{stateFestivalSummary.upcoming}</strong><span>Upcoming</span></div>
-              <div><strong>{stateFestivalSummary.past}</strong><span>Already passed</span></div>
-            </div>
-            <div className="stateFestivalBody">
-              {stateFestivalLoading ? <div className="festivalLoading"><span className="festivalSpinner" />Loading live state calendar…</div> : stateFestivalMonths.length ? stateFestivalMonths.map(({ name, items }) => (
-                <section className="stateFestivalMonth" key={name}>
-                  <div className="stateFestivalMonthTitle"><h3>{name}</h3><span>{items.length} {items.length === 1 ? 'festival' : 'festivals'}</span></div>
-                  <div className="stateFestivalCards">
-                    {items.map(({ festival, occurrence }) => {
-                      const status = occurrence.endDate < today ? 'Past' : occurrence.startDate <= today ? 'Happening now' : 'Upcoming';
-                      return <article className="stateFestivalCard" key={festival.id + occurrence.startDate}>
-                        <div className="stateFestivalCardImage"><FestivalImage festival={festival} alt={festival.name} /></div>
-                        <div className="stateFestivalCardInfo">
-                          <div className="stateFestivalCardMeta"><span className={status === 'Past' ? 'is-past' : 'is-upcoming'}>{status}</span><small>{formatOccurrence(occurrence)}</small></div>
-                          <h4>{festival.name}</h4>
-                          <p>{festival.shortDescription}</p>
-                          <button type="button" onClick={() => { setStateResultsOpen(false); openDetails(festival, occurrence); }}>View festival details <ArrowRight size={14} /></button>
-                        </div>
-                      </article>;
-                    })}
-                  </div>
-                </section>
-              )) : <div className="stateFestivalNoResults"><CalendarDays size={34} /><h3>No festivals listed for {stateFilter} in {year}</h3><p>Try another year using the calendar year selector.</p></div>}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {selectedFestival && (
-        <div className="festivalModalBackdrop" onClick={closeDetails}>
-          <section className="festivalDetailModal" role="dialog" aria-modal="true" aria-labelledby="festivalModalTitle" onClick={(event) => event.stopPropagation()}>
-            <button className="festivalModalClose" type="button" onClick={closeDetails} aria-label="Close festival details"><X size={20} /></button>
-            <div className="festivalModalHero"><FestivalImage festival={selectedFestival} alt={selectedFestival.name} /><span>{selectedFestival.category}</span></div>
-            <div className="festivalModalContent">
-              <span className="festivalEyebrow">{selectedFestival.traditionType} · {selectedFestival.scale}</span>
-              <h2 id="festivalModalTitle">{selectedFestival.name}</h2>
-              <div className="festivalDetailMeta"><span><CalendarDays size={16} />{formatOccurrence(selectedOccurrence)}</span><span><MapPin size={16} />{selectedFestival.regions.join(' · ')}</span></div>
-              <div className="festivalModalActions"><button type="button" className="festivalSaveButton" onClick={() => toggleFavorite(selectedFestival)}><Heart size={16} fill={favoriteIds.includes(selectedFestival.id) ? 'currentColor' : 'none'} />{favoriteIds.includes(selectedFestival.id) ? 'Saved to My Festivals' : 'Save festival'}</button><button type="button" className="festivalReminderButton" onClick={() => addReminder(selectedFestival, selectedOccurrence)}><Bell size={16} />Remind me</button></div>
-              {reminderMessage && <p className="festivalReminderMessage" role="status">{reminderMessage}</p>}
-              <div className="festivalDetailColumns">
-                <section><h3>About</h3><p>{selectedFestival.description}</p></section>
-                <section><h3>Cultural significance</h3><p>{selectedFestival.significance}</p></section>
-                <section><h3>History & origin</h3><p>{selectedFestival.history}</p></section>
-                <section><h3>How it is celebrated</h3><ul>{selectedFestival.traditions.map((item) => <li key={item}>{item}</li>)}</ul></section>
-                <section><h3>Important rituals & customs</h3><ul>{selectedFestival.rituals.map((item) => <li key={item}>{item}</li>)}</ul></section>
-                <section><h3>Traditional food</h3><ul>{selectedFestival.traditionalFoods.map((item) => <li key={item}>{item}</li>)}</ul></section>
-                <section><h3>Traditional clothing</h3><ul>{selectedFestival.traditionalClothing.map((item) => <li key={item}>{item}</li>)}</ul></section>
-                <section><h3>Music & dance</h3><p>{[...selectedFestival.music, ...selectedFestival.dances].join(' · ') || 'Regional traditions vary.'}</p></section>
-                <section><h3>Duration</h3><p>{selectedFestival.duration}</p></section>
-                <section><h3>Best places to experience it</h3><p>{selectedFestival.bestPlaces.join(' · ')}</p></section>
-                <section><h3>Related festivals</h3><div className="festivalRelatedLinks">{selectedFestival.relatedFestivals.map((id) => { const related = festivalRecords.find((item) => item.id === id); return related ? <button type="button" key={id} onClick={() => openDetails(related, related.dates.find((item) => item.year === year) || related.dates[0])}>{related.name}<ArrowRight size={13} /></button> : null; })}</div></section>
-                <section><h3>Related states</h3><div className="festivalRelatedLinks">{selectedFestival.relatedStates.map((state) => <button type="button" key={state} onClick={() => navigate(`/state/${encodeURIComponent(state)}`)}>{state}<ArrowRight size={13} /></button>)}</div></section>
-              </div>
-              <section className="festivalSources"><h3>Sources</h3>{selectedFestival.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={14} /></a>)}</section>
-            </div>
-          </section>
-        </div>
-      )}
+export default function FestivalCalendarPage(){
+ const navigate=useNavigate(),[params,setParams]=useSearchParams(),[theme,setTheme]=useCultureTheme();
+ const [today,setToday]=useState(()=>indiaToday()),[year,setYear]=useState(()=>(/^20[0-9]{2}$/.test(params.get('year')||'')?Number(params.get('year')):Number(indiaToday().slice(0,4)))),[month,setMonth]=useState(()=>Number(indiaToday().slice(5,7))-1),[selectedDate,setSelectedDate]=useState(()=>indiaToday());
+ const [search,setSearch]=useState(''),[state,setState]=useState(()=>festivalStates.includes(params.get('state'))?params.get('state'):''),[region,setRegion]=useState(''),[category,setCategory]=useState(''),[type,setType]=useState(''),[scale,setScale]=useState(''),[tag,setTag]=useState(''),[includeNational,setIncludeNational]=useState(false),[datedOnly,setDatedOnly]=useState(false),[includeLive,setIncludeLive]=useState(false),[moreFilters,setMoreFilters]=useState(false),[scope,setScope]=useState(()=>params.get('state')?'year':'month'),[sort,setSort]=useState('date'),[limit,setLimit]=useState(pageSize);
+ const [records,setRecords]=useState(festivalRecords),[feedError,setFeedError]=useState(false),[loadingFeed,setLoadingFeed]=useState(false),[favoriteIds,setFavoriteIds]=useState(()=>festivalService.getFavorites()),[entry,setEntry]=useState(null),[statesExpanded,setStatesExpanded]=useState(false);
+ const resultsRef=useRef(null);
+ useEffect(()=>{const tick=setInterval(()=>setToday(indiaToday()),30000);return()=>clearInterval(tick);},[]);
+ useEffect(()=>{let active=true;setLoadingFeed(includeLive);setFeedError(false);if(!includeLive)setRecords(current=>current.filter(f=>!f.isLiveCalendarEntry));festivalService.catalog(year,{includeLive}).then(data=>{if(active){setRecords(data.records);setFeedError(data.feedError);setLoadingFeed(false);}}).catch(()=>{if(active){setRecords(festivalRecords);setFeedError(includeLive);setLoadingFeed(false);}});return()=>{active=false;};},[year,includeLive]);
+ const festivalId=params.get('festival');
+ useEffect(()=>{
+  if(!festivalId){setEntry(null);return;}
+  let active=true;
+  festivalService.getById(festivalId,year).then(f=>{if(active&&f){const date=occurrencesFor(f,year)[0]||null;setEntry(previous=>previous?.festival.id===f.id?previous:{festival:f,occurrence:date});if(date&&(!entry||entry.festival.id!==f.id)){setMonth(Number(date.startDate.slice(5,7))-1);setSelectedDate(date.startDate);}}}).catch(()=>{});
+  return()=>{active=false;};
+ },[festivalId,year]);
+ const filter={year,state,region,category,type,scale,tag,search,includeNational,datedOnly,...(scope==='saved'?{favoriteIds}: {})};
+ const filtered=useMemo(()=>filterFestivals(records,filter),[records,year,state,region,category,type,scale,tag,search,includeNational,datedOnly,scope,favoriteIds]);
+ const entries=useMemo(()=>{
+  if(scope==='day')return sortEntries(filtered.map(f=>({festival:f,occurrence:occurrenceOn(f,selectedDate)})).filter(item=>item.occurrence),sort);
+  const matching=scope==='month'?filterFestivals(filtered,{year,month,datedOnly}):filtered;
+  return sortEntries(yearEntries(matching,year),sort).filter(e=>scope!=='month'||!e.occurrence||e.occurrence.startDate<=isoDate(year,month,new Date(year,month+1,0).getDate())&&e.occurrence.endDate>=isoDate(year,month,1));
+ },[filtered,scope,year,month,selectedDate,sort,datedOnly]);
+ const upcoming=useMemo(()=>getUpcoming(filtered,today,4),[filtered,today]);
+ const todayList=useMemo(()=>records.filter(f=>occurrenceOn(f,today)),[records,today]);
+ const categories=[...new Set(records.map(f=>f.category))].sort();
+ const stateCounts=useMemo(()=>Object.fromEntries(festivalStates.map(s=>[s,filterFestivals(festivalRecords,{state:s,includeNational:false}).length])),[]);
+ const datedCount=entries.filter(e=>e.occurrence).length;
+ const changeScope=value=>{setScope(value);setLimit(pageSize);};
+ const chooseState=value=>{setState(value);setRegion(value?festivalRegions[value]:'');setLimit(pageSize);if(value)setScope('year');};
+ const chooseRegion=value=>{setRegion(value);if(state&&festivalRegions[state]!==value)setState('');setLimit(pageSize);if(value)setScope('year');};
+ const changeYear=value=>{setYear(Number(value));setSelectedDate(isoDate(Number(value),month,1));setLimit(pageSize);};
+ const chooseMonth=value=>{setMonth(Number(value));setSelectedDate(isoDate(year,Number(value),1));setScope('month');setLimit(pageSize);};
+ const moveMonth=offset=>{const d=new Date(year,month+offset,1);setYear(d.getFullYear());setMonth(d.getMonth());setSelectedDate(isoDate(d.getFullYear(),d.getMonth(),1));setScope('month');setLimit(pageSize);};
+ const jumpToday=()=>{setYear(Number(today.slice(0,4)));setMonth(Number(today.slice(5,7))-1);setSelectedDate(today);setScope('day');setLimit(pageSize);};
+ const clearFilters=()=>{setSearch('');setState('');setRegion('');setCategory('');setType('');setScale('');setTag('');setIncludeNational(false);setDatedOnly(false);setScope('month');setLimit(pageSize);};
+ const toggleFavorite=id=>setFavoriteIds(festivalService.setFavorite(id,!favoriteIds.includes(id)));
+ const openDetails=selection=>{setEntry(selection);const next=new URLSearchParams(params);next.set('festival',selection.festival.id);next.set('year',String(year));setParams(next,{replace:true});};
+ const closeDetails=()=>{setEntry(null);const next=new URLSearchParams(params);next.delete('festival');setParams(next,{replace:true});};
+ const goState=name=>{if(stateProfiles.some(s=>s.name===name))navigate('/state/'+encodeURIComponent(name));else{closeDetails();chooseState(name);resultsRef.current?.scrollIntoView({block:'start',behavior:'smooth'});}};
+ const filtersActive=Boolean(search||state||region||category||type||scale||tag||datedOnly);
+ const stateChoices=festivalStates.filter(s=>!region||festivalRegions[s]===region);
+ const yearOptions=[...new Set([...festivalYears,year])].sort();
+ return <div className={'festivalCalendarPage theme-'+theme}>
+  <header className="festivalThemeToolbar"><button type="button" className="festivalBackButton" onClick={()=>window.history.state?.idx>0?navigate(-1):navigate('/')}><ArrowLeft size={18}/> Back to explorer</button><button type="button" className="festivalBrand" onClick={()=>navigate('/')}><span>✦</span> INDIAN DIVERSITY</button><button type="button" className="festivalThemeButton" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} aria-pressed={theme==='dark'} onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Light mode':'Dark mode'}</span></button></header>
+  <main className="festivalCalendarMain">
+   <section className="festivalPageHeading"><div><span className="festivalEyebrow"><CalendarDays size={14}/> CULTURE THROUGHOUT THE YEAR</span><h1>Festivals of <em>India</em></h1><p>Discover celebrations, regional traditions and the stories behind them.</p><div className="festivalHeroStats"><span><strong>{festivalRecords.length}</strong> festival profiles</span><span><strong>28</strong> states</span><span><strong>8</strong> union territories</span></div></div><div className="festivalHeroPhotos" aria-hidden="true">{['holi','durga-puja','diwali'].map(id=><FestivalPhoto festival={festivalRecords.find(f=>f.id===id)} key={id}/>)}</div></section>
+   <section className="festivalToday"><div className="festivalTodayIcon"><Sun size={21}/></div><div><b>Today · {formatDate(today,{day:'numeric',month:'long',year:'numeric'})} (IST)</b>{todayList.length?<div className="festivalTodayList">{todayList.map(f=><button type="button" key={f.id} onClick={()=>openDetails({festival:f,occurrence:occurrenceOn(f,today)})}>{f.name} <ArrowRight size={13}/></button>)}</div>:<p>No festival is listed for today. Browse the calendar to plan ahead.</p>}</div><button type="button" onClick={jumpToday}>View today <ArrowRight size={15}/></button></section>
+   <section className="festivalFilters festivalCalendarPanel" aria-label="Festival filters">
+    <div className="festivalFilterHeading"><h2><SlidersHorizontal size={17}/> Find festivals</h2><button type="button" className="festivalTextButton" onClick={clearFilters} disabled={!filtersActive&&scope!=='saved'}>Reset filters</button></div>
+    <div className="festivalFilterGrid">
+     <label className="festivalSearch"><span>Search</span><div><Search size={18}/><input value={search} onChange={e=>{setSearch(e.target.value);setLimit(pageSize);if(e.target.value)setScope('year');}} placeholder="Festival, food, state…" aria-label="Search festivals"/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch('')}><X size={15}/></button>}</div></label>
+     <label><span>Region</span><select value={region} onChange={e=>chooseRegion(e.target.value)}><option value="">All India</option>{regionGroups.map(g=><option key={g}>{g}</option>)}</select></label>
+     <label><span>State / union territory</span><select value={state} onChange={e=>chooseState(e.target.value)}><option value="">All states & UTs</option>{stateChoices.map(s=><option key={s}>{s}</option>)}</select></label>
+     <label><span>Category</span><select value={category} onChange={e=>{setCategory(e.target.value);setLimit(pageSize);setScope('year');}}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+     <label><span>Year</span><select value={year} onChange={e=>changeYear(e.target.value)}>{yearOptions.map(y=><option key={y} value={y}>{y}</option>)}</select></label>
+     <label><span>Month</span><select value={scope==='year'||scope==='saved'?'all':month} onChange={e=>e.target.value==='all'?changeScope('year'):chooseMonth(e.target.value)}><option value="all">All months</option>{monthNames.map((m,i)=><option key={m} value={i}>{m}</option>)}</select></label>
     </div>
-  );
+    <div className="festivalFilterBottom"><div className="festivalTagFilters">{tagOptions.map(t=><button key={t} type="button" aria-pressed={tag===t} onClick={()=>{setTag(tag===t?'':t);setLimit(pageSize);setScope('year');}}>{t}</button>)}</div><button type="button" className="festivalTextButton" aria-expanded={moreFilters} onClick={()=>setMoreFilters(v=>!v)}>More filters <ChevronDown size={15}/></button></div>
+    {moreFilters&&<div className="festivalMoreFilters"><label><span>Tradition</span><select value={type} onChange={e=>{setType(e.target.value);setScope('year');setLimit(pageSize);}}><option value="">All traditions</option>{[...new Set(records.map(f=>f.traditionType))].sort().map(t=><option key={t}>{t}</option>)}</select></label><label><span>Scale</span><select value={scale} onChange={e=>{setScale(e.target.value);setScope('year');setLimit(pageSize);}}><option value="">All scales</option>{[...new Set(records.map(f=>f.scale))].sort().map(t=><option key={t}>{t}</option>)}</select></label><label className="festivalCheck"><input type="checkbox" checked={includeNational} onChange={e=>setIncludeNational(e.target.checked)}/> Include national festivals in region filters</label><label className="festivalCheck"><input type="checkbox" checked={datedOnly} onChange={e=>setDatedOnly(e.target.checked)}/> Confirmed / published dates only</label><label className="festivalCheck"><input type="checkbox" checked={includeLive} onChange={e=>setIncludeLive(e.target.checked)}/> Include third-party calendar-only entries</label></div>}
+    {(state||region)&&<p className="festivalFilterHint">{includeNational?'Including nationwide observances.':'Showing festivals linked to this region.'}<button type="button" className="festivalTextButton" onClick={()=>setIncludeNational(v=>!v)}>{includeNational?'Regional only':'Include all-India observances'}</button></p>}
+    {loadingFeed&&<p className="festivalFilterHint" role="status">Loading external calendar entries…</p>}{feedError&&<p className="festivalFilterHint" role="status">External feed unavailable; the curated catalogue is still available.</p>}
+   </section>
+   <section className="festivalStateExplorer"><div className="festivalFilterHeading"><h2><MapPin size={17}/> Explore by state</h2><button type="button" className="festivalTextButton" aria-expanded={statesExpanded} onClick={()=>setStatesExpanded(v=>!v)}>{statesExpanded?'Show less':'All 36 states & UTs'} <ChevronDown size={15}/></button></div><div className="festivalStateChips">{(statesExpanded?festivalStates:['Bihar','Uttar Pradesh','Uttarakhand','Rajasthan','Gujarat','Maharashtra','West Bengal','Kerala','Punjab','Assam']).map(s=><button key={s} type="button" aria-pressed={state===s} onClick={()=>chooseState(state===s?'':s)}>{s}<span>{stateCounts[s]}</span></button>)}</div></section>
+   <div className="festivalExplorerLayout">
+    <aside className="festivalCalendarSidebar">
+     <CalendarPanel year={year} month={month} selectedDate={selectedDate} today={today} records={filtered} onMonth={moveMonth} onDay={date=>{setSelectedDate(date);changeScope('day');}} onToday={jumpToday}/>
+     <section className="festivalQuickUpcoming"><div className="festivalPanelHead"><div><h2>Coming up</h2><span>Listed dates only</span></div><PartyPopper size={18}/></div>{upcoming.length?upcoming.map(e=><QuickFestival key={e.festival.id+e.occurrence.startDate} entry={e} onOpen={openDetails}/>):<p className="festivalMuted">No upcoming dates for these filters.</p>}</section>
+     <section className="festivalAICard"><RegionalFestivalAI/></section>
+    </aside>
+    <section className="festivalCatalogue" ref={resultsRef} aria-labelledby="festivalResultsTitle">
+     <div className="festivalCatalogueHeader"><div><span className="festivalEyebrow">{state||region||'EXPLORE INDIA'}</span><h2 id="festivalResultsTitle">{scope==='saved'?'My Festivals':scope==='day'?formatDate(selectedDate,{day:'numeric',month:'long',year:'numeric'}):scope==='month'?monthNames[month]+' '+year:'Festivals of '+year}</h2><p aria-live="polite">{entries.length} listed {entries.length===1?'festival':'festivals'} · {datedCount} with published dates</p></div><label className="festivalSort"><span>Sort</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="date">Date</option><option value="name">A–Z</option></select></label></div>
+     <div className="festivalScope" role="group" aria-label="Festival browsing mode">{[['month','This month'],['year','Full year'],['day','Selected day'],['saved','My Festivals ('+favoriteIds.length+')']].map(([id,label])=><button key={id} type="button" aria-pressed={scope===id} onClick={()=>changeScope(id)}>{id==='saved'&&<Heart size={14}/>} {label}</button>)}</div>
+     {entries.length?<><div className="festivalResultGrid">{entries.slice(0,limit).map(item=><FestivalCard key={item.festival.id+(item.occurrence?.startDate||'seasonal')} entry={item} today={today} favorite={favoriteIds.includes(item.festival.id)} onFavorite={toggleFavorite} onOpen={openDetails}/>)}</div>{limit<entries.length&&<div className="festivalMoreResults"><button type="button" className="festivalSecondaryButton" onClick={()=>setLimit(n=>n+pageSize)}>Show more festivals <ChevronDown size={16}/></button><small>Showing {Math.min(limit,entries.length)} of {entries.length}</small></div>}</>:<div className="festivalEmpty"><CalendarDays size={34}/><h3>{scope==='saved'?'No saved festivals match':'No festivals match these filters'}</h3><p>{scope==='day'?'Choose another highlighted day or browse the full month.':'Try a different state, period, or search.'}</p><button className="festivalSecondaryButton" type="button" onClick={scope==='day'?()=>changeScope('month'):clearFilters}>{scope==='day'?'Browse this month':'Clear filters'}</button></div>}
+     <p className="festivalCatalogueNote">Festival dates can vary by locality, lunar calendar and moon sighting. Seasonal profiles without a confirmed date are shown separately from calendar markers. Official calendars and photo credits are linked in each detail profile.</p>
+    </section>
+   </div>
+  </main>
+  {entry&&<FestivalDetail entry={entry} today={today} year={year} isFavorite={favoriteIds.includes(entry.festival.id)} onFavorite={toggleFavorite} onClose={closeDetails} onOpen={openDetails} onState={goState} records={records}/>}
+ </div>;
 }

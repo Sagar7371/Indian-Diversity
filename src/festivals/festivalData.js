@@ -1,10 +1,13 @@
-const annualDate = (monthDay) => [2026, 2027, 2028].map((year) => ({
+import { festivalPhotos, festivalCultureSources } from './festivalAttribution.js';
+import { YEARS, regionalFestivalRecords, enrichedDates, dateSourcesFor, festivalRegions } from './regionalFestivalData.js';
+
+const annualDate = (monthDay) => YEARS.map((year) => ({
   year,
   startDate: `${year}-${monthDay}`,
   endDate: `${year}-${monthDay}`
 }));
 
-export const festivalRecords = [
+const baseFestivalRecords = [
   {
     id: 'makar-sankranti',
     name: 'Makar Sankranti',
@@ -467,7 +470,20 @@ export const festivalRecords = [
   }
 ];
 
-export const festivalYears = [2026, 2027, 2028];
+const originalSeasons = {
+ 'makar-sankranti':[[1],'Mid-January'],pongal:[[1],'Mid-January'], 'saraswati-puja':[[1,2],'Vasant Panchami'], 'magh-bihu':[[1],'Mid-January'],
+ 'republic-day':[[1],'26 January'], 'independence-day':[[8],'15 August'], 'hindi-diwas':[[9],'14 September'], 'engineers-day':[[9],'15 September'], 'gandhi-jayanti':[[10],'2 October'],
+ 'durga-puja':[[9,10],'Ashwin Navratri'],vijayadashami:[[9,10],'Vijayadashami'],diwali:[[10,11],'Kartik Amavasya'], 'kali-puja':[[10,11],'Kartik Amavasya'], 'bandi-chhor-divas':[[10,11],'Around Diwali'], 'chhath-puja':[[10,11],'Kartik Shashthi'],christmas:[[12],'25 December']
+};
+const combined = [...baseFestivalRecords.map(f=>({...f,dates:enrichedDates[f.id]||f.dates,seasonMonths:originalSeasons[f.id]?.[0]||[],seasonLabel:originalSeasons[f.id]?.[1]||'Dates vary', ...(f.id==='diwali'?{duration:'Several days; main Deepawali date listed'}:{}), ...(f.id==='chhath-puja'?{duration:'Four days; local observance may vary'}:{})})),...regionalFestivalRecords];
+export const festivalRecords = combined.map(f=>{
+ const primary=festivalCultureSources[f.id];
+ const sources=[...(primary?[{title:primary[0],url:primary[1]}]:[]),...dateSourcesFor(f.id).map(([title,url])=>({title,url})),...(f.sources||[])];
+ const images=festivalPhotos[f.id]?[festivalPhotos[f.id]]:f.images;
+ const related=f.relatedFestivals?.length?f.relatedFestivals:combined.filter(x=>x.id!==f.id&&x.category===f.category&&x.states.some(s=>s!=='Pan India'&&f.states.includes(s))).slice(0,4).map(x=>x.id);
+ return {...f,regions:[...new Set([...f.regions,...f.states.map(s=>festivalRegions[s]).filter(Boolean)])],images,relatedFestivals:related,sources:[...new Map(sources.map(s=>[s.url,s])).values()],dateNote:f.dateNote||'Published calendar dates may differ by region.'};
+});
+export const festivalYears = YEARS;
 
 export const festivalDocumentSchemaExample = {
   name: 'Festival name',
