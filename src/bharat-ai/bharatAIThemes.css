@@ -1,0 +1,136 @@
+/* Theme overrides are scoped to Bharat AI; its dark visual design and all
+   existing layouts and controls remain intact. Ivory/lavender day mode. */
+.bharatPage.bharatTheme-light {
+  --ba-ink: #253149;
+  --ba-muted: #58637a;
+  --ba-bg: #f7f5f0;
+  --ba-surface: #fffefa;
+  --ba-line: #ddd5e7;
+  --ba-orange: #8a542c;
+  --ai-soft: #f6f1fa;
+  --ai-accent: #7050a2;
+  --ai-shadow: 0 10px 28px rgba(48, 32, 75, .09);
+  color-scheme: light;
+  color: var(--ba-ink) !important;
+  background: radial-gradient(ellipse at 82% 3%, #e9e1f6, transparent 45%), linear-gradient(145deg, #faf7ef, #f5f3fa) !important;
+}
+.bharatPage.bharatTheme-dark { color-scheme: dark; }
+.bharatPage.bharatTheme-light .bharatNav {
+  background: linear-gradient(110deg, #fffdf9, #f1edf8) !important;
+  border-color: var(--ba-line) !important;
+  box-shadow: var(--ai-shadow);
+}
+.bharatPage.bharatTheme-light :is(.bharatBrand, .bharatNavLink, .bharatBack, .bharatAuthBtn) { color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light .bharatBrand small { color: var(--ba-muted); }
+.bharatPage.bharatTheme-light :is(.bharatNavLink, .bharatBack, .bharatAuthBtn) {
+  border-color: var(--ba-line) !important;
+  background: #ffffffa6 !important;
+}
+.bharatPage.bharatTheme-light :is(.bharatNavLink, .bharatBack, .bharatAuthBtn):hover { color: var(--ai-accent) !important; background: #eee7f8 !important; }
+.bharatPage.bharatTheme-light :is(.bharatLuxuryHero, .bharatLuxuryAside, .bharatWorkspace, .bharatTools, .bharatAuthModal) {
+  background: linear-gradient(145deg, #fffefa, #f8f5fc) !important;
+  border-color: var(--ba-line) !important;
+  box-shadow: var(--ai-shadow);
+  color: var(--ba-ink) !important;
+}
+.bharatPage.bharatTheme-light :is(.bharatLuxuryIntro h1, .bharatAsideWelcome h2, .bharatAsideTop, .bharatSectionIntro h2, .bharatPanelHead h2, .bharatWelcome h3, .bharatAuthModal h2, .bharatQuiz legend, .bharatRecommendationGrid h3, .bharatJourneyGrid h3, .bharatPanel h2, .bharatPanel h3, .bharatFoodDetail h2, .bharatDiscoverGrid strong, .bharatQuestionGroups h3) { color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light .bharatLuxuryIntro h1 em {
+  background-image: linear-gradient(105deg, #9c5d33, #92558f, #515bad);
+  color: transparent !important;
+}
+.bharatPage.bharatTheme-light :is(.bharatEyebrow, .bharatLuxuryKicker, .bharatAsideWelcome>span) { color: #825992 !important; }
+.bharatPage.bharatTheme-light :is(.bharatLuxuryDescription, .bharatLuxuryFacts, .bharatAsideTop small, .bharatAsideWelcome p, .bharatAsideNote, .bharatAsideActions small, .bharatSectionIntro p, .bharatWelcome>p, .bharatHint, .bharatFootnote, .bharatUsageLine, .bharatChatSetting, .bharatIntro, .bharatPanel p, .bharatForm label, .bharatAuthModal p, .bharatAuthModal label, .bharatRecommendationGrid p, .bharatJourneyGrid p, .bharatDiscoverGrid small, .bharatQuestionGroups small, .bharatMessageBody time, .bharatSearchCard small, .bharatSearchCard span) { color: var(--ba-muted) !important; }
+.bharatPage.bharatTheme-light :is(.bharatAsideActions button, .bharatOutlineButton, .bharatTools button, .bharatSecondary, .bharatPromptGrid button, .bharatDiscoverGrid button, .bharatQuestionGroups article, .bharatRecommendationGrid article, .bharatJourneyGrid article, .bharatQuiz fieldset, .bharatQuiz fieldset>label, .bharatSearchCard, .bharatChatImage, .bharatRecentList, .bharatSavedAnswers>article, .bharatRelated button, .bharatMessageMenu button) {
+  border-color: var(--ba-line) !important;
+  background: #fffefa !important;
+  color: var(--ba-ink) !important;
+  box-shadow: none;
+}
+.bharatPage.bharatTheme-light :is(.bharatAsideActions button, .bharatOutlineButton, .bharatTools button, .bharatSecondary, .bharatPromptGrid button, .bharatDiscoverGrid button):hover,
+.bharatPage.bharatTheme-light .bharatTools button.active {
+  background: #eee6f7 !important;
+  border-color: #b197cf !important;
+  color: #513779 !important;
+}
+.bharatPage.bharatTheme-light :is(.bharatChat, .bharatPanel, .bharatWelcome, .bharatResult, .bharatFoodDetail) { color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light :is(.bharatPanelHead, .bharatMessageMenu, .bharatCitations) { border-color: var(--ba-line); }
+.bharatPage.bharatTheme-light :is(.bharatMessageBody, .bharatResult) {
+  background: #f2eef8 !important;
+  border-color: #dfd7eb !important;
+  color: var(--ba-ink) !important;
+  box-shadow: none;
+}
+.bharatPage.bharatTheme-light .bharatMessage.user .bharatMessageBody {
+  background: #f5e9d9 !important;
+  border-color: #e2cfb4 !important;
+  color: var(--ba-ink) !important;
+}
+.bharatPage.bharatTheme-light :is(.bharatMessageBody p, .bharatResult p, .bharatResult h3) { color: inherit !important; }
+.bharatPage.bharatTheme-light :is(.bharatMessageBadge, .bharatBotIcon) { background: #e9dff3 !important; color: #6a4895 !important; }
+.bharatPage.bharatTheme-light .bharatMessage.user .bharatMessageBadge { background: #eddfca !important; color: #7d562d !important; }
+.bharatPage.bharatTheme-light :is(.bharatComposer, .bharatDropdownTrigger, .bharatDropdownMenu, .bharatForm input, .bharatForm textarea, .bharatForm select, .bharatAuthModal input, select, .bharatQuizSetup input) {
+  background: #fffefa !important;
+  color: var(--ba-ink) !important;
+  border-color: #cfc3dd !important;
+  color-scheme: light;
+}
+.bharatPage.bharatTheme-light .bharatComposer { box-shadow: var(--ai-shadow); }
+.bharatPage.bharatTheme-light :is(.bharatComposer textarea, .bharatComposer textarea:focus) { color: var(--ba-ink) !important; background: transparent !important; }
+.bharatPage.bharatTheme-light :is(input,textarea)::placeholder { color: #77768b !important; }
+.bharatPage.bharatTheme-light .bharatVoiceButton { color: var(--ai-accent) !important; background: #f1ebf7 !important; border-color: var(--ba-line) !important; }
+.bharatPage.bharatTheme-light .bharatDropdownOption { background: #fffefa !important; color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light :is(.bharatDropdownOption.isSelected, .bharatDropdownOption:hover, .bharatDropdownOption:focus-visible) { background: #eee6f7 !important; color: #513779 !important; }
+.bharatPage.bharatTheme-light select :is(option,optgroup) { background: #fffefa; color: var(--ba-ink); }
+.bharatPage.bharatTheme-light :is(.bharatDropdownChevron, .bharatCitations a, .bharatGoogleMore, .bharatMessageQuickActions button, .bharatRelated button, .bharatSearchCard strong, .bharatRecommendationGrid article button, .bharatQuestionGroups button, .bharatTyping) { color: #7050a2 !important; }
+.bharatPage.bharatTheme-light .bharatError { border-color: #e6b5b0 !important; background: #fff1ed !important; color: #973c3c !important; }
+.bharatPage.bharatTheme-light .bharatMessages { scrollbar-color: #bcaace transparent; }
+.bharatPage.bharatTheme-light .bharatOverlay { background: #1b183d80; }
+
+/* Compact modal's existing layout and icon sizes are retained; only the
+   backgrounds, contrast and action states are swapped. */
+.bharatPage.bharatTheme-light.bharatCompact .bharatWorkspace { background: transparent !important; box-shadow: none !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactWelcome h2,
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactChatIntro b { color: #98612b !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactWelcome strong,
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactFeatureGrid button b { color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatCompactWelcome p, .bharatCompactChatIntro p, .bharatCompactFeatureGrid button small) { color: var(--ba-muted) !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactFeatureGrid button {
+  background: linear-gradient(145deg, #fffefa, #f7f3fb) !important;
+  color: var(--ba-ink) !important;
+  border-color: #ded4e8 !important;
+  box-shadow: 0 5px 14px #33264c10;
+}
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactFeatureGrid button:hover { background: #ede4f7 !important; border-color: #ba9ed6 !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatCompactFeatureGrid button>svg { color: #9a6537 !important; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatStateSuggestions, .bharatStateAutocomplete, .bharatCompactSubnav) { background: #fffefa !important; color: var(--ba-ink) !important; border-color: var(--ba-line) !important; box-shadow: none; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatStateSuggestions button, .bharatStateAutocomplete button, .bharatCompactSubnav button, .bharatStateSuggestions strong) { color: #7050a2 !important; background: transparent !important; border-color: var(--ba-line) !important; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatStateSuggestions button, .bharatStateAutocomplete button):hover { background: #eee6f7 !important; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatPanel input, .bharatPanel select, .bharatPanel textarea) { background: #fffefa !important; color: var(--ba-ink) !important; border-color: var(--ba-line) !important; }
+.bharatPage.bharatTheme-light.bharatCompact :is(.bharatPanel label, .bharatPanel p, .bharatHint) { color: var(--ba-muted) !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatPanel :is(h2,h3) { color: var(--ba-ink) !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatChatActions>.bharatSecondary { background: #f1ebf7 !important; color: #7050a2 !important; border-color: var(--ba-line) !important; }
+.bharatPage.bharatTheme-light.bharatCompact .bharatMessageBody p { color: inherit !important; }
+
+.bharatAIModal.bharatModalTheme-light {
+  background: #f7f4fa !important; color: #253149; border-color: #d8cbe5;
+}
+.bharatModalTheme-light .bharatAIModalHead {
+  background: linear-gradient(110deg, #fffdf8, #f2edf9) !important;
+  border-bottom-color: #ddd5e7 !important; color: #253149;
+}
+.bharatModalTheme-light .bharatAIModalHead strong { color: #253149; }
+.bharatModalTheme-light .bharatAIModalHead small { color: #58637a; }
+.bharatModalTheme-light .bharatAIModalHead > button:not(.bharatThemeToggle) { color: #58637a; }
+.bharatModalTheme-light .bharatAIModalHead > button:not(.bharatThemeToggle):hover { background: #e9e1f3; color: #674991; }
+.bharatModalTheme-light .bharatAIModalContent { background: #f7f4fa !important; }
+.bharatModalTheme-dark .bharatAIModalHead {
+  background: linear-gradient(110deg, #101a37, #262042) !important; border-bottom-color: #524463;
+}
+.bharatModalTheme-dark .bharatAIModalHead strong { color: #fff2d7; }
+.bharatModalTheme-dark .bharatAIModalHead small { color: #bfc5df; }
+.bharatModalTheme-dark .bharatAIModalHead > button:not(.bharatThemeToggle) { color: #e0d9ec; }
+.bharatModalTheme-dark .bharatAIModalContent { background: #0b1531 !important; }
+@media(max-width: 560px) {
+  .bharatPage:not(.bharatEmbedded) .bharatNav { flex-wrap: wrap; gap: 9px; }
+  .bharatPage:not(.bharatEmbedded) .bharatNavRight { flex-wrap: wrap; gap: 8px !important; }
+}

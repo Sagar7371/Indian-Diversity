@@ -12,6 +12,8 @@ import './components/siteHoverOrbit.css';
 import { useTypingGradient } from './components/useTypingGradient.js';
 import HeritageNavigator from './components/HeritageNavigator.jsx';
 import { useCultureTheme } from './components/useCultureTheme.js';
+import { ThemeSuggestion, ThemeToggle } from './components/ThemeExperience.jsx';
+import './components/themeExperience.css';
 import { HeritageRegionMap, RegionExploreDialog, mapRegionChoices } from './components/HeritageRegionMap.jsx';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
@@ -1111,6 +1113,19 @@ function App() {
   const activeSectionRef = useRef(location.state?.target || 'home');
   const navigate = useNavigate();
   const [showPremiumPromo, setShowPremiumPromo] = useState(false);
+  const [showThemeSuggestion, setShowThemeSuggestion] = useState(false);
+  const themeSuggestionTimer = useRef(null);
+  const suggestionShown = useRef(false);
+  const closeThemeSuggestion = () => {
+    window.clearTimeout(themeSuggestionTimer.current);
+    setShowThemeSuggestion(false);
+  };
+  // Cancel delayed suggestions on route change or unmount, and dismiss when
+  // the visitor already switches mode via the normal toggle.
+  useEffect(() => {
+    closeThemeSuggestion();
+    return () => window.clearTimeout(themeSuggestionTimer.current);
+  }, [location.pathname, activeView, theme]);
 
   useEffect(() => {
     if (location.pathname !== '/') {
@@ -1124,13 +1139,18 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 
-  const dismissPremiumPromo = () => {
+  const dismissPremiumPromo = (suggestTheme = true) => {
     try {
       sessionStorage.setItem('indian-diversity-premium-promo-dismissed', '1');
     } catch {
       // Dismissal still applies for the current render.
     }
     setShowPremiumPromo(false);
+    if (suggestTheme !== false && !suggestionShown.current && activeView === 'home' && location.pathname === '/') {
+      suggestionShown.current = true;
+      window.clearTimeout(themeSuggestionTimer.current);
+      themeSuggestionTimer.current = window.setTimeout(() => setShowThemeSuggestion(true), 450);
+    }
   };
 
   useEffect(() => {
@@ -1416,13 +1436,17 @@ function App() {
               <span><Trophy size={15} /> Premium member benefits</span>
               <span><Sparkles size={15} /> More ways to explore</span>
             </div>
-            <button className="premiumPromoCTA" type="button" onClick={() => { dismissPremiumPromo(); navigate('/membership'); }}>
+            <button className="premiumPromoCTA" type="button" onClick={() => { dismissPremiumPromo(false); navigate('/membership'); }}>
               Explore Premium <ArrowRight size={17} />
             </button>
             <button className="premiumPromoLater" type="button" onClick={dismissPremiumPromo}>Maybe later</button>
             <small>Already a member? Sign in from the Premium page.</small>
           </section>
         </div>
+      )}
+      {showThemeSuggestion && !showPremiumPromo && !cultureMenuOpen && !desktopSearchOpen && !mobileSearchOpen && activeView === 'home' && (
+        <ThemeSuggestion theme={theme} onClose={closeThemeSuggestion}
+          onSwitch={() => { closeThemeSuggestion(); setTheme(current => current === 'dark' ? 'light' : 'dark'); }} />
       )}
       <header className={`cultureNavbar${navScrolled ? ' isScrolled' : ''}${desktopSearchOpen ? ' isSearchOpen' : ''}`}>
         <button className="cultureNavbarBrand" type="button" onClick={() => navScroll('home')} aria-label="Indian Diversity home">
@@ -2673,6 +2697,7 @@ function App() {
 }
 
 function BharatAIPopup() {
+  const [theme, setTheme] = useCultureTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [expanded, setExpanded] = useState(false);
@@ -2791,8 +2816,8 @@ function BharatAIPopup() {
   }
 
   return <div className="bharatAIModalOverlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpanded(false); }}>
-    <section className="bharatAIModal" role="dialog" aria-modal="true" aria-label="Bharat AI assistant">
-      <header className="bharatAIModalHead"><span className="bharatAIModalMark" aria-hidden="true"><Bot size={22}/></span><span className="bharatAIModalTitle"><strong>Bharat AI</strong><small>Your Cultural Guide to India</small><em><i/> Online</em></span><button className="bharatModalMinimize" type="button" onClick={() => setExpanded(false)} aria-label="Minimize Bharat AI">—</button><button type="button" onClick={() => setExpanded(false)} aria-label="Close Bharat AI"><X size={19} /></button></header>
+    <section className={`bharatAIModal bharatModalTheme-${theme}`} role="dialog" aria-modal="true" aria-label="Bharat AI assistant">
+      <header className="bharatAIModalHead"><span className="bharatAIModalMark" aria-hidden="true"><Bot size={22}/></span><span className="bharatAIModalTitle"><strong>Bharat AI</strong><small>Your Cultural Guide to India</small><em><i/> Online</em></span><ThemeToggle theme={theme} setTheme={setTheme} /><button className="bharatModalMinimize" type="button" onClick={() => setExpanded(false)} aria-label="Minimize Bharat AI">—</button><button type="button" onClick={() => setExpanded(false)} aria-label="Close Bharat AI"><X size={19} /></button></header>
       <div className="bharatAIModalContent"><React.Suspense fallback={<div className="bharatModalLoading">Opening Bharat AI…</div>}><BharatAIPage embedded compact initialTool={modalInitialTool === 'chat' ? 'home' : modalInitialTool} initialPrompt={assistantPrompt} onInitialPromptSent={() => setAssistantPrompt('')} onClose={() => { setExpanded(false); navigate('/'); }} /></React.Suspense></div>
     </section>
   </div>;
