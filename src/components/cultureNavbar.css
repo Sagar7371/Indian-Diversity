@@ -743,9 +743,117 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   .cultureNavbarThemeThumb { top: 4px; bottom: 4px; }
 }
 
-/* Ivory glass in daylight, midnight glass at night. Layout and interaction
-   are shared, so changing themes never changes the navbar's geometry. */
-.app.theme-light :is(.cultureNavbar, .cultureNavbarMobilePanel, .cultureNavbarDrawerLayer) {
+/* The light-mode page keeps its light surfaces, but the primary navigation
+   borrows the hero's sapphire sky, violet sunset and warm gold accents.
+   The underlying nav layout, sticky behavior and controls are unchanged. */
+.app.theme-light :is(.cultureNavbar, .cultureNavbarMobilePanel) {
+  --nav-navy: #0b1331;
+  --nav-navy-raised: #211d46;
+  --nav-cyan: #d6dfff;
+  --nav-cyan-border: rgba(183, 180, 238, .32);
+  --nav-text: #fff8eb;
+  --nav-muted: #dce1f3;
+  --nav-gold-light: #fff1c4;
+  --nav-gold: #e7c47a;
+  --nav-gold-dark: #ba8f4b;
+  --nav-button: rgba(190, 184, 248, .075);
+  color-scheme: dark;
+}
+.app.theme-light .cultureNavbar {
+  background: rgba(8, 13, 39, .88);
+  border-bottom-color: rgba(231, 196, 122, .46);
+  box-shadow: 0 7px 26px rgba(7, 9, 35, .28), inset 0 1px 0 rgba(240, 210, 145, .09);
+}
+.app.theme-light .cultureNavbar::before {
+  background:
+    radial-gradient(ellipse at 55% -50%, rgba(101, 73, 181, .42), transparent 72%),
+    radial-gradient(ellipse at 100% 100%, rgba(156, 86, 105, .22), transparent 49%),
+    linear-gradient(105deg, #081333 0%, #101943 47%, #20183d 100%);
+}
+.app.theme-light .cultureNavbar.isScrolled {
+  border-bottom-color: rgba(231, 196, 122, .37);
+  background: rgba(8, 13, 39, .84);
+  box-shadow: 0 5px 22px rgba(7, 9, 35, .24);
+}
+.app.theme-light .cultureNavbar.isScrolled .cultureNavbarLink {
+  color: var(--nav-muted);
+  text-shadow: 0 1px 5px rgba(4, 7, 23, .56);
+}
+.app.theme-light .cultureNavbarLink:is(:hover, :focus-visible, [aria-current="page"]),
+.app.theme-light .cultureNavbar.isScrolled .cultureNavbarLink:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: var(--nav-gold-light);
+}
+.app.theme-light .cultureNavbarLink[aria-current="page"] {
+  background: linear-gradient(150deg, rgba(231, 196, 122, .15), rgba(231, 196, 122, .045));
+}
+.app.theme-light .cultureNavbarLink::after {
+  background: linear-gradient(90deg, #c69647, #f9e4a2, #f0c878);
+  box-shadow: 0 0 8px rgba(240, 200, 120, .32);
+}
+.app.theme-light .cultureNavbarBrand { color: var(--nav-text); }
+.app.theme-light .cultureNavbarBrandName {
+  color: #f9e4a2;
+  animation-name: cultureNavbarDayColor;
+}
+@keyframes cultureNavbarDayColor {
+  0%, 100% { color: #f9e4a2; text-shadow: 0 0 10px rgba(249, 228, 162, .20); }
+  34% { color: #fff4df; text-shadow: 0 0 10px rgba(255, 244, 223, .16); }
+  67% { color: #ded6ff; text-shadow: 0 0 10px rgba(222, 214, 255, .20); }
+}
+.app.theme-light .cultureNavbarMark {
+  color: #ffeec0;
+  border-color: rgba(231, 196, 122, .66);
+  background: radial-gradient(circle at 34% 24%, #53507d, #252449 48%, #10162e 100%);
+  box-shadow: 0 0 13px rgba(231, 196, 122, .14), inset 0 1px 1px rgba(255, 238, 192, .24);
+  text-shadow: 0 0 9px rgba(255, 230, 161, .55);
+}
+.app.theme-light .cultureNavbar .cultureNavbarIcon { color: var(--nav-cyan); }
+.app.theme-light .cultureNavbar .cultureNavbarIcon:hover {
+  border-color: rgba(231, 196, 122, .62);
+  background: rgba(231, 196, 122, .10);
+  color: var(--nav-gold-light);
+}
+.app.theme-light .cultureNavbarPremium {
+  background: linear-gradient(145deg, #37304b, #24213c 56%, #413039);
+  border-color: rgba(231, 196, 122, .76);
+  box-shadow: 0 3px 15px rgba(8, 9, 32, .22), inset 0 1px 0 rgba(249, 228, 162, .15);
+}
+.app.theme-light .cultureNavbarPremium:hover {
+  background: linear-gradient(145deg, #4a3a4c, #302842 56%, #513b3d);
+  border-color: var(--nav-gold-light);
+}
+.app.theme-light .cultureNavbarPremiumLabel {
+  background-image: linear-gradient(117deg, #fff1c2, #f0ce79 55%, #e7c47a);
+}
+/* Only the collapsed opener gets a sapphire fill: the existing expanded
+   black typing-gradient pill still owns its own background and animation. */
+.app.theme-light .cultureNavbarSearch.isCollapsed {
+  background: linear-gradient(145deg, #242a4d, #151b38);
+  border-color: var(--nav-cyan-border);
+  box-shadow: 0 0 12px rgba(181, 170, 238, .11), inset 0 1px 0 rgba(229, 224, 255, .08);
+}
+.app.theme-light .cultureNavbar .cultureNavbarLinks.isOpen,
+.app.theme-light .cultureNavbarSearchResults,
+.app.theme-light .cultureNavbarMobilePanel {
+  background: linear-gradient(145deg, #161f43, #1e193a);
+  box-shadow: 0 15px 35px rgba(7, 9, 35, .30);
+  border-color: var(--nav-cyan-border);
+}
+.app.theme-light .cultureNavbarMobilePanel .cultureNavbarSearchResults {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.app.theme-light .cultureNavbar .cultureNavbarTheme {
+  background: linear-gradient(145deg, #11162e, #292442);
+  border-color: rgba(231, 196, 122, .65);
+  box-shadow: inset 0 2px 6px rgba(4, 6, 22, .53), 0 0 12px rgba(231, 196, 122, .13);
+}
+.app.theme-light .cultureNavbarThemeMoon { color: #dce1f3; }
+
+/* The all-sections drawer stays genuinely light, like the rest of the page.
+   Its existing gold hover animation and navigation remain independent. */
+.app.theme-light .cultureNavbarDrawerLayer {
   --nav-navy: #fffdf7;
   --nav-navy-raised: #e9f0ef;
   --nav-cyan: #126e83;
@@ -758,55 +866,16 @@ body.indiaSplashActive .app:not(.hasBackButton) > .cultureNavbar {
   --nav-button: rgba(232, 240, 241, .75);
   color-scheme: light;
 }
-.app.theme-light .cultureNavbar {
-  border-bottom-color: var(--nav-cyan-border);
-  box-shadow: 0 6px 24px rgba(33, 55, 69, .08);
-}
-.app.theme-light .cultureNavbar::before { background: linear-gradient(112deg, #fffdf7, #eaf2f3); }
-.app.theme-light .cultureNavbar.isScrolled { border-bottom-color: var(--nav-cyan-border); }
-.app.theme-light .cultureNavbar.isScrolled .cultureNavbarLink { color: var(--nav-muted); text-shadow: 0 1px 6px #fff; }
-.app.theme-light .cultureNavbarLink:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--nav-cyan); }
-.app.theme-light .cultureNavbarLink[aria-current="page"] { background: rgba(18, 110, 131, .07); }
-.app.theme-light .cultureNavbarBrand { color: var(--nav-text); }
-.app.theme-light .cultureNavbarBrandName { color: #80551c; animation-name: cultureNavbarDayColor; }
-@keyframes cultureNavbarDayColor {
-  0%, 100% { color: #80551c; text-shadow: 0 0 10px rgba(190, 144, 63, .16); }
-  34% { color: #126e83; text-shadow: 0 0 10px rgba(18, 110, 131, .14); }
-  67% { color: #604785; text-shadow: 0 0 10px rgba(96, 71, 133, .14); }
-}
-.app.theme-light .cultureNavbarIcon { color: var(--nav-cyan); }
-.app.theme-light .cultureNavbarIcon:hover { border-color: var(--nav-cyan); background: #e0edf0; }
-.app.theme-light .cultureNavbarPremium {
-  background: linear-gradient(145deg, #fff8de, #eee0b8);
-  border-color: #b28c46;
-  box-shadow: 0 3px 12px rgba(166, 121, 43, .14);
-}
-.app.theme-light .cultureNavbarPremium:hover { background: linear-gradient(145deg, #fff3ca, #e7d09b); }
-.app.theme-light .cultureNavbarPremiumLabel { background-image: linear-gradient(117deg, #82561a, #6e4813); }
-.app.theme-light .cultureNavbarSearch { background: #f0f6f6; border-color: var(--nav-cyan-border); }
-.app.theme-light .cultureNavbarSearch.isExpanded { background: linear-gradient(110deg, #ffffff, #eaf2f3); }
-.app.theme-light .cultureNavbarSearchTool { color: var(--nav-muted); }
-.app.theme-light :is(.cultureNavbarSearchFields, .cultureNavbarMobileForm) input:placeholder-shown {
-  color: var(--nav-cyan);
-  animation-name: cultureNavbarDayColor;
-}
-.app.theme-light .cultureNavbarSearchResults,
-.app.theme-light .cultureNavbarMobilePanel,
 .app.theme-light .cultureNavbarDrawer {
   background: linear-gradient(145deg, #fffdf7, #edf3f3);
   box-shadow: 0 15px 35px rgba(33, 55, 69, .17);
   border-color: var(--nav-cyan-border);
 }
-.app.theme-light .cultureNavbarMobileForm { background: #fff; }
+.app.theme-light .cultureNavbarDrawer .cultureNavbarIcon { color: var(--nav-cyan); }
+.app.theme-light .cultureNavbarDrawer .cultureNavbarIcon:hover { border-color: var(--nav-cyan); background: #e0edf0; }
 .app.theme-light .cultureNavbarDrawerLinks button {
   background: #fffdf8;
   border-color: var(--nav-cyan-border);
 }
 .app.theme-light .cultureNavbarDrawerLinks button:hover { background: #e4eff0; border-color: var(--nav-cyan); }
 .app.theme-light .cultureNavbarDrawerLinks button svg { color: var(--nav-cyan); }
-.app.theme-light .cultureNavbar .cultureNavbarTheme {
-  background: linear-gradient(145deg, #d9e4e7, #f5f5ef);
-  border-color: #b28c46;
-  box-shadow: inset 0 2px 6px rgba(33, 55, 69, .10), 0 0 12px rgba(177, 138, 69, .12);
-}
-.app.theme-light .cultureNavbarThemeMoon { color: #536e80; }
