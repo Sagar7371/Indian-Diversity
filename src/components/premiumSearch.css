@@ -50,10 +50,12 @@
   inset: -3px;
   background: var(--premium-search-gradient);
   filter: blur(8px);
-  opacity: .22;
+  opacity: .18;
   transition: opacity .18s ease;
 }
-.premiumSearch:focus-within .premiumSearchAura { opacity: .36; }
+.premiumSearch:focus-within .premiumSearchAura { opacity: .25; }
+/* The glow lights up only during the click/typing activity window. */
+.premiumSearch[data-gradient-running="true"] .premiumSearchAura { opacity: .65; }
 .premiumSearch.isCollapsed::before,
 .premiumSearch.isCollapsed .premiumSearchAura { visibility: hidden; }
 

@@ -1008,6 +1008,7 @@ function App() {
     desktopSearchHoverTimer.current = window.setTimeout(() => setDesktopSearchHovered(false), 110);
   };
   const engageDesktopSearch = () => {
+    desktopGradient.activity();
     setDesktopSearchActive(true);
     cancelAnimationFrame(desktopSearchFocusFrame.current);
     desktopSearchFocusFrame.current = requestAnimationFrame(() => desktopSearchRef.current?.focus());
@@ -1458,7 +1459,8 @@ function App() {
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') openSearchPage();
                   }}
-                  placeholder={desktopPlaceholder} onBlur={pauseDesktopGradient}
+                  placeholder={desktopPlaceholder}
+                  onFocus={desktopGradient.activity} onClick={desktopGradient.activity} onBlur={pauseDesktopGradient}
                   aria-label="Search Indian culture"
                 />
                 <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice" title="Voice search"><Mic size={18} strokeWidth={1.8}/></button>
@@ -1539,7 +1541,7 @@ function App() {
       <div id="culture-mobile-search" className={`cultureNavbarMobilePanel ${mobileSearchOpen ? 'isOpen' : 'isClosed'}`} aria-hidden={!mobileSearchOpen}>
         <form ref={mobileGradient.ref} className="cultureNavbarMobileForm premiumSearch" onSubmit={(event) => { event.preventDefault(); openSearchPage(); setMobileSearchOpen(false); }}>
           <span className="premiumSearchAura" aria-hidden="true" />
-          <input ref={mobileSearchRef} value={navSearch} onChange={(event) => { setNavSearch(event.target.value); mobileGradient.activity(); }} placeholder="Search anything..." onBlur={pauseMobileGradient} onKeyDown={(event) => { if (event.key === 'Escape') { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); } }} aria-label="Search Indian culture"/>
+          <input ref={mobileSearchRef} value={navSearch} onChange={(event) => { setNavSearch(event.target.value); mobileGradient.activity(); }} placeholder="Search anything..." onFocus={mobileGradient.activity} onClick={mobileGradient.activity} onBlur={pauseMobileGradient} onKeyDown={(event) => { if (event.key === 'Escape') { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); } }} aria-label="Search Indian culture"/>
           <button className="cultureNavbarSearchTool" type="button" onClick={startVoiceSearch} aria-label="Search by voice"><Mic size={19} strokeWidth={1.8}/></button>
           <button className="cultureNavbarSearchTool" type="button" onClick={() => { setMobileSearchOpen(false); setNavSearch(''); mobileSearchButtonRef.current?.focus(); }} aria-label="Close search"><X size={18} strokeWidth={1.8}/></button>
           <button className="premiumSearchSubmit" type="submit" aria-label="Submit search" title="Search"><ArrowRight size={19} strokeWidth={2.6}/></button>
@@ -2841,7 +2843,7 @@ function SearchResultsPage() {
         <p className="searchPageIntro">Choose a result to open the exact state profile or culture section.</p>
         <form ref={gradient.ref} className="searchPageForm premiumSearch" onSubmit={submitSearch}>
           <span className="premiumSearchAura" aria-hidden="true" />
-          <input value={searchInput} onChange={(event) => { setSearchInput(event.target.value); gradient.activity(); }} onBlur={gradient.pause} placeholder="Search across India..." aria-label="Search across India" autoFocus />
+          <input value={searchInput} onChange={(event) => { setSearchInput(event.target.value); gradient.activity(); }} onClick={gradient.activity} onFocus={(event) => { if (event.relatedTarget) gradient.activity(); }} onBlur={gradient.pause} placeholder="Search across India..." aria-label="Search across India" autoFocus />
           <button className="premiumSearchSubmit" type="submit" aria-label="Search" title="Search"><ArrowRight size={22} strokeWidth={2.6} /></button>
         </form>
         {query && <div className="searchResultCount">{results.length} results for <strong>“{query}”</strong></div>}

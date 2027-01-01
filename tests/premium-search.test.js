@@ -76,3 +76,30 @@ test('the persistent CSS orbit pauses/resumes via play-state rather than resetti
   assert.match(css, /\[data-gradient-running="true"\] \{ animation-play-state: running; \}/);
   assert.match(css, /conic-gradient\(from var\(--premium-search-angle\)/);
 });
+
+test('click/focus lights up the border before typing; a second click resumes the same activity window', () => {
+  const c = setup();
+  c.activity(); // open or click the empty input
+  assert.equal(c.isRunning(), true);
+  c.tick(699);
+  assert.equal(c.isRunning(), true);
+  c.tick(1);
+  assert.equal(c.isRunning(), false);
+  c.activity(); // clicking an already-focused input
+  c.tick(500);
+  c.activity(); // typing continues the same orbit and restarts the idle timer
+  c.tick(699);
+  assert.equal(c.isRunning(), true);
+  c.tick(1);
+  assert.equal(c.isRunning(), false);
+});
+
+test('existing search fields wire click/focus to the same animation controller', () => {
+  const src = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/components/premiumSearch.css', import.meta.url), 'utf8');
+  assert.match(src, /const engageDesktopSearch = \(\) => \{\s*desktopGradient\.activity\(\)/);
+  assert.match(src, /onFocus=\{desktopGradient\.activity\} onClick=\{desktopGradient\.activity\} onBlur=\{pauseDesktopGradient\}/);
+  assert.match(src, /onFocus=\{mobileGradient\.activity\} onClick=\{mobileGradient\.activity\} onBlur=\{pauseMobileGradient\}/);
+  assert.match(src, /onClick=\{gradient\.activity\}/);
+  assert.match(css, /\[data-gradient-running="true"\] \.premiumSearchAura \{ opacity: \.65; \}/);
+});
