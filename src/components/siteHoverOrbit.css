@@ -1,0 +1,136 @@
+/* Site-wide hover orbits. Only the border is painted; every control, image,
+   card background, radius, layout and existing hover transition stays intact.
+   The search and golden navbar actions remain independent. */
+@property --site-orbit-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes siteHoverOrbit {
+  from { --site-orbit-angle: 0deg; }
+  to { --site-orbit-angle: 360deg; }
+}
+
+/* Set defaults on each card, so a hovered parent never turns on its children.
+   :where keeps the positioning fallback below existing sticky/absolute rules. */
+:where(
+  /* Navigation */
+  .cultureNavbar, .searchPageNav, .nav, .travelGuideNav,
+  .px-header, .bharatNav, .worldMuseumNav, .experienceNav,
+  .membershipNav, .adminTopbar, .festivalThemeToolbar, .stateDetailToolbar,
+  .cultureNavbarDrawer, .heritageNavigatorPreview,
+  /* Home, state profiles, regional and cultural exploration */
+  .quickNavCard, .homeIntroCard, .exploreHubCard, .stateCard,
+  .featureCard, .knowledgeFeatureCard, .miniCard, .stateCultureCard,
+  .statePlaceCard, .stateExperienceCard, .languageTile, .galleryItem,
+  .sportsPlayerCard, .winningMomentCard, .disciplineCard, .politicalStateCard,
+  .primeMinisterCard, .unionInfoCard, .unionCabinetCard, .biharPoliticianCard,
+  .detailPageCard, .featureDetailPanel, .foodFeatureSection, .foodPhotoButton,
+  .featureDetailGallery figcaption, .featureDetailColumns > div, .knowledgeDetailGrid > div, .stateFactsGrid article,
+  .mapDetail, .detailGrid > div, .mapPoliticsSummary, .indiaMapPanel,
+  .voicesStat, .feature, .sportsHighlightBox, .politicsStats > div,
+  .democracyStep, .partyPanel, .partyGrid a, .politicsDetailGrid > div,
+  .quizCard, .facts, .refBox, .searchResultCard,
+  .sharedHeritageVisual, .sharedHeritageContent, .flowNode, .stateExperienceNote,
+  .detailPageNote, .governmentCompare, .governanceLearning, .politicalSources,
+  .contactCard, .modalCard, .premiumPromoDialog, .heritageMapPanel,
+  .heritageNavigatorDiagram, .heritageNavigatorTopics button,
+  /* Bihar, UP and Uttarakhand share these classes; Jharkhand has separate cards */
+  .biharFoodCard, .biharPerson, .biharStat, .biharWeather,
+  .biharWeatherMetrics span, .biharDistrictList, .biharDirectoryPanel, .biharDistrictBanner,
+  .biharMla, .biharPanchayatList, .biharPanchayatRow, .biharCurrentGovernment,
+  .biharTimelineItem, .biharHistoryNote, .biharJump a, .biharDistrictButtons button,
+  .jhCultureCard, .jhCultureHighlights, .jhCultureFacts span,
+  /* New explorers and festivals */
+  .nx-hub-card, .nx-panel, .nx-stat, .nx-weather-card,
+  .nx-day, .nx-profile > div, .nx-crop-card, .nx-scheme-grid article,
+  .nx-calendar > div, .nx-details, .nx-note, .nx-region-list button,
+  .nx-soil-grid button, .festivalCalendarPanel, .festivalDatePanel, .festivalUpcomingCard,
+  .festivalResultCard, .festivalQuickCard, .festivalYearCard, .festivalYearMonth,
+  .festivalStatsGrid > div, .stateFestivalStats > div, .stateFestivalCard, .regionalFestivalAI,
+  .regionalFestivalAIAnswer, .festivalQuickUpcoming, .festivalDetailModal, .festivalToday,
+  .festivalCalendarDay, .festivalCardLike,
+  /* Travel and route planning */
+  .travelDestinationCard, .travelTransportCard, .travelSearchPanel, .travelMapCard,
+  .travelRouteCard, .travelAlternative, .travelMetric, .travelBudgetCard,
+  .travelBudgetTotal, .travelItineraryCard, .travelItineraryCard li, .travelLivePanel,
+  .travelProviderPanel, .travelRoadTripCard, .travelSavedPlacesCard, .travelSharePanel,
+  .travelStateCulture, .travelStateDetail, .travelWeatherPanel, .travelPlaceList article,
+  .travelForecast span, .travelPlaceModal, .travelNearbyModalList button,
+  /* Premium, passport and membership */
+  .px-feature, .px-catalog-card, .px-interactive-panel, .px-report-card,
+  .px-post, .px-personal-list article, .px-textile-compare article, .px-detail-facts,
+  .px-route-stops button, .px-info-callout, .px-emergency, .px-map,
+  .px-credits > div, .pp-panel, .pp-map-panel, .pp-stat,
+  .pp-stamp, .pp-memory, .pp-overview, .pp-mini-stamp,
+  .pp-level, .pp-book-area, .membershipPlanGrid article, .membershipBenefitGrid article,
+  .membershipFaq article, .membershipCompare, .membershipAuthCard, .memberPanel,
+  .memberPremiumPanel, .memberStats article, .memberDashboardGrid article, .memberPremiumContent article,
+  .membershipCheckoutPlan, .membershipCheckout aside, .membershipExistingAccess,
+  /* Museum, timeline, profile, AI and admin */
+  .worldMuseumCollectionGrid article, .worldMuseumExhibitGrid article, .worldMuseumMiniGrid button, .worldMuseumExhibitCopy dl div,
+  .worldMuseumDetail article dl div, .museumDetailCards article, .museumStoryMain, .museumStoryVisual,
+  .museumStoryFacts div, .museumViewer, .timelineFeature, .timelinePeriodCard,
+  .profileCard, .profileStats div, .profileJourneyGrid article, .accountCard,
+  .museumSelector button, .timelineRail button, .bharatSearchCard, .bharatPanel,
+  .bharatRecommendationGrid article, .bharatJourneyGrid article, .bharatDiscoverGrid button, .bharatQuestionGroups article,
+  .bharatCompactFeatureGrid button, .bharatSavedAnswers > article, .bharatResult, .bharatScore,
+  .bharatQuiz fieldset, .bharatPromptGrid button, .bharatLuxuryAside, .adminStatCard,
+  .adminPanel, .adminLoginCard, .adminMembershipCard, .adminQuickGrid button,
+  .adminWelcome,
+  .culturalGalleryCard, .regionCard
+) {
+  position: relative;
+  --site-orbit-visible: 0;
+  --site-orbit-animation: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --site-orbit-visible: 1;
+      --site-orbit-animation: siteHoverOrbit 1.65s linear infinite;
+    }
+  }
+
+  /* Keyboard focus and touch press get a static ring, not a sticky animation. */
+  &:is(:focus-visible, :active) {
+    --site-orbit-visible: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --site-orbit-animation: none !important;
+  }
+
+  /* Use a free pseudo-element, not existing gallery/timeline decorations.
+     Region and membership plan cards have both pseudo slots in use, hence the dedicated span. */
+  &:not(:where(.culturalGalleryCard, .sharedHeritageVisual, .regionCard,
+    .membershipExistingAccess, .membershipPlanGrid article, .membershipBenefitGrid article))::after,
+  &:where(.culturalGalleryCard, .sharedHeritageVisual, .membershipExistingAccess,
+    .membershipBenefitGrid article)::before,
+  &:where(.regionCard, .membershipPlanGrid article) > .siteOrbitLayer {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    padding: 2px;
+    border: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--site-orbit-visible);
+    background: conic-gradient(from var(--site-orbit-angle),
+      #ffed68 0deg, #ff9228 42deg, #d479ff 105deg, #43b6ff 160deg,
+      #7058ff 210deg, #ff57ff 255deg, #ff499e 295deg, #ffb940 335deg, #ffed68 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: var(--site-orbit-animation);
+  }
+}
+
+/* A slightly bolder perimeter on the complete navbar, not just its buttons.
+   The original sticky positioning and nav backdrop are left alone. */
+:where(.cultureNavbar, .searchPageNav, .nav, .travelGuideNav,
+  .px-header, .bharatNav, .worldMuseumNav, .experienceNav, .membershipNav)::after {
+  padding: 2.5px;
+}

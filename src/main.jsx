@@ -8,6 +8,7 @@ import './components/cultureNavbar.css';
 import './components/cultureHome.css';
 import './components/cultureReadability.css';
 import './components/premiumSearch.css';
+import './components/siteHoverOrbit.css';
 import { useTypingGradient } from './components/useTypingGradient.js';
 import HeritageNavigator from './components/HeritageNavigator.jsx';
 import { useCultureTheme } from './components/useCultureTheme.js';
@@ -1776,6 +1777,7 @@ function App() {
               <div className="regionGrid">
                 {regionProfiles.map((region) => (
                   <article key={region.name} className="regionCard">
+                    <span className="siteOrbitLayer" aria-hidden="true" />
                     <h3>{region.name}</h3>
                     <p><b>Major states:</b> {region.states}</p>
                     <p><b>Languages:</b> {region.languages}</p>

@@ -67,6 +67,7 @@ export function MembershipLanding() {
         <div className="membershipHeading"><div><span>MEMBERSHIP TIERS</span><h2>Choose your<br /><strong>cultural journey</strong></h2></div><div className="membershipToggle"><button className={cycle === 'monthly' ? 'active' : ''} type="button" onClick={() => setCycle('monthly')}>Monthly</button><button className={cycle === 'yearly' ? 'active' : ''} type="button" onClick={() => setCycle('yearly')}>Yearly <small>Save more</small></button></div></div>
         <div className="membershipPlanGrid">{plans.map((plan) => (
           <article className={`${plan.featured ? 'featured' : ''} ${plan.slug === 'elite' ? 'elite' : ''}`} key={plan.slug}>
+            <span className="siteOrbitLayer" aria-hidden="true" />
             {plan.featured && <span className="membershipPopular">MOST POPULAR</span>}
             <div className="membershipPlanIcon">{plan.slug === 'free' ? <ShieldCheck /> : plan.slug === 'premium' ? <Crown /> : <Sparkles />}</div>
             <span className="membershipPlanName">{plan.name}</span>
