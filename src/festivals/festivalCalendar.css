@@ -210,3 +210,50 @@
 @media(max-width:900px){.festivalCalendarPage .regionalFestivalAI{grid-template-columns:1fr}.festivalCalendarPage .regionalFestivalAIControls{grid-column:1}.festivalCalendarPage .regionalFestivalLocalDates>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:530px){.festivalCalendarPage .regionalFestivalAI{padding:14px;gap:12px}.festivalCalendarPage .regionalFestivalAIControls{flex-direction:column;align-items:stretch}.festivalCalendarPage .regionalFestivalLocalDates>div{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.regionalFestivalAISpin{animation:none}}
+
+/* Festive heritage edition: warm paper by day, jewel tones by night. */
+.festivalCalendarPage{--fc-bg:#fff5e5;--fc-surface:#fffdf8;--fc-ink:#38233d;--fc-muted:#6c5264;--fc-line:#e9d4c3;--fc-gold:#a44916;--fc-soft:#fff0dc;--fc-accent:#c95c24;--fc-shadow:0 8px 25px #8d492b12;--fest-rose:#a42e60;--fest-teal:#176c60;--fest-violet:#6942a0;background:radial-gradient(ellipse at 0 12%,#ffe1bb 0,transparent 32%),radial-gradient(ellipse at 100% 35%,#fce0e9 0,transparent 28%),var(--fc-bg)}
+.festivalCalendarPage.theme-dark{--fc-bg:#171127;--fc-surface:#241a35;--fc-ink:#fff2e7;--fc-muted:#c9b8d4;--fc-line:#4c385d;--fc-gold:#ffc47c;--fc-soft:#342342;--fc-accent:#f0a75e;--fc-shadow:0 8px 26px #0d081b55;--fest-rose:#ffa4c8;--fest-teal:#8be2c6;--fest-violet:#c9b0ff;background:radial-gradient(ellipse at 0 10%,#44203c 0,transparent 32%),radial-gradient(ellipse at 100% 35%,#24254d 0,transparent 30%),var(--fc-bg)}
+.festivalCalendarPage .festivalCalendarMain{width:min(1480px,100%);padding:24px clamp(16px,3vw,44px) 48px}
+.festivalCalendarPage .festivalPageHeading{background:radial-gradient(circle at 82% 15%,#e89a4577,transparent 36%),linear-gradient(120deg,#6c1747,#9e3450 55%,#a94b22);border:0;padding:32px;min-height:210px;border-radius:24px}
+.festivalCalendarPage.theme-dark .festivalPageHeading{background:radial-gradient(circle at 80% 15%,#b15c5266,transparent 40%),linear-gradient(120deg,#3a1b59,#732b59 60%,#8b492d)}
+.festivalCalendarPage .festivalThemeToolbar{background:linear-gradient(100deg,#42213e,#713052,#523044)}
+.festivalCalendarPage .festivalFilters,.festivalCalendarPage .festivalStateExplorer{background:var(--fc-surface);border:1px solid var(--fc-line);border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:var(--fc-shadow)}
+.festivalCalendarPage .festivalFilterHeading h2{font-size:16px}
+.festivalCalendarPage .festivalFilterGrid>label>span{font-size:12px}
+.festivalCalendarPage .festivalFilterGrid select,.festivalCalendarPage .festivalSearch>div{height:43px}
+.festivalCalendarPage .festivalTagFilters,.festivalCalendarPage .festivalStateChips{gap:8px}
+.festivalCalendarPage .festivalTagFilters button,.festivalCalendarPage .festivalStateChips button,.festivalCalendarPage .festivalScope button{font-size:12px;padding:7px 13px}
+.festivalCalendarPage .festivalTagFilters button:nth-child(3n+1){color:var(--fest-rose)}
+.festivalCalendarPage .festivalTagFilters button:nth-child(3n+2){color:var(--fest-teal)}
+.festivalCalendarPage .festivalTagFilters button:nth-child(3n){color:var(--fest-violet)}
+.festivalCalendarPage .festivalTagFilters button[aria-pressed=true],.festivalCalendarPage .festivalStateChips button[aria-pressed=true],.festivalCalendarPage .festivalScope button[aria-pressed=true]{background:#a44445;color:#fff;border-color:#a44445}
+.festivalCalendarPage .festivalExplorerLayout{grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:22px}
+.festivalCalendarPage .festivalCalendarPanel,.festivalCalendarPage .festivalQuickUpcoming{padding:16px;border-radius:18px}
+.festivalCalendarPage .festivalCalendarPanel{border-top:4px solid var(--fc-accent)}
+.festivalCalendarPage .festivalQuickUpcoming{border-top:4px solid var(--fest-teal)}
+.festivalCalendarPage .festivalCalendarDay.is-selected{background:#a44445;color:#fff;border-color:#a44445}
+.festivalCalendarPage .festivalCatalogue{padding:0;background:transparent;border:0;box-shadow:none}
+.festivalCalendarPage .festivalCatalogueHeader{padding:4px 0 8px}
+.festivalCalendarPage .festivalCatalogueHeader h2{font-size:clamp(26px,3vw,36px)}
+.festivalCalendarPage .festivalResultGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.festivalCalendarPage .compactFestivalCard{--card-accent:var(--fest-rose);display:flex;flex-direction:column;min-height:0;border-radius:18px;border:1px solid var(--fc-line);border-bottom:3px solid var(--card-accent);background:var(--fc-surface);box-shadow:var(--fc-shadow);overflow:hidden}
+.festivalCalendarPage .compactFestivalCard[data-festival-type="Cultural"]{--card-accent:var(--fest-violet)}
+.festivalCalendarPage .compactFestivalCard[data-festival-type="Civic"],.festivalCalendarPage .compactFestivalCard[data-festival-type="Harvest"]{--card-accent:var(--fest-teal)}
+.festivalCalendarPage .compactFestivalCard .festivalCardPhotoButton{height:auto;min-height:0;aspect-ratio:16/9;padding:0;flex:none}
+.festivalCalendarPage .compactFestivalCard .festivalCardPhotoButton .festivalPhoto{height:100%;min-height:0;border-radius:0}
+.festivalCalendarPage .festivalCardCopy{padding:12px 14px 14px;gap:7px;flex:1}
+.festivalCalendarPage .festivalCardTitle{font-size:19px;line-height:1.2;min-height:2.4em}
+.festivalCalendarPage .festivalCardLocation,.festivalCalendarPage .festivalCardDate{font-size:12px;line-height:1.4}
+.festivalCalendarPage .festivalCardCopy p{font-size:12px;line-height:1.5;-webkit-line-clamp:2;min-height:3em}
+.festivalCalendarPage .festivalCardLink{font-size:12px;color:var(--card-accent);padding:9px 0 0;margin-top:auto}
+.festivalCalendarPage .festivalStatus{font-size:10px;border-radius:99px;padding:4px 8px}
+.festivalCalendarPage .festivalCardLike{width:30px;height:30px}
+.festivalCalendarPage .regionalFestivalAI{margin:30px 0 0;border-radius:20px;border:1px solid var(--fc-line);background:linear-gradient(120deg,var(--fc-soft),var(--fc-surface));box-shadow:none}
+.festivalCalendarPage .regionalFestivalAIControls button{background:#a44445;color:white;border-color:#a44445}
+.festivalCalendarPage .festivalDetailBlock:nth-child(3n+1){border-top:3px solid var(--fest-rose)}
+.festivalCalendarPage .festivalDetailBlock:nth-child(3n+2){border-top:3px solid var(--fest-teal)}
+.festivalCalendarPage .festivalDetailBlock:nth-child(3n){border-top:3px solid var(--fest-violet)}
+@media(max-width:1150px){.festivalCalendarPage .festivalResultGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.festivalCalendarPage .festivalExplorerLayout{grid-template-columns:1fr}.festivalCalendarPage .festivalCalendarSidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.festivalCalendarPage .festivalPageHeading{padding:22px;min-height:160px}}
+@media(max-width:530px){.festivalCalendarPage .festivalCalendarSidebar,.festivalCalendarPage .festivalResultGrid{grid-template-columns:1fr}.festivalCalendarPage .festivalCalendarMain{padding:12px 12px 30px}.festivalCalendarPage .festivalFilters,.festivalCalendarPage .festivalStateExplorer{padding:12px}.festivalCalendarPage .festivalCardTitle{min-height:0}.festivalCalendarPage .compactFestivalCard .festivalCardPhotoButton{aspect-ratio:2/1}}
