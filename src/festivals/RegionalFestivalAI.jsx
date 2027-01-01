@@ -12,6 +12,7 @@ export default function RegionalFestivalAI() {
   const [answer, setAnswer] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fallback, setFallback] = useState(false);
 
   const localFestivals = useMemo(() => {
     const today = indiaToday();
@@ -26,6 +27,7 @@ export default function RegionalFestivalAI() {
 
   const getRecommendations = async () => {
     setLoading(true);
+    setFallback(false);
     setError('');
     setAnswer('');
     const context = `Recommend culturally significant upcoming festivals and experiences for ${state}, India. Today is ${new Date().toLocaleDateString('en-IN')}. Project calendar records: ${JSON.stringify(localFestivals.slice(0,5))}. Seasonal profiles without confirmed dates: ${JSON.stringify(seasonal.slice(0,4))}. Prioritize dates supported by these records; do not invent exact dates. Include festival name, known date or say date varies, cultural significance, local food/traditions, and practical celebration highlights. Reply in concise, readable Hinglish.`;
@@ -37,9 +39,13 @@ export default function RegionalFestivalAI() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'AI recommendations could not be loaded.');
-      setAnswer(data.reply || 'No recommendations returned. Please try again.');
+      if (!data.reply?.trim()) throw new Error('No recommendations returned');
+      setAnswer(data.reply);
     } catch (err) {
-      setError(err.message || 'Unable to connect to Bharat AI.');
+      setFallback(true);
+      const items = [...localFestivals.slice(0,5), ...seasonal.slice(0,3)];
+      setAnswer(items.length ? items.map(item => item.name + ' — ' + (item.date || item.season || 'Date varies') + '\n' + (item.description || '')).join('\n\n') : 'No regional profiles are available yet. Explore the full festival calendar.');
+      setError('Live AI is temporarily unavailable. Showing recommendations from the festival calendar instead.');
     } finally {
       setLoading(false);
     }
@@ -57,7 +63,7 @@ export default function RegionalFestivalAI() {
       </div>
       <div className="regionalFestivalAIControls">
         <label><MapPin size={16} /><span className="sr-only">Choose state</span>
-          <select value={state} onChange={(event) => { setState(event.target.value); setAnswer(''); setError(''); }}>
+          <select disabled={loading} value={state} onChange={(event) => { setState(event.target.value); setAnswer(''); setError(''); setFallback(false); }}>
             {states.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
@@ -72,8 +78,8 @@ export default function RegionalFestivalAI() {
         </div>
       )}
       {loading && <p className="regionalFestivalAIStatus">Bharat AI is preparing regional recommendations...</p>}
-      {error && <p className="regionalFestivalAIError" role="alert">{error}</p>}
-      {answer && <div className="regionalFestivalAIAnswer"><strong><Sparkles size={15} /> AI recommendations for {state}</strong><p>{answer}</p></div>}
+      {error && <p className="regionalFestivalAIError" role="status">{error}</p>}
+      {answer && <div className="regionalFestivalAIAnswer"><strong><Sparkles size={15} /> {fallback ? 'Calendar recommendations' : 'AI recommendations'} for {state}</strong><p>{answer}</p></div>}
     </section>
   );
 }
