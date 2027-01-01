@@ -19,6 +19,7 @@ import NewlyAddedSection from './features/NewlyAddedSection.jsx';
 import { BiharOverview, BiharCuisine, BiharDistrictExplorer, BiharPeople, BiharPlaces } from './features/bihar/BiharExplorer.jsx';
 import { UttarPradeshOverview, UttarPradeshCuisine, UttarPradeshDistrictExplorer, UttarPradeshPeople, UttarPradeshPlaces } from './features/uttarPradesh/UttarPradeshExplorer.jsx';
 import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
+import { shouldRedirectHomeOnReload } from './utils/refreshNavigation.js';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
 async function syncManagedStates() {
   if (!cmsApiBase) return false;
@@ -949,7 +950,7 @@ function RefreshHomeRedirect() {
   const navigate = useNavigate();
   const [shouldRedirect] = useState(() => {
     const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
-    return navigation?.type === 'reload' && window.location.pathname !== '/';
+    return shouldRedirectHomeOnReload(navigation?.type, window.location.pathname);
   });
 
   useEffect(() => {
