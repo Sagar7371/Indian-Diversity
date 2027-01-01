@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Heart, Maximize2, Pause, Search, Share2, Volume2, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { museumCollections, museumExhibits, museumTimeline } from './museumData.js';
+import { museumCollections, museumExhibits } from './museumData.js';
 import './museumWorld.css';
+import HeritageExperience from './HeritageExperience.jsx';
 
 function readStored(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
@@ -86,7 +87,7 @@ export default function MuseumWorldPage() {
     <main className="worldMuseum">
       <header className="worldMuseumNav">
         <Link className="worldMuseumBrand" to="/"><span>✦</span><b>Indian Diversity</b></Link>
-        <nav><a href="#collections">Collections</a><a href="#featured">Exhibits</a><a href="#timeline">Timeline</a></nav>
+        <nav><a href="#collections">Collections</a><a href="#featured">Exhibits</a><a href="#virtual-india">Virtual India</a><a href="#timeline">Time Machine</a></nav>
         <Link className="worldMuseumBack" to="/"><ArrowLeft size={16} /> Back</Link>
       </header>
 
@@ -140,10 +141,7 @@ export default function MuseumWorldPage() {
         ))}</div> : <div className="worldMuseumEmpty"><Search size={28} /><h3>No exhibits match</h3><p>Try another name, era, region or category.</p><button type="button" onClick={clearFilters}>Clear filters</button></div>}
       </section>
 
-      <section className="worldMuseumSection worldMuseumTimeline" id="timeline">
-        <div className="worldMuseumHeading"><div><span>HISTORICAL TIMELINE</span><h2>India across<br /><strong>the ages</strong></h2></div><p>Approximate ranges are marked where exact dates are not confirmed.</p></div>
-        <div className="worldMuseumTimelineRail">{museumTimeline.map((item, index) => <button type="button" key={item.id} onClick={() => openArtifact(museumExhibits[index % museumExhibits.length])}><small>{String(index + 1).padStart(2,'0')}</small><span>{item.period}</span><h3>{item.title}</h3><b>{item.range}</b><p>{item.text}</p></button>)}</div>
-      </section>
+      <HeritageExperience />
 
       {recent.length > 0 && <section className="worldMuseumSection"><div className="worldMuseumHeading"><div><span>CONTINUE EXPLORING</span><h2>Recently viewed</h2></div></div><div className="worldMuseumMiniGrid">{recent.map((id) => museumExhibits.find((item) => item.id === id)).filter(Boolean).map((item) => <button key={item.id} type="button" onClick={() => openArtifact(item)}><img src={item.image} alt="" loading="lazy" /><span><b>{item.title}</b><small>{item.date}</small></span></button>)}</div></section>}
 
