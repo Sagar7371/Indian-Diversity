@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import indiaMap from '@svg-maps/india';
 import { Search, Mic, ArrowRight, Menu, PanelRightOpen, Languages, Utensils, Crown, Music, Palette, Landmark, BookOpen, CalendarDays, Shuffle, X, ExternalLink, Building2, Users, Shield, Mail, Instagram, Moon, Sun, Trophy, Bot, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import './styles.css';
 import './components/cultureNavbar.css';
@@ -14,9 +13,11 @@ import HeritageNavigator from './components/HeritageNavigator.jsx';
 import { useCultureTheme } from './components/useCultureTheme.js';
 import { ThemeSuggestion, ThemeToggle } from './components/ThemeExperience.jsx';
 import './components/themeExperience.css';
-import { HeritageRegionMap, RegionExploreDialog, mapRegionChoices } from './components/HeritageRegionMap.jsx';
+import { HeritageRegionMap, RegionExploreDialog } from './components/HeritageRegionMap.jsx';
 import './bharat-ai/bharatAIPopup.css';
 import { states } from './stateData.js';
+import IndiaDashboard from './features/dashboard/IndiaDashboard.jsx';
+import { recordProfileExplored } from './features/dashboard/exploredProgress.js';
 import { passportRegionId } from './premium/passport/regionLinks.js';
 import JharkhandCultureSections from './features/JharkhandCultureSections.jsx';
 import CardImage from './components/CardImage.jsx';
@@ -524,7 +525,6 @@ function getStateImage(name, index) {
   return getStateImagePlaceholder(name);
 }
 
-const mapColors = ['#f59e8b', '#8dd3c7', '#80b1d3', '#bebada', '#fb8072', '#b3de69', '#fccde5', '#bc80bd', '#ffed6f', '#a6d854'];
 const featureDetailsByState = {
   Bihar: {
     'Traditional dress': {
@@ -587,6 +587,7 @@ function StateDetailPage() {
   const [activeFoodImage, setActiveFoodImage] = useState(null);
   const featureDetailRef = useRef(null);
   const state = states.find((item) => item.name === decodeURIComponent(stateName || ''));
+  useEffect(() => { if (state) recordProfileExplored(state.name); }, [state?.name]);
 
   useEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -1090,8 +1091,6 @@ function App() {
   const [factIndex, setFactIndex] = useState(0);
   const [compareA, setCompareA] = useState('Punjab');
   const [compareB, setCompareB] = useState('Kerala');
-  const [mapFocus, setMapFocus] = useState('Punjab');
-  const [hoveredMapLabel, setHoveredMapLabel] = useState(null);
   const [theme, setTheme] = useCultureTheme();
   const [mapExploreNames, setMapExploreNames] = useState(null);
   const mapExploreTrigger = useRef(null);
@@ -1216,8 +1215,6 @@ function App() {
     });
   }, [stateSearch, region]);
 
-  const activeMapState = states.find((state) => state.name === mapFocus) || states[0];
-  const activePoliticalState = politicalData.states.find((state) => state.name === activeMapState.name) || politicalData.states[0];
   const leftState = states.find((state) => state.name === compareA) || states[0];
   const rightState = states.find((state) => state.name === compareB) || states[1];
   const visibleStates = showAllStates || stateSearch || region !== 'All' ? filteredStates : filteredStates.slice(0, 4);
@@ -1325,7 +1322,6 @@ function App() {
   ];
 
   const openState = (state) => {
-    setMapFocus(state.name);
     navigate(`/state/${encodeURIComponent(state.name)}`, {
       state: { returnTo: { activeView, target: activeSectionRef.current, scrollY: window.scrollY } }
     });
@@ -1333,7 +1329,6 @@ function App() {
 
   const askMapExplore = (names, trigger) => {
     mapExploreTrigger.current = trigger;
-    setHoveredMapLabel(null);
     setMapExploreNames(names);
   };
   const dismissMapExplore = () => {
@@ -1345,20 +1340,6 @@ function App() {
     const state = states.find((item) => item.name === name);
     if (state) openState(state);
     else navigate(`/travel-guide?destination=${encodeURIComponent(name + ', India')}`);
-  };
-
-  const showMapHoverPopup = (event, stateName, useElementCenter = false) => {
-    const panel = event.currentTarget.closest('.indiaMapPanel');
-    if (!panel) return;
-    const panelBounds = panel.getBoundingClientRect();
-    const targetBounds = event.currentTarget.getBoundingClientRect();
-    const clientX = useElementCenter ? targetBounds.left + targetBounds.width / 2 : event.clientX;
-    const clientY = useElementCenter ? targetBounds.top + targetBounds.height / 2 : event.clientY;
-    const popupWidth = Math.min(190, panelBounds.width - 24);
-    const popupHeight = 44;
-    const left = Math.max(12, Math.min(clientX - panelBounds.left + 14, panelBounds.width - popupWidth - 12));
-    const top = Math.max(12, Math.min(clientY - panelBounds.top - popupHeight / 2, panelBounds.height - popupHeight - 12));
-    setHoveredMapLabel({ name: stateName, left, top });
   };
 
   const navScroll = (id, { remember = true, restoreScrollY } = {}) => {
@@ -1651,74 +1632,11 @@ function App() {
 
             <CulturalImageGallery />
 
-            <section id="map" className="section mapSection">
-              <div className="sectionHead">
-                <div>
-                  <div className="eyebrow dark">INTERACTIVE INDIA MAP</div>
-                  <h2>Hover and click each state</h2>
-                  <p>Move the cursor over a state to highlight it. Click a region and confirm to explore its cultural details.</p>
-                </div>
-              </div>
-
-              <div className="mapLayout">
-                <div className="indiaMapPanel">
-                  <svg className="indiaMapSvg" viewBox={indiaMap.viewBox} role="group" aria-label="Interactive map of India">
-                    <title>Click a state boundary to open its cultural profile</title>
-                    {indiaMap.locations.map((location, index) => {
-                      const stateInfo = states.find((state) => state.name === location.name);
-                      if (!stateInfo) return null;
-                      const isActive = mapFocus === stateInfo.name;
-                      return (
-                        <path
-                          key={location.id}
-                          d={location.path}
-                          className={isActive ? 'stateBoundary active' : 'stateBoundary'}
-                          style={{ '--state-color': mapColors[index % mapColors.length] }}
-                          onMouseEnter={(event) => {
-                            setMapFocus(stateInfo.name);
-                            showMapHoverPopup(event, stateInfo.name);
-                          }}
-                          onMouseMove={(event) => showMapHoverPopup(event, stateInfo.name)}
-                          onMouseLeave={() => setHoveredMapLabel(null)}
-                          onFocus={(event) => {
-                            setMapFocus(stateInfo.name);
-                            showMapHoverPopup(event, stateInfo.name, true);
-                          }}
-                          onBlur={() => setHoveredMapLabel(null)}
-                          onClick={(event) => askMapExplore(mapRegionChoices(location), event.currentTarget)}
-                          aria-label={`Open ${stateInfo.name} details`}
-                          role="button"
-                          tabIndex="0"
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); askMapExplore(mapRegionChoices(location), event.currentTarget); }
-                          }}
-                        />
-                      );
-                    })}
-                  </svg>
-                  {hoveredMapLabel && <div className="mapHoverPopup" style={{ left: hoveredMapLabel.left, top: hoveredMapLabel.top }} role="status">{hoveredMapLabel.name}</div>}
-                </div>
-
-                <aside className="mapDetail">
-                  <div className="eyebrow dark">STATE FOCUS</div>
-                  <h3>{activeMapState.name}</h3>
-                  <p className="mapIntro">{activeMapState.tradition}</p>
-                  <div className="detailGrid compact">
-                    <div><b>Region</b><span>{activeMapState.region}</span></div>
-                    <div><b>Languages</b><span>{activeMapState.languages}</span></div>
-                    <div><b>Food</b><span>{activeMapState.food}</span></div>
-                    <div><b>Dress</b><span>{activeMapState.dress}</span></div>
-                    <div><b>Festival</b><span>{activeMapState.festival}</span></div>
-                    <div><b>Dance</b><span>{activeMapState.dance}</span></div>
-                  </div>
-                  <div className="mapPoliticsSummary"><b>Politics</b><span>Chief Minister: {activePoliticalState.chiefMinister}</span><span>Capital: {activePoliticalState.capital}</span><button type="button" onClick={() => setSelectedPoliticalState(activePoliticalState)}>Open politics details <ArrowRight size={14} /></button></div>
-                  <button className="primary" onClick={() => openState(activeMapState)}>
-                    Open full details
-                  </button>
-                  {passportRegionId(activeMapState.name)&&<button type="button" className="primary" onClick={()=>navigate('/member?section=premium&experience=passport&record='+passportRegionId(activeMapState.name))}>Mark as visited · Premium</button>}
-                </aside>
-              </div>
-            </section>
+            <IndiaDashboard states={states} politics={politicalData.states}
+              onAskExplore={askMapExplore} onOpenState={openState} onPolitics={setSelectedPoliticalState}
+              passportRegionId={passportRegionId} onPassport={id=>navigate('/member?section=premium&experience=passport&record='+id)}
+              onTravel={name=>navigate('/travel-guide?destination='+encodeURIComponent(name+', India'))}
+              onFestivals={()=>navigate('/festivals')} />
 
             <section className="section homeIntroSections">
               <div className="sectionHead">
