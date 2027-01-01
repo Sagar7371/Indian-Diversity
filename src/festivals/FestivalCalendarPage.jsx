@@ -55,7 +55,7 @@ function FestivalDetail({entry,today,year,isFavorite,onFavorite,onClose,onOpen,o
  const {festival:f,occurrence}=entry;const dialogRef=useRef(null);
  const [message,setMessage]=useState('');
  useEffect(()=>{const dialog=dialogRef.current;dialog.showModal();const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=prev;};},[]);
- useEffect(()=>{setMessage('');dialogRef.current?.scrollTo(0,0);},[f.id]);
+ useEffect(()=>{setMessage('');dialogRef.current?.querySelector('.festivalModalInner')?.scrollTo(0,0);},[f.id]);
  const related=[...new Set(f.relatedFestivals||[])].map(id=>records.find(r=>r.id===id)).filter(Boolean);
  const stat=entryStatus(occurrence,today);
  const saveCalendar=()=>{
