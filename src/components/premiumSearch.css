@@ -13,9 +13,9 @@
 
 .premiumSearch {
   --premium-search-gradient: conic-gradient(from var(--premium-search-angle),
-    #f5b747 0deg, #ed7735 42deg, #9854f5 105deg, #416ff5 160deg,
-    #6243e9 210deg, #c335dc 255deg, #f04a83 295deg, #f0873a 335deg, #f5b747 360deg);
-  animation: premiumSearchOrbit 3.2s linear infinite paused;
+    #ffe266 0deg, #ff8b24 42deg, #c268ff 105deg, #39a2ff 160deg,
+    #654dff 210deg, #f246ff 255deg, #ff408f 295deg, #ffad34 335deg, #ffe266 360deg);
+  animation: premiumSearchOrbit 1.8s linear infinite paused;
 }
 .premiumSearch[data-gradient-running="true"] { animation-play-state: running; }
 
@@ -40,7 +40,7 @@
   content: '';
   z-index: -1;
   inset: -1px;
-  border: 1.5px solid transparent;
+  border: 2px solid transparent;
   background:
     linear-gradient(#080808, #080808) padding-box,
     var(--premium-search-gradient) border-box;
@@ -50,12 +50,12 @@
   inset: -3px;
   background: var(--premium-search-gradient);
   filter: blur(8px);
-  opacity: .18;
+  opacity: .23;
   transition: opacity .18s ease;
 }
-.premiumSearch:focus-within .premiumSearchAura { opacity: .25; }
+.premiumSearch:focus-within .premiumSearchAura { opacity: .34; }
 /* The glow lights up only during the click/typing activity window. */
-.premiumSearch[data-gradient-running="true"] .premiumSearchAura { opacity: .65; }
+.premiumSearch[data-gradient-running="true"] .premiumSearchAura { opacity: .85; }
 .premiumSearch.isCollapsed::before,
 .premiumSearch.isCollapsed .premiumSearchAura { visibility: hidden; }
 
@@ -174,4 +174,77 @@
   .premiumSearch { animation: none !important; }
   .premiumSearchAura,
   .premiumSearch .premiumSearchSubmit { transition: none !important; }
+}
+
+
+/* Gold orbit on the three existing navbar actions and the opened sidebar's
+   controls. The mask exposes only a thin border; original icons, toggle
+   thumb, text and hit areas stay intact. Idle buttons do not animate. */
+@property --nav-gold-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes premiumNavGoldOrbit {
+  from { --nav-gold-angle: 0deg; }
+  to { --nav-gold-angle: 360deg; }
+}
+
+.app :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+         .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button) {
+  position: relative;
+}
+
+.app :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+         .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button)::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--nav-gold-angle),
+    #9b5911 0deg, #ffc33b 35deg, #fff8c5 65deg, #ffe177 92deg,
+    #b06d16 140deg, #e9a521 190deg, #fff5a8 240deg,
+    #ffcc42 285deg, #9b5911 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  animation: premiumNavGoldOrbit 1.8s linear infinite paused;
+  transition: opacity .16s ease;
+}
+
+/* Mouse hover starts rotation instantly; keyboard focus and touch press
+   get the same effect. Touch devices don't keep a sticky hover running. */
+@media (hover: hover) and (pointer: fine) {
+  .app :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+           .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button):hover::after {
+    opacity: 1;
+    animation-play-state: running;
+  }
+  .app:is(.theme-dark, .theme-light) :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+           .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button):hover {
+    box-shadow: 0 0 16px rgba(255, 194, 66, .42), 0 0 5px rgba(255, 231, 153, .2);
+  }
+}
+.app :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+         .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button):is(:focus-visible, :active)::after {
+  opacity: 1;
+  animation-play-state: running;
+}
+.app:is(.theme-dark, .theme-light) :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+         .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button):is(:focus-visible, :active) {
+  box-shadow: 0 0 16px rgba(255, 194, 66, .42), 0 0 5px rgba(255, 231, 153, .2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :is(.cultureNavbarPremium, .cultureNavbarTheme, .cultureNavbarMenu,
+           .cultureNavbarDrawerHeader > button, .cultureNavbarDrawerLinks > button)::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

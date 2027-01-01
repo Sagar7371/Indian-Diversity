@@ -72,7 +72,7 @@ test('the persistent CSS orbit pauses/resumes via play-state rather than resetti
   assert.match(css, /@property --premium-search-angle/);
   assert.match(css, /from \{ --premium-search-angle: 0deg; \}/);
   assert.match(css, /to \{ --premium-search-angle: 360deg; \}/);
-  assert.match(css, /animation: premiumSearchOrbit 3\.2s linear infinite paused/);
+  assert.match(css, /animation: premiumSearchOrbit 1\.8s linear infinite paused/);
   assert.match(css, /\[data-gradient-running="true"\] \{ animation-play-state: running; \}/);
   assert.match(css, /conic-gradient\(from var\(--premium-search-angle\)/);
 });
@@ -101,5 +101,17 @@ test('existing search fields wire click/focus to the same animation controller',
   assert.match(src, /onFocus=\{desktopGradient\.activity\} onClick=\{desktopGradient\.activity\} onBlur=\{pauseDesktopGradient\}/);
   assert.match(src, /onFocus=\{mobileGradient\.activity\} onClick=\{mobileGradient\.activity\} onBlur=\{pauseMobileGradient\}/);
   assert.match(src, /onClick=\{gradient\.activity\}/);
-  assert.match(css, /\[data-gradient-running="true"\] \.premiumSearchAura \{ opacity: \.65; \}/);
+  assert.match(css, /\[data-gradient-running="true"\] \.premiumSearchAura \{ opacity: \.85; \}/);
+});
+
+
+test('gold border orbit is scoped to requested navigation and sidebar controls and only plays on interaction', () => {
+  const css = readFileSync(new URL('../src/components/premiumSearch.css', import.meta.url), 'utf8');
+  assert.match(css, /@property --nav-gold-angle/);
+  assert.match(css, /conic-gradient\(from var\(--nav-gold-angle\)/);
+  assert.match(css, /animation: premiumNavGoldOrbit 1\.8s linear infinite paused/);
+  assert.match(css, /\.cultureNavbarPremium, \.cultureNavbarTheme, \.cultureNavbarMenu,/);
+  assert.match(css, /\.cultureNavbarDrawerHeader > button, \.cultureNavbarDrawerLinks > button\):hover::after\s*\{\s*opacity: 1;\s*animation-play-state: running;/);
+  assert.match(css, /mask-composite: exclude/);
+  assert.match(css, /pointer-events: none/);
 });
