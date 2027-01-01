@@ -18,6 +18,7 @@ import CardImage from './components/CardImage.jsx';
 import NewlyAddedSection from './features/NewlyAddedSection.jsx';
 import { BiharOverview, BiharCuisine, BiharDistrictExplorer, BiharPeople, BiharPlaces } from './features/bihar/BiharExplorer.jsx';
 import { UttarPradeshOverview, UttarPradeshCuisine, UttarPradeshDistrictExplorer, UttarPradeshPeople, UttarPradeshPlaces } from './features/uttarPradesh/UttarPradeshExplorer.jsx';
+import { UttarakhandOverview, UttarakhandCuisine, UttarakhandDistrictExplorer, UttarakhandPeople, UttarakhandPlaces } from './features/uttarakhand/UttarakhandExplorer.jsx';
 import IndiaSplash, { InitialRouteCommit, useInitialSplash } from './components/IndiaSplash.jsx';
 import { shouldRedirectHomeOnReload } from './utils/refreshNavigation.js';
 const cmsApiBase = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/$/, '');
@@ -617,7 +618,8 @@ function StateDetailPage() {
 
   const isBihar = state.name === 'Bihar';
   const isUttarPradesh = state.name === 'Uttar Pradesh';
-  const detailedCuisineId = isBihar ? 'bihar-cuisine' : isUttarPradesh ? 'up-cuisine' : null;
+  const isUttarakhand = state.name === 'Uttarakhand';
+  const detailedCuisineId = isBihar ? 'bihar-cuisine' : isUttarPradesh ? 'up-cuisine' : isUttarakhand ? 'uk-cuisine' : null;
   const stateFeatureDetails = featureDetailsByState[state.name] || {};
   const categoryItems = [
     { title: 'Languages', value: state.languages, description: 'Discover the languages and voices that shape everyday life, literature and community identity.', keyword: `${state.name} people language culture`, icon: Languages },
@@ -661,6 +663,7 @@ function StateDetailPage() {
         <section className="detailContent stateEditorialContent">
           {isBihar && <BiharOverview/>}
           {isUttarPradesh && <UttarPradeshOverview/>}
+          {isUttarakhand && <UttarakhandOverview/>}
           <section className="stateOverview" aria-labelledby="state-overview-title">
             <div className="stateSectionKicker">A PLACE OF MANY STORIES</div>
             <h2 id="state-overview-title">Discover {state.name}</h2>
@@ -688,7 +691,7 @@ function StateDetailPage() {
             </div>
           </section>
 
-          {isBihar ? <BiharPlaces/> : isUttarPradesh ? <UttarPradeshPlaces/> : <section className="statePlacesSection" aria-labelledby="state-places-title">
+          {isBihar ? <BiharPlaces/> : isUttarPradesh ? <UttarPradeshPlaces/> : isUttarakhand ? <UttarakhandPlaces/> : <section className="statePlacesSection" aria-labelledby="state-places-title">
             <div className="stateSectionHeading"><div><div className="stateSectionKicker">LANDMARKS & HERITAGE</div><h2 id="state-places-title">Explore Famous Places</h2><p>Places connected to the history, faith and identity of {state.name}.</p></div></div>
             <div className="statePlacesGrid">
               {places.map((place,index) => <article className="statePlaceCard" key={place}><CardImage keyword={`${place} ${state.name} India landmark`} title={place} stateName={state.name} alt={`${place}, ${state.name}`}/><div><span>DESTINATION 0{index+1}</span><h3>{place}</h3><p>A notable heritage destination in {state.name}, reflecting the region’s distinctive history and cultural landscape.</p></div></article>)}
@@ -696,7 +699,7 @@ function StateDetailPage() {
           </section>
 
           }
-          {isBihar ? <BiharCuisine/> : isUttarPradesh ? <UttarPradeshCuisine/> : <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
+          {isBihar ? <BiharCuisine/> : isUttarPradesh ? <UttarPradeshCuisine/> : isUttarakhand ? <UttarakhandCuisine/> : <section className="stateExperiencesSection" aria-labelledby="state-experiences-title">
             <div className="stateSectionHeading"><div><div className="stateSectionKicker">TASTE & TRADITION</div><h2 id="state-experiences-title">Food & Local Experiences</h2><p>Discover flavours and everyday traditions that make {state.name} memorable.</p></div></div>
             <div className="stateExperiencesGrid">
               {foods.map((food,index) => <article className="stateExperienceCard" key={food}><CardImage keyword={`${food} traditional dish ${state.name} India`} title={food} stateName={state.name} alt={food}/><div><span>LOCAL FLAVOUR 0{index+1}</span><h3>{food}</h3><p>A regional speciality associated with the food culture of {state.name}.</p></div></article>)}
@@ -705,6 +708,7 @@ function StateDetailPage() {
           </section>}
           {isBihar && <><BiharDistrictExplorer/><BiharPeople/></>}
           {isUttarPradesh && <><UttarPradeshDistrictExplorer/><UttarPradeshPeople/></>}
+          {isUttarakhand && <><UttarakhandDistrictExplorer/><UttarakhandPeople/></>}
           {selectedFeature && (
             <article ref={featureDetailRef} className={selectedFeature.items ? 'featureDetailPanel foodFeaturePanel' : 'featureDetailPanel'}>
               {selectedFeature.items ? (
