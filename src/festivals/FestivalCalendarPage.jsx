@@ -18,7 +18,7 @@ const statusClass={Upcoming:'future','Happening now':'now',Past:'past','Date not
 function regionText(f){const regions=localRegions(f);return isNational(f)?'Across India':regions.slice(0,2).join(' · ')||f.regions?.join(' · ')||'India';}
 function FestivalCard({entry,today,favorite,onFavorite,onOpen}){
  const {festival:f,occurrence}=entry;const status=entryStatus(occurrence,today);
- return <article className="festivalResultCard compactFestivalCard">
+ return <article className="festivalResultCard compactFestivalCard" data-festival-type={f.traditionType || "Cultural"}>
   <button className="festivalCardPhotoButton" type="button" onClick={()=>onOpen(entry)} aria-label={'View '+f.name}><FestivalPhoto festival={f}/></button>
   <div className="festivalCardCopy">
    <div className="festivalCardTop"><span className={'festivalStatus '+statusClass[status]}>{occurrence?status:'Seasonal'}</span><button type="button" className="festivalCardLike" aria-label={favorite?'Remove '+f.name+' from My Festivals':'Save '+f.name+' to My Festivals'} aria-pressed={favorite} onClick={()=>onFavorite(f.id)}><Heart size={16} fill={favorite?'currentColor':'none'}/></button></div>
@@ -156,7 +156,6 @@ export default function FestivalCalendarPage(){
     {loadingFeed&&<p className="festivalFilterHint" role="status">Loading external calendar entries…</p>}{feedError&&<p className="festivalFilterHint" role="status">External feed unavailable; the curated catalogue is still available.</p>}
    </section>
    <section className="festivalStateExplorer"><div className="festivalFilterHeading"><h2><MapPin size={17}/> Explore by state</h2><button type="button" className="festivalTextButton" aria-expanded={statesExpanded} onClick={()=>setStatesExpanded(v=>!v)}>{statesExpanded?'Show less':'All 36 states & UTs'} <ChevronDown size={15}/></button></div><div className="festivalStateChips">{(statesExpanded?festivalStates:['Bihar','Uttar Pradesh','Uttarakhand','Rajasthan','Gujarat','Maharashtra','West Bengal','Kerala','Punjab','Assam']).map(s=><button key={s} type="button" aria-pressed={state===s} onClick={()=>chooseState(state===s?'':s)}>{s}<span>{stateCounts[s]}</span></button>)}</div></section>
-   <RegionalFestivalAI/>
    <div className="festivalExplorerLayout">
     <aside className="festivalCalendarSidebar">
      <CalendarPanel year={year} month={month} selectedDate={selectedDate} today={today} records={filtered} onMonth={moveMonth} onDay={date=>{setSelectedDate(date);changeScope('day');}} onToday={jumpToday}/>
@@ -169,6 +168,7 @@ export default function FestivalCalendarPage(){
      <p className="festivalCatalogueNote">Festival dates can vary by locality, lunar calendar and moon sighting. Seasonal profiles without a confirmed date are shown separately from calendar markers. Official calendars and photo credits are linked in each detail profile.</p>
     </section>
    </div>
+   <RegionalFestivalAI/>
   </main>
   {entry&&<FestivalDetail entry={entry} today={today} year={year} isFavorite={favoriteIds.includes(entry.festival.id)} onFavorite={toggleFavorite} onClose={closeDetails} onOpen={openDetails} onState={goState} records={records}/>}
  </div>;
