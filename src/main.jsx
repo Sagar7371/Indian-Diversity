@@ -959,13 +959,16 @@ function AIInsightsSection({ onAsk }) {
 
 function RefreshHomeRedirect() {
   const navigate = useNavigate();
-  const [shouldRedirect] = useState(() => {
+  const [shouldRedirect, setShouldRedirect] = useState(() => {
     const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
     return shouldRedirectHomeOnReload(navigation?.type, window.location.pathname);
   });
 
   useEffect(() => {
-    if (shouldRedirect) navigate('/', { replace: true });
+    if (shouldRedirect) {
+      setShouldRedirect(false);
+      navigate('/', { replace: true });
+    }
   }, [navigate, shouldRedirect]);
 
   return shouldRedirect ? null : null;
