@@ -50,8 +50,8 @@ function Photo({name,alt,contain=false}){
 }
 const panoramaName='Taj Mahal 360° View.jpg';
 const panoramaUrl='https://upload.wikimedia.org/wikipedia/commons/f/fb/Taj_Mahal_360%C2%B0_View.jpg';
-const vertexSource='attribute vec2 point; varying vec2 xy; void main(){xy=point;gl_Position=vec4(point,0.,1.);}';
-const fragmentSource='precision mediump float; varying vec2 xy; uniform sampler2D photo; uniform float aspect,yaw,pitch,zoom; void main(){vec3 d=normalize(vec3(xy.x*aspect*zoom,xy.y*zoom,1.)); float cp=cos(pitch),sp=sin(pitch),cy=cos(yaw),sy=sin(yaw); d=vec3(d.x,d.y*cp+d.z*sp,d.z*cp-d.y*sp); d=vec3(d.x*cy+d.z*sy,d.y,d.z*cy-d.x*sy); vec2 uv=vec2(fract(atan(d.x,d.z)/6.2831853+0.5),0.5-asin(clamp(d.y,-1.,1.))/3.14159265); gl_FragColor=texture2D(photo,uv);}';
+// A perspective renderer using a real equirectangular photograph. Canvas 2D
+// avoids requiring WebGL/GPU support on school computers and mobile devices.
 function Panorama(){
  const canvas=useRef(null),wrap=useRef(null),drag=useRef(null),render=useRef(()=>{}),view=useRef({yaw:0,pitch:0,zoom:.65});
  const [status,setStatus]=useState('loading'),[angle,setAngle]=useState(0);
@@ -60,22 +60,38 @@ function Panorama(){
  }
  function reset(){view.current={yaw:0,pitch:0,zoom:.65};setAngle(0);render.current()}
  useEffect(()=>{
-  const el=canvas.current;let gl,program,buffer,texture,vs,fs,observer,alive=true,loaded=false;const image=new Image();
-  function shader(kind,source){const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw new Error('Shader unavailable')}return sh}
+  const el=canvas.current;const image=new Image();let alive=true,observer,frame=0,pixels=null,sw=0,sh=0;
+  const ctx=el.getContext('2d',{alpha:false});
   function fail(){if(alive)setStatus('error')}
-  function cleanup(){alive=false;render.current=()=>{};observer?.disconnect();image.onload=image.onerror=null;el.removeEventListener('webglcontextlost',fail);if(gl){gl.deleteTexture(texture);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}}
-  try{
-   gl=el.getContext('webgl',{alpha:false,antialias:false});if(!gl)throw new Error('WebGL unavailable');
-   vs=shader(gl.VERTEX_SHADER,vertexSource);fs=shader(gl.FRAGMENT_SHADER,fragmentSource);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('Program unavailable');gl.useProgram(program);
-   buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-   const point=gl.getAttribLocation(program,'point');gl.enableVertexAttribArray(point);gl.vertexAttribPointer(point,2,gl.FLOAT,false,0,0);
-   const uniforms=Object.fromEntries(['aspect','yaw','pitch','zoom'].map(k=>[k,gl.getUniformLocation(program,k)]));
-   texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-   function draw(){if(!loaded||!alive)return;const dpr=Math.min(window.devicePixelRatio||1,2);const w=Math.max(1,Math.round(el.clientWidth*dpr)),h=Math.max(1,Math.round(el.clientHeight*dpr));if(el.width!==w||el.height!==h){el.width=w;el.height=h}gl.viewport(0,0,w,h);gl.uniform1f(uniforms.aspect,w/h);for(const k of ['yaw','pitch','zoom'])gl.uniform1f(uniforms[k],view.current[k]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-   render.current=draw;image.crossOrigin='anonymous';image.onload=()=>{if(!alive)return;try{if(Math.abs(image.naturalWidth/image.naturalHeight-2)>.05)throw new Error('Not spherical');gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);if(gl.getError()!==gl.NO_ERROR)throw new Error('Texture unavailable');loaded=true;draw();setStatus('ready')}catch{fail()}};image.onerror=fail;image.src=panoramaUrl;
-   if(window.ResizeObserver){observer=new ResizeObserver(draw);observer.observe(el)}el.addEventListener('webglcontextlost',fail);
-  }catch{fail()}
-  return cleanup;
+  function draw(){
+   frame=0;if(!pixels||!alive||!ctx)return;
+   const w=Math.min(720,Math.max(1,el.clientWidth)),h=Math.max(1,Math.round(w*el.clientHeight/Math.max(1,el.clientWidth)));
+   if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+   const out=ctx.createImageData(w,h),dst=out.data,aspect=w/h,{yaw,pitch,zoom}=view.current;
+   const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw),tau=2*Math.PI;
+   for(let row=0;row<h;row++){
+    const y=(1-2*(row+.5)/h)*zoom,ry=y*cp+sp,rz=cp-y*sp;
+    for(let col=0;col<w;col++){
+     const x=(2*(col+.5)/w-1)*aspect*zoom;
+     const dx=x*cy+rz*sy,dz=rz*cy-x*sy,len=Math.hypot(dx,ry,dz);
+     const u=(Math.atan2(dx,dz)/tau+.5+1)%1,v=.5-Math.asin(Math.max(-1,Math.min(1,ry/len)))/Math.PI;
+     const a=(Math.min(sh-1,Math.max(0,Math.floor(v*sh)))*sw+Math.floor(u*sw))*4,b=(row*w+col)*4;
+     dst[b]=pixels[a];dst[b+1]=pixels[a+1];dst[b+2]=pixels[a+2];dst[b+3]=255;
+    }
+   }
+   ctx.putImageData(out,0,0);
+  }
+  function schedule(){if(!frame&&alive)frame=requestAnimationFrame(draw)}
+  render.current=schedule;
+  if(!ctx){fail();return()=>{alive=false}}
+  image.crossOrigin='anonymous';image.onload=()=>{if(!alive)return;try{
+    sw=image.naturalWidth;sh=image.naturalHeight;if(Math.abs(sw/sh-2)>.05)throw new Error('Not a spherical image');
+    const source=document.createElement('canvas');source.width=sw;source.height=sh;const read=source.getContext('2d',{willReadFrequently:true});read.drawImage(image,0,0);pixels=read.getImageData(0,0,sw,sh).data;
+    draw();setStatus('ready')
+   }catch{fail()}};
+  image.onerror=fail;image.src=panoramaUrl;
+  if(window.ResizeObserver){observer=new ResizeObserver(schedule);observer.observe(el)}
+  return()=>{alive=false;image.onload=image.onerror=null;observer?.disconnect();if(frame)cancelAnimationFrame(frame);render.current=()=>{}};
  },[]);
  const keys={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13],'+':[0,0,-.1],'-':[0,0,.1]};
  return <div className="hxPano" ref={wrap}>
